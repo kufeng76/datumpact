@@ -1,0 +1,37 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: c4e217a8-aa3e-49d0-80d8-fad34ac38e3a
+name: project.overdue_count.result
+version: 1.0.0
+status: draft
+domain: project
+team:
+  name: 交付服务中心（示例）
+  members: [{username: demo-owner, role: owner}]
+description:
+  purpose: 定义成功响应中 data 对象的业务内容。
+  usage: 按部门和日期单次查询，数据通过校验后方可引用。
+  limitations: 仅表示当日存量，不表示当日新增。失败时不交付业务对象。
+schema:
+  - name: overdueCount
+    logicalType: object
+    dataGranularityDescription: 一个部门、一个业务日，每次成功交付一条统计结果。
+    properties:
+      - name: overdue_count
+        businessName: 延期项目数量
+        description: 单位为个。统计在执行且计划结束日早于业务日的项目，不含当日到期、已完成和暂停项目。
+        logicalType: integer
+        logicalTypeOptions: {minimum: 0, format: i64}
+        semanticType: measure
+        required: true
+        transformSourceObjects: [project_daily]
+        transformLogic: COUNT(*)
+        transformDescription: 先限定部门和日期并核验唯一性，再按状态和计划日期筛选后计数。
+    quality:
+      - {id: singleRow, type: library, metric: rowCount, mustBe: 1, dimension: conformity, description: 成功时只允许一行}
+roles:
+  - role: project_reader
+    access: read
+    description: 只允许查询身份服务授权的部门。Agent 代表用户调用时取双方权限交集。
+slaProperties:
+  - {property: latency, value: 2, unit: s, driver: operational, description: 示例目标为每自然月成功查询端到端耗时 P95 不超过 2 秒，尚未压测。}

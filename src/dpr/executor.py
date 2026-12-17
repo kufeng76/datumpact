@@ -1,0 +1,64 @@
+"""One request, one deadline, one snapshot. Only a validated metric may leave it."""
+from datetime import date
+import sqlite3
+from time import monotonic
+from uuid import uuid4
+
+from .loader import Plan
+from .policy import authorize, business_today
+from .sqlite import read, remaining, snapshot
+
+
+def _evaluate(plan, db, params, deadline, trace):
+    trace["stage"] = "manifest"
+    columns, rows = read(db, plan.manifest, params, deadline)
+    if columns != ["state", "expected_rows"] or len(rows) > 1:
+        return dict(status="CHECK_FAILED", rule="manifest")
+    if not rows or rows[0][0] != plan.ready:
+        return dict(status="NOT_READY")
+    expected = rows[0][1]
+    if type(expected) is not int or expected < 0:
+        return dict(status="CHECK_FAILED", rule="manifest")
+
+    trace["stage"] = "quality"
+    for rule in plan.checks:
+        columns, rows = read(db, rule.query, params, deadline)
+        if (len(columns) != 1 or len(rows) != 1 or type(rows[0][0]) not in (int, float)
+                or rows[0][0] != rule.expected):
+            return dict(status="CHECK_FAILED", rule=rule.name)
+
+    trace["stage"] = "query"
+    columns, rows = read(db, plan.statement, params, deadline)
+    trace["stage"] = "output"
+    if len(rows) != 1:
+        return dict(status="OUTPUT_INVALID", rule=plan.row_rule)
+    value = rows[0][0]
+    if columns != [plan.column] or type(value) is not int or value < plan.minimum:
+        return dict(status="OUTPUT_INVALID")
+    return dict(status="OK", data={plan.column: value})
+
+
+def execute(plan: Plan, acquire, params: dict, principal: dict | None,
+            today: date | None = None) -> dict:
+    """acquire(seconds_left) supplies an exclusive connection context manager."""
+    start = monotonic()
+    deadline = start + plan.timeout
+    trace = dict(trace_id=uuid4().hex, product=plan.name, version=plan.version, stage="authorization")
+    if isinstance(params, dict):
+        params = params.copy()
+    denied = authorize(plan, params, principal, today or business_today())
+    if denied:
+        outcome = dict(status=denied)
+    else:
+        trace["stage"] = "connection"
+        try:
+            with acquire(remaining(deadline)) as db:
+                with snapshot(db, plan.tables, deadline):
+                    outcome = _evaluate(plan, db, params, deadline, trace)
+            remaining(deadline)
+        except TimeoutError:
+            outcome = dict(status="TIMEOUT")
+        except (sqlite3.Error, OSError):
+            outcome = dict(status="TIMEOUT" if monotonic() >= deadline else "SOURCE_UNAVAILABLE")
+    trace["duration_ms"] = round((monotonic() - start) * 1000, 3)
+    return trace | outcome

@@ -1,0 +1,26 @@
+TARGET trusted reference only
+PASS project-overdue / 只统计本部门当日的两条在执行逾期项目，排除到期日当天和其他状态 OK {'overdue_count': 2}
+PASS project-overdue / 有项目但无延期 OK {'overdue_count': 0}
+PASS project-overdue / 应到与实到不符 CHECK_FAILED
+PASS project-overdue / 清单缺失 NOT_READY
+PASS project-overdue / 在执行项目缺计划日期 CHECK_FAILED
+PASS project-overdue / 空批次已确认 OK {'overdue_count': 0}
+PASS project-overdue / 清单仍在同步 NOT_READY
+PASS project-overdue / 同项目重复 CHECK_FAILED
+PASS project-overdue / 越权时不披露批次状态 FORBIDDEN
+PASS project-overdue / 没有角色 FORBIDDEN
+PASS project-overdue / 未认证 UNAUTHENTICATED
+PASS project-overdue / 非法自然日 INVALID_ARGUMENT
+PASS project-overdue / 未结束的业务日 INVALID_ARGUMENT
+PASS project-overdue / 调用参数不可自带权限 INVALID_ARGUMENT
+PASS project-overdue / 错误输出被拦截 OUTPUT_INVALID
+PASS station-volume / 只统计指定站点当日流水 OK {'vehicle_count': 3}
+PASS station-volume / 已确认空站日 OK {'vehicle_count': 0}
+PASS station-volume / 流水漏传 CHECK_FAILED
+PASS station-volume / 重复通行事件 CHECK_FAILED
+PASS station-volume / 清单缺失 NOT_READY
+PASS station-volume / 正在上传 NOT_READY
+PASS station-volume / 清单冲突 CHECK_FAILED
+PASS station-volume / 未授权站点 FORBIDDEN
+PASS station-volume / 业务日尚未结束 INVALID_ARGUMENT
+PASS 24/24 · 6 official-schema checks

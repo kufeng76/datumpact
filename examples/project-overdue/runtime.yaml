@@ -1,0 +1,53 @@
+apiVersion: dps/v0.1
+kind: QueryBinding
+product: {file: product.odps.yaml, id: 5830b631-0848-43b7-8025-fccbb13b95b7, version: 1.0.0}
+input: {port: dailySnapshot, contract: contracts/source.odcs.yaml, version: 1.0.0}
+output: {port: overdueCount, contract: contracts/result.odcs.yaml, version: 1.0.0}
+requestSchema:
+  type: object
+  required: [day, dept]
+  additionalProperties: false
+  properties:
+    day: {type: string, format: date, description: 北京时间已结束的业务日，YYYY-MM-DD}
+    dept: {type: string, pattern: '^[A-Z][A-Z0-9_-]{0,31}$', description: 单个部门编码，示例 D01}
+execution:
+  connectionRef: project_readonly
+  mode: readOnly
+  consistency: sameSnapshot
+  statement: query.sql
+  parameters: [day, dept]
+  timezone: Asia/Shanghai
+  calendar: closedDaysOnly
+  timeoutSeconds: 5
+authorization:
+  role: project_reader
+  scope: dept
+  allowedFrom: principal.effectiveDepartments
+  default: deny
+preflight:
+  manifest: |
+    SELECT state, expected_rows FROM batch
+    WHERE snapshot_date = :day AND dept_id = :dept
+  readyState: READY
+  checks: [validProject, uniqueProject, reconcile]
+  failureMode: block
+response:
+  dataObject: overdueCount
+  checks: [singleRow]
+  success: OK
+  errors:
+    INVALID_ARGUMENT: 400
+    UNAUTHENTICATED: 401
+    FORBIDDEN: 403
+    NOT_READY: 409
+    CHECK_FAILED: 422
+    OUTPUT_INVALID: 500
+    SOURCE_UNAVAILABLE: 503
+    TIMEOUT: 504
+  onError: omitData
+transports:
+  rest: {method: POST, path: /v1/products/project.overdue_count/query}
+  mcp: {tool: query_product, product_id: project.overdue_count, requestField: parameters}
+audit:
+  record: [trace_id, principal_id, product_id, product_version, day, dept, status, duration_ms]
+  exclude: [credentials, raw_rows]

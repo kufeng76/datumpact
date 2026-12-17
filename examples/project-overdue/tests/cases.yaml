@@ -1,0 +1,15 @@
+- {name: 只统计本部门当日的两条在执行逾期项目，排除到期日当天和其他状态, dept: D01, status: OK, count: 2}
+- {name: 有项目但无延期, dept: D02, status: OK, count: 0}
+- {name: 应到与实到不符, dept: D03, status: CHECK_FAILED, rule: reconcile}
+- {name: 清单缺失, dept: D04, status: NOT_READY}
+- {name: 在执行项目缺计划日期, dept: D05, status: CHECK_FAILED, rule: validProject}
+- {name: 空批次已确认, dept: D06, status: OK, count: 0}
+- {name: 清单仍在同步, dept: D07, status: NOT_READY}
+- {name: 同项目重复, dept: D08, status: CHECK_FAILED, rule: uniqueProject}
+- {name: 越权时不披露批次状态, dept: D09, status: FORBIDDEN}
+- {name: 没有角色, dept: D01, role: guest, status: FORBIDDEN}
+- {name: 未认证, dept: D01, authenticated: false, status: UNAUTHENTICATED}
+- {name: 非法自然日, dept: D01, day: '2026-02-30', status: INVALID_ARGUMENT}
+- {name: 未结束的业务日, dept: D01, day: '2026-12-17', status: INVALID_ARGUMENT}
+- {name: 调用参数不可自带权限, dept: D09, extra: {effectiveDepartments: [D09]}, status: INVALID_ARGUMENT}
+- {name: 错误输出被拦截, dept: D01, injectNegativeResult: true, status: OUTPUT_INVALID}

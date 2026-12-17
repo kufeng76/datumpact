@@ -1,0 +1,70 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 391a907a-7a46-4613-bbc4-e5085a15d4a1
+name: project.daily_snapshot
+version: 1.0.0
+status: draft
+domain: project
+team:
+  name: 项目系统数据团队（示例）
+  members: [{username: demo-source-owner, role: owner}]
+description:
+  purpose: 同一发布批次的项目日快照与部门对账清单。
+  limitations: 清单由源系统独立提供，必须与快照一致发布。按目标表反算期望行数不能证明到齐。
+schema:
+  - name: project_daily
+    logicalType: object
+    physicalType: table
+    dataGranularityDescription: 每个自然日、部门、项目恰好一行。项目当日归属一个部门。
+    properties:
+      - {name: snapshot_date, logicalType: date, required: true, primaryKey: true, primaryKeyPosition: 1, description: 北京时间业务日}
+      - {name: dept_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2, description: 所属部门编码}
+      - {name: project_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 3, description: 项目唯一编码}
+      - {name: status, logicalType: string, required: true, description: 仅 ACTIVE 表示仍在执行。本例另有 DONE 和 PAUSED。}
+      - {name: planned_end_date, logicalType: date, required: false, description: 日快照中的计划结束日，ACTIVE 项目必填。}
+    quality:
+      - id: validProject
+        type: sql
+        dimension: conformity
+        description: 当日该部门的项目编码、状态与在执行项目的计划日期符合约定。
+        query: |
+          SELECT COUNT(*) FROM project_daily
+          WHERE snapshot_date = :day AND dept_id = :dept
+            AND (project_id IS NULL OR TRIM(project_id) = ''
+              OR status IS NULL OR status NOT IN ('ACTIVE','DONE','PAUSED')
+              OR (status = 'ACTIVE' AND planned_end_date IS NULL))
+        mustBe: 0
+      - id: uniqueProject
+        type: sql
+        dimension: uniqueness
+        description: 同一部门同日无重复项目。
+        query: |
+          SELECT COUNT(*) - COUNT(DISTINCT project_id) FROM project_daily
+          WHERE snapshot_date = :day AND dept_id = :dept
+        mustBe: 0
+      - id: reconcile
+        type: sql
+        dimension: completeness
+        description: 仅在清单就绪后核对。实到行数减去源端应到行数必须为零。
+        query: |
+          SELECT (SELECT COUNT(*) FROM project_daily
+                   WHERE snapshot_date = :day AND dept_id = :dept)
+               - (SELECT expected_rows FROM batch
+                   WHERE snapshot_date = :day AND dept_id = :dept)
+        mustBe: 0
+  - name: batch
+    logicalType: object
+    physicalType: table
+    dataGranularityDescription: 一个部门每天一条发布清单，即使当天无项目也要发布。
+    properties:
+      - {name: snapshot_date, logicalType: date, required: true, primaryKey: true, primaryKeyPosition: 1}
+      - {name: dept_id, logicalType: string, required: true, primaryKey: true, primaryKeyPosition: 2}
+      - {name: state, logicalType: string, required: true, description: READY 表示源端发布完毕。}
+      - name: expected_rows
+        logicalType: integer
+        logicalTypeOptions: {minimum: 0, format: i64}
+        required: true
+        description: 源端独立统计的该部门全部项目数，含非在执行项目。
+slaProperties:
+  - {property: frequency, value: 1, unit: d, driver: operational, description: 每日一次}
+  - {property: availability, value: '07:00', driver: operational, description: 目标为业务日次日北京时间 07 点前发布，迟到后通过校验即可使用。}

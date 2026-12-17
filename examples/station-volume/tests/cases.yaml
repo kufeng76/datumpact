@@ -1,0 +1,9 @@
+- {name: 只统计指定站点当日流水, station_id: S001, status: OK, count: 3}
+- {name: 已确认空站日, station_id: S002, status: OK, count: 0}
+- {name: 流水漏传, station_id: S003, status: CHECK_FAILED, rule: reconcileEvents}
+- {name: 重复通行事件, station_id: S004, status: CHECK_FAILED, rule: distinctEvents}
+- {name: 清单缺失, station_id: S005, status: NOT_READY}
+- {name: 正在上传, station_id: S006, status: NOT_READY}
+- {name: 清单冲突, station_id: S007, status: CHECK_FAILED, rule: manifest}
+- {name: 未授权站点, station_id: S009, status: FORBIDDEN}
+- {name: 业务日尚未结束, station_id: S001, pass_date: '2026-12-17', status: INVALID_ARGUMENT}

@@ -1,0 +1,53 @@
+apiVersion: dps/v0.1
+kind: QueryBinding
+product: {file: product.odps.yaml, id: 972e9ce3-8801-4d39-bd94-45ce24f9f021, version: 1.0.0}
+input: {port: passSnapshot, contract: contracts/source.odcs.yaml, version: 1.0.0}
+output: {port: stationVolume, contract: contracts/result.odcs.yaml, version: 1.0.0}
+requestSchema:
+  type: object
+  required: [pass_date, station_id]
+  additionalProperties: false
+  properties:
+    pass_date: {type: string, format: date, description: 北京时间已结束的业务日，YYYY-MM-DD}
+    station_id: {type: string, pattern: '^[A-Z][A-Z0-9_-]{0,31}$', description: 单个站点编码，示例 S001}
+execution:
+  connectionRef: traffic_readonly
+  mode: readOnly
+  consistency: sameSnapshot
+  statement: query.sql
+  parameters: [pass_date, station_id]
+  timezone: Asia/Shanghai
+  calendar: closedDaysOnly
+  timeoutSeconds: 5
+authorization:
+  role: station_reader
+  scope: station_id
+  allowedFrom: principal.effectiveStations
+  default: deny
+preflight:
+  manifest: |
+    SELECT publication AS state, total AS expected_rows FROM station_manifest
+    WHERE pass_date = :pass_date AND station_id = :station_id
+  readyState: PUBLISHED
+  checks: [distinctEvents, reconcileEvents]
+  failureMode: block
+response:
+  dataObject: stationVolume
+  checks: [oneMetric]
+  success: OK
+  errors:
+    INVALID_ARGUMENT: 400
+    UNAUTHENTICATED: 401
+    FORBIDDEN: 403
+    NOT_READY: 409
+    CHECK_FAILED: 422
+    OUTPUT_INVALID: 500
+    SOURCE_UNAVAILABLE: 503
+    TIMEOUT: 504
+  onError: omitData
+transports:
+  rest: {method: POST, path: /v1/products/traffic.station_daily_volume/query}
+  mcp: {tool: query_product, product_id: traffic.station_daily_volume, requestField: parameters}
+audit:
+  record: [trace_id, principal_id, product_id, product_version, pass_date, station_id, status, duration_ms]
+  exclude: [credentials, raw_rows]

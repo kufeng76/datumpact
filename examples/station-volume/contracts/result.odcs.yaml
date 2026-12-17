@@ -1,0 +1,23 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 69579828-9e39-4d06-95d4-74d9de423634
+name: traffic.station_daily_volume.result
+version: 1.0.0
+status: draft
+domain: traffic
+schema:
+  - name: stationVolume
+    logicalType: object
+    dataGranularityDescription: 单站单日。
+    properties:
+      - name: vehicle_count
+        description: 当日通行车次。
+        logicalType: integer
+        logicalTypeOptions: {minimum: 0, format: i64}
+        required: true
+        semanticType: measure
+        transformLogic: COUNT(*)
+    quality:
+      - {id: oneMetric, type: library, metric: rowCount, mustBe: 1}
+roles:
+  - {role: station_reader, access: read, description: 仅访问已授权站点。}

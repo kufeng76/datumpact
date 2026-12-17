@@ -1,0 +1,70 @@
+# DatumPact Runtime · 数契
+
+**Trusted data. By contract.** · [中文说明](README.zh-CN.md) · [Contributor guide](CONTRIBUTING.md) · [Roadmap](docs/03-roadmap.md)
+
+When a query returns zero, did nothing happen, or is the data still arriving? DatumPact pairs reviewed SQL with a business definition, access scope, and independent evidence of batch completeness. The goal is for applications and AI agents to get the same answer under the same conditions.
+
+**v0.1.0a1 · M2 source preview** · Run two synthetic products on one SQLite executor. Manage reviewed versions locally and query them over loopback REST or MCP stdio.
+
+## Try both protocols
+
+Run from the repository root on macOS or Linux with Python 3.11+ and uv. The first sync needs a package index or a populated cache.
+
+```sh
+uv sync --locked
+uv run --offline --locked python tools/demo_m2.py
+uv run --offline --locked python tools/ci.py --m2
+```
+
+The walkthrough creates a temporary local host and random credential, imports the two synthetic candidates, simulates review, then compares six decisions using real HTTP and MCP clients. It shuts down and removes the temporary host. Look for `PASS M2 REST + MCP 6/6`. No model, customer network, container or external account is needed.
+
+### Local administration
+
+Use `PYTHONPATH=src uv run --locked python -m dpr --help` for options. The default host is `var/dpr`. Set `--home PATH` before the command to use another local directory. See [the walkthrough and protocol table](docs/04-M2.md).
+
+| Command | Purpose |
+|---|---|
+| `init-demo` | Provision an unused local directory with synthetic sources. Set DPR_TOKEN to a random token of at least 24 ASCII characters first. |
+| `validate PATH`, `import PATH`, `list` | Check or register a directory or ZIP, then list immutable versions and their digests. |
+| `trial SHA --params JSON`, `approve SHA`, `activate SHA` | Run the exact artifact with host grants, then record local review and switch the deployed version. Only active product and contract documents are eligible. |
+| `disable NAME`, `rollback NAME` | Stop serving a product or restore a previously reviewed version. |
+| `serve --port 8765`, `mcp` | Serve REST on 127.0.0.1 with bearer authentication, or use MCP stdio with DPR_TOKEN inherited from the host. |
+| `trace TRACE_ID` | Inspect a query decision without storing raw rows or result values. |
+
+Keep host settings and credentials private. The preview assumes a trusted local administrator and reviewed SQL. Approval is local. There is no enterprise identity provider, network-facing deployment or production connector.
+
+## Validate drafts and run the original CLI demo
+
+Use Python 3.11+ and uv. The initial sync needs a package index or a populated cache. After sync, add `--offline` after `uv run` to work offline. No credentials, Docker, model or customer data required.
+
+```sh
+uv sync --locked
+PYTHONPATH=src uv run --locked python -m dpr validate examples/project-overdue
+PYTHONPATH=src uv run --locked python -m dpr validate examples/station-volume
+PYTHONPATH=src uv run --locked python -m dpr demo
+PYTHONPATH=src uv run --locked python -m dpr demo project.overdue_count --params '{"day":"2026-12-16","dept":"D01"}'
+PYTHONPATH=src uv run --locked python -m dpr demo traffic.station_daily_volume --params '{"pass_date":"2026-12-16","station_id":"S001"}'
+uv run --locked python tools/ci.py --m1
+```
+
+`validate` checks a trusted directory against the local ODPS and ODCS schemas and compiles its binding without running fixtures. `demo` uses only the two bundled, digest-checked fixtures in isolated in-memory databases. The host sets the grants and fixes the Shanghai date to 2026-12-17.
+
+| Scenario | Expected decision |
+| --- | --- |
+| [Projects](examples/project-overdue/tests/cases.yaml) · D01 / D06 | 2 overdue projects / confirmed zero |
+| D04 / D03 | `NOT_READY` / `CHECK_FAILED`, no number |
+| [Traffic](examples/station-volume/tests/cases.yaml) · S001 / S009 | 3 passages / `FORBIDDEN`, no number |
+
+The six-scenario demo prints one JSON object per line. Expected denials and missing batches are part of the walkthrough. A single request exits 0 for `OK`, 1 for a business or source error. Invalid CLI usage or an invalid package exits 2. Use `stage`, `rule` and `trace_id` to diagnose failures. Check the upstream manifest for D04 and compare its expected count with delivered rows for D03. Only `OK` includes `data`.
+
+## Verify or contribute
+
+The strict gate checks `TARGET trusted reference only` and `TARGET src/dpr` separately (24/24 and six standard documents each), tests a generated inventory product (3/3), and exercises the CLI and SQLite WAL. See [local evidence and limitations](docs/STATUS.md), [task index](docs/issues.md) and [M1 criteria](docs/02-M1.md).
+
+The SQL profile supports one fact table and one independent manifest with shared date and scope keys, scoped scalar checks, count reconciliation and one nonnegative integer output. Unsupported query forms fail validation. Keep host connections exclusive and idle during a request. Use only trusted packages. This preview provides no sandbox for untrusted imports.
+
+- **DPR** is DatumPact Runtime. The repository is `datumpact-runtime` and the Python import is `dpr`. During development use `PYTHONPATH=src`.
+- **DPS** is this project's execution profile. It binds [ODPS and ODCS](THIRD_PARTY_NOTICES.md) to local SQL and policy. It does not imply full implementation of either standard.
+- **Product packages** describe business rules. Keep company extensions and data outside this repository.
+
+[Governance](GOVERNANCE.md) · [Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

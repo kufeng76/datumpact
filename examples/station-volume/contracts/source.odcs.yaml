@@ -1,0 +1,46 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: 34158cf4-9695-4e80-9566-25a969b00b01
+name: traffic.station_pass_snapshot
+version: 1.0.0
+status: draft
+domain: traffic
+description:
+  purpose: 模拟单站日流水与对账清单。源端独立生成应到行数并与流水一致发布。
+schema:
+  - name: vehicle_pass
+    logicalType: object
+    physicalType: table
+    dataGranularityDescription: 每次有效通行一行，事件编号在站点日内唯一。
+    properties:
+      - {name: pass_date, logicalType: date, required: true}
+      - {name: station_id, logicalType: string, required: true}
+      - {name: event_id, logicalType: string, required: true}
+    quality:
+      - id: distinctEvents
+        type: sql
+        dimension: uniqueness
+        description: 每次通行均有非空且唯一的事件编号。
+        query: |
+          SELECT COUNT(*) - COUNT(DISTINCT NULLIF(TRIM(event_id), ''))
+          FROM vehicle_pass WHERE station_id = :station_id AND pass_date = :pass_date
+        mustBe: 0
+      - id: reconcileEvents
+        type: sql
+        dimension: completeness
+        description: 与独立清单核对。
+        query: |
+          SELECT (SELECT COUNT(*) FROM vehicle_pass
+                  WHERE station_id = :station_id AND pass_date = :pass_date)
+               - (SELECT total FROM station_manifest
+                  WHERE station_id = :station_id AND pass_date = :pass_date)
+        mustBe: 0
+  - name: station_manifest
+    logicalType: object
+    physicalType: table
+    dataGranularityDescription: 每日每站一条，零车次也有清单。
+    properties:
+      - {name: pass_date, logicalType: date, required: true}
+      - {name: station_id, logicalType: string, required: true}
+      - {name: publication, logicalType: string, required: true}
+      - {name: total, logicalType: integer, logicalTypeOptions: {minimum: 0}, required: true}

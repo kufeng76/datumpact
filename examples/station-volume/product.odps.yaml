@@ -1,0 +1,32 @@
+apiVersion: v1.1.0
+kind: DataProduct
+id: 972e9ce3-8801-4d39-bd94-45ce24f9f021
+name: traffic.station_daily_volume
+version: 1.0.0
+status: draft
+type: consumerAligned
+domain: traffic
+tags: [交通运营, 收费站, 通行量]
+description:
+  purpose: 统计某站某个北京时间自然日的通行车次。
+  usage: 用于运营日报和流量比较。
+  limitations: 一次有效通行一条记录。同一车多次经过按多车次计数，不能解读成去重车辆数。
+team:
+  name: 模拟运营团队
+  members: [{username: demo-traffic-owner, role: owner}]
+context:
+  instructions: 查询前明确日期和站点。只有 OK 可以引用车次。
+  constraints:
+    - constraint: 不可把车次解释为独立车辆数，不可把未就绪解释成零。
+inputPorts:
+  - {name: passSnapshot, version: 1.0.0, contractId: 34158cf4-9695-4e80-9566-25a969b00b01}
+outputPorts:
+  - name: stationVolume
+    type: query
+    version: 1.0.0
+    contractId: 69579828-9e39-4d06-95d4-74d9de423634
+    inputContracts:
+      - {id: 34158cf4-9695-4e80-9566-25a969b00b01, version: 1.0.0}
+managementPorts:
+  - {name: describe, content: discoverability, type: rest, channel: /v1/products/traffic.station_daily_volume}
+  - {name: health, content: observability, type: rest, channel: /v1/products/traffic.station_daily_volume/health}

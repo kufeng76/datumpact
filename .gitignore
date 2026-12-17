@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.db
+*.sqlite*
+.coverage
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+var/
+# Local-only settings and sample exports
+*.pem
+*.key
+*.p12
+*.log
+credentials/
+private/
+.local/
+secrets/
+.idea/
+.vscode/
+# Local host and review notes
+host.json
+docs/PR-M1.md

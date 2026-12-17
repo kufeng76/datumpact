@@ -1,0 +1,41 @@
+apiVersion: v1.1.0
+kind: DataProduct
+id: 5830b631-0848-43b7-8025-fccbb13b95b7
+name: project.overdue_count
+version: 1.0.0
+status: draft
+domain: project
+type: consumerAligned
+tags: [项目管理, 延期项目, 项目交付, 日快照]
+description:
+  purpose: 部门延期项目统计。返回一个部门在指定业务日结束时仍在执行且计划结束日已过的项目数。
+  usage: 用于交付日报和项目例会。由调用方提供业务日期与部门编码。
+  limitations: 仅支持已结束的北京时间自然日。当天到期不算延期。无法提供项目清单、原因或预测。
+team:
+  name: 交付服务中心（示例）
+  members:
+    - {username: demo-owner, role: owner}
+    - {username: demo-engineer, role: dataEngineer}
+context:
+  instructions: 用 Asia/Shanghai 解析相对日期。按授权范围确定部门，存在多个候选时先澄清。回答时带上统计日期和部门。
+  verifiedStatements:
+    - question: 昨天我们部门有几个仍在执行的延期项目？
+    - question: 截至 2026-12-16，D01 有多少个未完结的在执行逾期项目？
+  constraints:
+    - constraint: 仅当 status 为 OK 时引用数值。数据未就绪、检查失败或拒绝访问时不得回答零。
+    - constraint: 同一项目可跨天重复出现，不得把每日快照数相加作为期间延期项目数。
+inputPorts:
+  - name: dailySnapshot
+    version: 1.0.0
+    contractId: 391a907a-7a46-4613-bbc4-e5085a15d4a1
+outputPorts:
+  - name: overdueCount
+    version: 1.0.0
+    type: query
+    description: 每次成功请求输出一个部门在一个业务日的延期项目数。
+    contractId: c4e217a8-aa3e-49d0-80d8-fad34ac38e3a
+    inputContracts:
+      - {id: 391a907a-7a46-4613-bbc4-e5085a15d4a1, version: 1.0.0}
+managementPorts:
+  - {name: describe, content: discoverability, type: rest, channel: /v1/products/project.overdue_count}
+  - {name: health, content: observability, type: rest, channel: /v1/products/project.overdue_count/health}
