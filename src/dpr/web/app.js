@@ -100,6 +100,12 @@ function render() {
   <div class="mono">${esc(p.name)}<button data-action="copyid" class="bare" aria-label="复制产品标识">${icon("copy")}</button></div></div></div>
   <div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>
   ${[workbench,contracts,versions,integration][tab]()}`;
+  if(busy) {
+    for(const button of main.querySelectorAll("button:not(.tabs button):enabled")) {
+      button.disabled=true;
+      button.dataset.pending="";
+    }
+  }
 }
 function workbench() {
   const p=product;
@@ -245,7 +251,6 @@ async function act(button) {
   if(a==="toggle") return document.body.classList.toggle("open");
   if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「新建数据产品」可编辑两套样本。数据仅保存在本机。控制台的密钥与消费令牌分开管理。</p>`);
   if(a==="close")return dialog.close();
-  if(a.startsWith("tab")){tab=Number(a.slice(3));return render();}
   if(a==="copyid"||a==="copy"){
     await navigator.clipboard.writeText(a==="copyid"?product.name:button.closest("section").querySelector("pre").textContent);
     return toast("已复制");
@@ -301,11 +306,24 @@ async function perform(task) {
   busy=true;document.body.setAttribute("aria-busy","true");
   try {await task();}
   catch(e){if(dialog.open)dialog.close();toast(e.message);}
-  finally{busy=false;document.body.removeAttribute("aria-busy");}
+  finally{
+    for(const button of main.querySelectorAll("button[data-pending]")) {
+      button.disabled=false;
+      delete button.dataset.pending;
+    }
+    busy=false;document.body.removeAttribute("aria-busy");
+  }
 }
 document.addEventListener("click", e=>{
   const b=e.target.closest("button");
-  if(b)perform(()=>act(b));
+  if(!b)return;
+  // Navigation is local. A pending query can redraw the selected tab without
+  // changing it. Mutations still go through the single-operation guard.
+  if(b.closest(".tabs")) {
+    tab=Number(b.dataset.action.slice(3));
+    return render();
+  }
+  perform(()=>act(b));
 });
 function invalidateEvidence(id) {
   if(!wizard)return;

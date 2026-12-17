@@ -134,9 +134,23 @@ def exercise(page, url, home, start, shots):
     page.get_by_label("口径与依据已确认").check()
     click("验证并试跑")
     metric("2")
+
+    # Navigate before the automatic post-publish query returns. The tab must
+    # switch immediately and remain selected when that response arrives.
+    during_refresh = []
+
+    def hold_refresh(route):
+        response = route.fetch()
+        click("版本管理")
+        during_refresh.append(page.get_by_role("button", name="回滚版本", exact=True).is_visible())
+        route.fulfill(response=response)
+
+    page.route("**/console/query", hold_refresh, times=1)
     publish()
     expect(page.locator("#product-version")).to_have_text("v1.1.0")
-    click("版本管理")
+    expect(page.locator("body")).not_to_have_attribute("aria-busy", "true")
+    assert during_refresh == [True], "tab change was lost while the query was in flight"
+    expect(page.get_by_role("button", name="回滚版本", exact=True)).to_be_visible()
     capture("versions")
     previous_tab.get_by_role("button", name="运行查询").click()
     expect(previous_tab.locator("#toast")).to_contain_text("版本已变化")

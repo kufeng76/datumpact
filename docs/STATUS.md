@@ -182,3 +182,7 @@ uv run --offline --locked --extra lab python tools/ci.py --m4
 独立评审复查后确认原五项在本机预览范围内关闭，运行 `tests.test_m4_review` 六项通过。主流程运行 `uv sync --locked --extra lab` 和 `uv run --offline --locked --extra lab python tools/ci.py --m4` 得到 88 项通过，参考与正式各 24/24，库存 3/3，REST 与 MCP 6/6，Chromium 全流程及两套真实引擎的合成数据集成通过。MySQL 取消 457.6 毫秒，服务端超时计数加一。两者读会话均归零，各 20 次顺序调用意外失败均为 0，MySQL 和 Doris 的 P95 分别为 38.41 和 76.80 毫秒。扫描量与上表一致。
 
 原 M4 记录是发布前的阶段结果。版本发布信息以 [GitHub 预览页](https://github.com/kufeng76/datumpact-runtime/releases/tag/v0.1.0a3) 为准。托管工作流覆盖单元测试和 M1 至 M3，Docker 集成由本机执行。慢速分包、并发 DDL、Doris 服务端取消与真实业务环境仍未验证。下一步只准备受控试点材料，不开放远程连接。
+
+### 发布候选的托管回归
+
+第一次推送的候选 1beb5e2 在 [Ubuntu Python 3.12 的浏览器任务](https://github.com/kufeng76/datumpact-runtime/actions/runs/50053388517/job/154305299919) 中等待“回滚版本”超时。用 Playwright 暂留发布后自动查询的响应，复现查询期间点击“版本管理”被丢弃。改为允许即时切换本地标签，保留操作串行保护，查询完成后继续显示所选页面。回归在真实查询返回前后分别断言回滚按钮可见，并沿用实际回滚和 REST 复查。本机连续三次通过，未延长超时、跳过原有流程或调整参考基线。最终托管结果见对应发布提交的 Actions。

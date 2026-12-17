@@ -12,6 +12,8 @@
 
 ### Review fixes
 
+- Keep the version tab selected when a post-publish query completes. Verify navigation while that response is pending.
+
 - Initialize both Doris privileged accounts before forwarding SQL traffic. Reject layout hints in comments, mismatched key models and reuse across scopes.
 - Bound MySQL result sets, restrict count expressions and typed comparisons, and reject invalid metadata before returning any metric.
 
