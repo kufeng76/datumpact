@@ -8,17 +8,11 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 import uvicorn
 
+from .decoding import unique
 from .loader import ERRORS
 from .service import Service
 
 CODES = ERRORS | {"OK": 200, "NOT_FOUND": 404}
-
-
-def unique(pairs):
-    obj = dict(pairs)
-    if len(obj) != len(pairs):
-        raise ValueError("duplicate field")
-    return obj
 
 
 def application(service):

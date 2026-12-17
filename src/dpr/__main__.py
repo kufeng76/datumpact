@@ -7,6 +7,7 @@ import sqlite3
 
 from .artifacts import capture, digest, verify
 from .catalog import Catalog
+from .decoding import unique
 from .demo import EXAMPLES_BY_NAME, demo, init_demo
 from .events import Events
 from .host import Host
@@ -39,7 +40,7 @@ def arguments():
 
 def params(raw):
     try:
-        value = json.loads(raw)
+        value = json.loads(raw, object_pairs_hook=unique)
     except (ValueError, RecursionError) as exc:
         raise PackageError("invalid JSON request") from exc
     if not isinstance(value, dict):

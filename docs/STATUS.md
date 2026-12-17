@@ -94,3 +94,7 @@ unset UV_PROJECT_ENVIRONMENT
 ### 范围和后续
 
 见[本机操作与限制](04-M2.md)。M2 仅验证合成数据和受信本地部署。依赖新增 MCP SDK、Starlette 和 Uvicorn。模拟审批不代表真实业务审核。未验证客户数据库、企业授权、公网、跨主机、Windows、长期运行和吞吐量。当前没有自动审计清理或生产升级工具。GitHub 托管结果以对应提交的 Actions 记录为准。下一阶段可按 M3 验证首次制作产品的时间与可操作性。
+
+## M2 交付后复核 · 2026-12-17
+
+Codex 重新审查本地消费者、部署、健康索引与 CLI 解码。未进行第三方人工审计。起始提交 e683af9 在 `uv sync --locked`、`uv run --locked python tools/ci.py`、`uv run --locked python tools/ci.py --m2` 下通过 61 项测试。新增 tests.test_m2_review 三项均先失败。修复后按授权先过滤产品再检查绑定，健康索引加入绑定摘要，CLI 对重复参数拒绝请求。切换到新绑定或升级后，旧健康观测不再命中，首次查询前为 UNKNOWN。复跑 M2 得 64 项通过、参考和正式各 24/24、库存 3/3、双协议 6/6。仅本机合成数据。

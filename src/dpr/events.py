@@ -22,11 +22,11 @@ class Events:
             """)
 
     @staticmethod
-    def key(plan, params):
-        canonical = json.dumps([plan.product_id, plan.version, params], sort_keys=True)
+    def key(plan, params, binding):
+        canonical = json.dumps([plan.product_id, plan.version, binding, params], sort_keys=True)
         return hashlib.sha256(canonical.encode()).hexdigest()
 
-    def record(self, plan, params, result):
+    def record(self, plan, params, result, binding):
         with closing(sqlite3.connect(self.path)) as db, db:
             stamp = datetime.now(timezone.utc).isoformat()
             db.execute("INSERT INTO traces VALUES (?,?,?,?,?,?,?,?)",
@@ -34,12 +34,12 @@ class Events:
                         result["status"], result.get("rule"), result["duration_ms"], stamp))
             if result["stage"] != "authorization":
                 db.execute("INSERT OR REPLACE INTO observations VALUES (?,?,?)",
-                           (self.key(plan, params), result["status"], stamp))
+                           (self.key(plan, params, binding), result["status"], stamp))
 
-    def health(self, plan, params):
+    def health(self, plan, params, binding):
         with closing(sqlite3.connect(self.path)) as db:
             row = db.execute("SELECT status, observed_at FROM observations WHERE scope_key=?",
-                             (self.key(plan, params),)).fetchone()
+                             (self.key(plan, params, binding),)).fetchone()
         status, stamp = row or ("UNKNOWN", None)
         return dict(status="OK", scope=params, observation=status, observed_at=stamp,
                     product=plan.name, version=plan.version)

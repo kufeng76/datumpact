@@ -47,13 +47,15 @@ class Host:
         except (sqlite3.Error, OSError) as exc:
             raise PackageError("host: source capability check failed") from exc
 
-    def resolve(self, name):
+    def resolve(self, name, *, permitted=lambda plan: True):
         with self.catalog.connect() as db:
             row = db.execute("""SELECT * FROM live JOIN packages USING(name,sha256)
                                 WHERE name=?""", (name,)).fetchone()
         if row is None:
             return None
         plan = verify(row["artifact"], row["sha256"])
+        if not permitted(plan):
+            return None
         check(plan.status == "active" and plan.name == name and self.binding(plan) == row["binding"],
               "deployment", "inactive or changed binding")
         return plan

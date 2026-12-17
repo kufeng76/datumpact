@@ -30,18 +30,21 @@ class Service:
             principal = identity(host, token)
             if not authenticated(principal):
                 return {"status": "UNAUTHENTICATED"}
+            def permitted(plan):
+                return visible(plan, principal)
+
             if operation == "search":
                 products = []
                 for row in host.catalog.list():
                     if row["deployed"]:
-                        plan = host.resolve(row["name"])
-                        if plan and visible(plan, principal):
+                        plan = host.resolve(row["name"], permitted=permitted)
+                        if plan:
                             purpose = plan.description.get("purpose", "")
                             if q.casefold() in (plan.name + " " + purpose).casefold():
                                 products.append(dict(product=plan.name, version=plan.version, purpose=purpose))
                 return dict(status="OK", products=products)
-            plan = host.resolve(name)
-            if plan is None or not visible(plan, principal):
+            plan = host.resolve(name, permitted=permitted)
+            if plan is None:
                 return {"status": "NOT_FOUND"}
             if operation == "describe":
                 return dict(status="OK", product=name, version=plan.version,
@@ -52,10 +55,10 @@ class Service:
                 denied = authorize(plan, parameters, principal, host.today or business_today())
                 if denied:
                     return dict(status=denied)
-                return self.events.health(plan, parameters)
+                return self.events.health(plan, parameters, host.binding(plan))
             if operation == "query":
                 result = execute(plan, lambda t: host.acquire(plan, t), parameters, principal, host.today)
-                self.events.record(plan, parameters, result)
+                self.events.record(plan, parameters, result, host.binding(plan))
                 return result
             return {"status": "INVALID_ARGUMENT"}
         except (sqlite3.Error, OSError, PackageError, ValueError, TypeError, KeyError):
