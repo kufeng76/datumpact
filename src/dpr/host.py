@@ -28,19 +28,31 @@ class Host:
         source = self.config["sources"].get(plan.connection)
         check(isinstance(source, dict) and source.get("product") == plan.name
               and source.get("role") == plan.role and source.get("grants") == plan.grants
-              and set(source.get("tables", [])) == plan.tables
-              and Path(source.get("path", "")).is_absolute(), "host", "unapproved binding")
+              and set(source.get("tables", [])) == plan.tables, "host", "unapproved binding")
+        if "driver" in source:
+            from .remote import validate_binding
+            validate_binding(plan, source)
+        else:
+            check(Path(source.get("path", "")).is_absolute(), "host", "unapproved source")
         return digest(json.dumps(source, sort_keys=True).encode())
 
     def acquire(self, plan, seconds):
         self.binding(plan)
-        path = Path(self.config["sources"][plan.connection]["path"])
+        source = self.config["sources"][plan.connection]
+        if "driver" in source:
+            from .remote import acquire
+            return acquire(plan, source, seconds)
+        path = Path(source["path"])
         return closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=seconds))
 
     def probe(self, plan):
         """Prepare every statement under driver policy without reading result rows."""
         try:
             deadline = monotonic() + plan.timeout
+            if "driver" in self.config["sources"][plan.connection]:
+                with self.acquire(plan, plan.timeout) as session:
+                    session.probe(deadline)
+                return
             with self.acquire(plan, plan.timeout) as db, snapshot(db, plan.tables, deadline):
                 for sql in [plan.manifest, *(r.query for r in plan.checks), plan.statement]:
                     db.execute("EXPLAIN " + sql, {plan.day: None, plan.scope: None}).close()

@@ -4,6 +4,8 @@ This snapshot is for local development with reviewed synthetic fixtures. There a
 
 The M3 console is for a single trusted administrator on loopback. Never forward its port, share the launch URL, or commit the workspace. Keep the rotating console key separate from the REST/MCP consumer token. Published samples persist in local SQLite files. Review SQL and draft ZIP contents before sharing.
 
+The optional M4 integration lab is restricted to disposable, synthetic, local Docker environments. Database administrators provision test fixtures only. Do not forward the published loopback ports, use existing customer credentials or point Docker at a remote engine. Docker administrators can inspect containers and process environments. Close the lab before leaving a shared machine.
+
 ## Report privately
 
 Use **Security → Report a vulnerability** in the canonical GitHub repository if enabled. If unavailable, use the verified private maintainer channel supplied with your distribution. For an unpublished local copy, contact the person who supplied it privately. If neither route exists, request a private contact without posting technical details. Never disclose a vulnerability in a public issue, PR, CI log or chat.

@@ -4,7 +4,7 @@
 
 同一条 SQL 查到 0，可能是当天确实没有延期项目，也可能是项目快照还没传完。数契把业务定义、查询、权限和对账依据一起交付，让应用与 AI 助手能判断这个数字是否可用。
 
-**v0.1.0a2 · M3 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)
+**v0.1.0a3 · M4 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)
 
 ## 启动本机控制台
 
@@ -28,6 +28,22 @@ uv sync --locked
 uv run --locked playwright install chromium --only-shell
 uv run --offline --locked python tools/ci.py --m3
 ```
+
+## M4 · 可选的本机数据库集成
+
+本预览版增加 MySQL 8.0.45 InnoDB 与 Apache Doris 2.1.9 的可重建集成环境。请在受信本机 Docker 上按[集成与试点指南](docs/06-M4.md)操作。脚本仅创建临时合成库和随机账号，SQL 端口只绑定回环地址，首次可能下载较大镜像。默认控制台和 SQLite 内核不依赖 Docker 或 PyMySQL。
+
+数据库实验在 Apple Silicon 本机 Docker 上验证，Doris BE 固定为 ARM64 镜像。一次性小样本容器使用较低的映射数启动条件，请先阅读[环境设置与限制](docs/06-M4.md)。不要提供客户数据或凭据。
+
+```sh
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/lab_m4.py mysql
+uv run --offline --locked --extra lab python tools/lab_m4.py doris
+uv run --locked --extra lab playwright install chromium --only-shell
+uv run --offline --locked --extra lab python tools/ci.py --m4
+```
+
+完整验收先执行 M1 至 M3，再验证 InnoDB 并发提交、服务端取消和会话回收，以及 Doris 单语句计数。Doris 仅支持把事件与独立清单存入同一张保留重复行的表。客户环境与生产部署仍待单独验证。
 
 ## 一次运行两种客户端
 

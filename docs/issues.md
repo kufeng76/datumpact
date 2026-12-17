@@ -71,3 +71,14 @@ Run `uv run --locked python tools/ci.py --m2`. See [local operations](04-M2.md).
 | DP-21 | Strict browser acceptance and first-use timings | [M3 guide](05-M3.md), [results](STATUS.md) |
 
 These task labels are local to this repository.
+
+## M4 · Local read-only integration
+
+| Local task | Scope | Evidence |
+|---|---|---|
+| DP-22 | Host-only lab bindings and optional driver | tests.test_lab |
+| DP-23 | InnoDB snapshot, concurrent commit, server timeout and session cleanup | tools/lab_m4.py mysql |
+| DP-24 | Single-statement Doris event count and independent batch reconciliation | tests.test_lab, tools/lab_m4.py doris |
+| DP-25 | Protocol verification, local metrics and pilot readiness | tools/ci.py --m4, [pilot checklist](06-M4.md) |
+
+These identifiers are local. No customer environment or production rollout is implied.

@@ -1,15 +1,16 @@
 """One request, one deadline, one snapshot. Only a validated metric may leave it."""
 from datetime import date
+from functools import partial
 import sqlite3
 from time import monotonic
 from uuid import uuid4
 
 from .loader import Plan
 from .policy import authorize, business_today
-from .sqlite import read, remaining, snapshot
+from .sqlite import read as sqlite_read, remaining, snapshot
 
 
-def _evaluate(plan, db, params, deadline, trace):
+def _evaluate(plan, read, params, deadline, trace):
     def begin(key):
         if "checks" in trace:
             trace["checks"].append({"id": key, "status": "FAILED"})
@@ -20,7 +21,7 @@ def _evaluate(plan, db, params, deadline, trace):
 
     trace["stage"] = "manifest"
     begin("manifest")
-    columns, rows = read(db, plan.manifest, params, deadline)
+    columns, rows = read(plan.manifest, params, deadline)
     if columns != ["state", "expected_rows"] or len(rows) > 1:
         return dict(status="CHECK_FAILED", rule="manifest")
     if not rows or rows[0][0] != plan.ready:
@@ -35,14 +36,14 @@ def _evaluate(plan, db, params, deadline, trace):
     trace["stage"] = "quality"
     for rule in plan.checks:
         begin(rule.name)
-        columns, rows = read(db, rule.query, params, deadline)
+        columns, rows = read(rule.query, params, deadline)
         if (len(columns) != 1 or len(rows) != 1 or type(rows[0][0]) not in (int, float)
                 or rows[0][0] != rule.expected):
             return dict(status="CHECK_FAILED", rule=rule.name)
         passed()
 
     trace["stage"] = "query"
-    columns, rows = read(db, plan.statement, params, deadline)
+    columns, rows = read(plan.statement, params, deadline)
     trace["stage"] = "output"
     begin(plan.row_rule)
     if len(rows) != 1:
@@ -71,8 +72,11 @@ def execute(plan: Plan, acquire, params: dict, principal: dict | None,
         trace["stage"] = "connection"
         try:
             with acquire(remaining(deadline)) as db:
-                with snapshot(db, plan.tables, deadline):
-                    outcome = _evaluate(plan, db, params, deadline, trace)
+                if isinstance(db, sqlite3.Connection):
+                    with snapshot(db, plan.tables, deadline):
+                        outcome = _evaluate(plan, partial(sqlite_read, db), params, deadline, trace)
+                else:
+                    outcome = _evaluate(plan, db.read, params, deadline, trace)
             remaining(deadline)
         except TimeoutError:
             outcome = dict(status="TIMEOUT")

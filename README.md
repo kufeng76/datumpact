@@ -4,7 +4,7 @@
 
 When a query returns zero, did nothing happen, or is the data still arriving? DatumPact pairs reviewed SQL with a business definition, access scope, and independent evidence of batch completeness. The goal is for applications and AI agents to get the same answer under the same conditions.
 
-**v0.1.0a2 · M3 source preview** · [Open the console guide](docs/05-M3.md) · [Verification record](docs/STATUS.md)
+**v0.1.0a3 · M4 source preview** · [Open the console guide](docs/05-M3.md) · [Verification record](docs/STATUS.md)
 
 ## Try the local console
 
@@ -28,6 +28,22 @@ uv sync --locked
 uv run --locked playwright install chromium --only-shell
 uv run --offline --locked python tools/ci.py --m3
 ```
+
+## M4 · Optional local database lab
+
+This preview adds reproducible integration checks for MySQL 8.0.45 InnoDB and Apache Doris 2.1.9. Use the [lab and pilot checklist](docs/06-M4.md) on a trusted local Docker host. The scripts create temporary synthetic databases and randomly generated reader credentials. SQL ports bind only to loopback. First use can download large images. The default console and SQLite engine remain independent of Docker and PyMySQL.
+
+The database lab was verified on Apple Silicon with a local Docker engine. Its Doris BE image is pinned to ARM64. The disposable lab uses a reduced startup check for memory mappings. Review the [host settings and restrictions](docs/06-M4.md) before running it. Never supply customer data or credentials.
+
+```sh
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/lab_m4.py mysql
+uv run --offline --locked --extra lab python tools/lab_m4.py doris
+uv run --locked --extra lab playwright install chromium --only-shell
+uv run --offline --locked --extra lab python tools/ci.py --m4
+```
+
+The full gate runs M1–M3 first. M4 tests a concurrent commit during an InnoDB read, server cancellation, session cleanup and single-statement event counts in Doris. The Doris profile requires a single duplicate-preserving table containing both events and independent manifests. Customer environments and production deployment remain outside this lab.
 
 ## Try both protocols
 

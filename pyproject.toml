@@ -1,6 +1,6 @@
 [project]
 name = "datumpact-runtime"
-version = "0.1.0a2"
+version = "0.1.0a3"
 description = "DatumPact Runtime | Contract-driven data products for applications and AI agents"
 readme = "README.md"
 license = "Apache-2.0"
@@ -11,6 +11,11 @@ dependencies = [
     "mcp>=1.12,<2",
     "starlette>=0.48,<2",
     "uvicorn>=0.35,<1",
+]
+
+[project.optional-dependencies]
+lab = [
+    "pymysql[rsa]>=1.1.2,<2",
 ]
 
 [tool.uv]

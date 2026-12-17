@@ -24,6 +24,7 @@ class Rule:
     name: str
     query: str
     expected: int | float
+    generated_date: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,7 @@ class Plan:
     status: str
     description: dict
     lineage: dict
+    schema: dict
 
 
 class PackageError(ValueError):
@@ -339,7 +341,8 @@ def compile_package(root) -> Plan:
         check(reconciled, file + " quality", "missing independent reconciliation")
         for field, logical_type in tables[fact].items():
             if logical_type == "date" and field != keys[0]:
-                checks.append(Rule(f"{fact}.{field}.date", scoped(date_check(fact, field, keys, day, scope)), 0))
+                query = scoped(date_check(fact, field, keys, day, scope))
+                checks.append(Rule(f"{fact}.{field}.date", query, 0, generated_date=True))
         statement = read(root, execution["statement"], BIND + " execution.statement")
         validate(statement, execution["statement"] + " execution.statement", "statement", column)
         return Plan(product["name"], product["version"], execution["connectionRef"],
@@ -350,7 +353,7 @@ def compile_package(root) -> Plan:
                     {k: v for k, v in product.get("description", {}).items()
                      if k in ("purpose", "usage", "limitations") and isinstance(v, str)},
                     dict(input=source["id"], input_version=source["version"],
-                         output=result["id"], output_version=result["version"]))
+                         output=result["id"], output_version=result["version"]), tables)
     except PackageError:
         raise
     except (KeyError, AttributeError, TypeError, ValueError, IndexError, re.error,

@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 0.1.0a3 · M4 source preview
+
+### Added
+
+- Add opt-in local MySQL InnoDB and Apache Doris readers behind the shared authorization, validation and deployment path.
+- Exercise a read-only consistent snapshot, concurrent commit, server-side timeout, connection cleanup and single-scan event reconciliation with disposable synthetic databases.
+- Add `tools/lab_m4.py`, a cumulative `tools/ci.py --m4` check and a real-pilot readiness checklist. The SQLite path has no new required dependencies.
+
+### Review fixes
+
+- Initialize both Doris privileged accounts before forwarding SQL traffic. Reject layout hints in comments, mismatched key models and reuse across scopes.
+- Bound MySQL result sets, restrict count expressions and typed comparisons, and reject invalid metadata before returning any metric.
+
+### Limits
+
+The optional lab is for a trusted local Docker host with synthetic data. The pinned Doris BE image targets ARM64 and uses a lab-only startup configuration. No remote database access or production rollout is included.
+
 ## 0.1.0a2 · M3 source preview
 
 ### Added
