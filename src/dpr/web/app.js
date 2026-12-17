@@ -1,0 +1,335 @@
+"use strict";
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
+const paths = {
+  box:"m3 7 9-5 9 5v10l-9 5-9-5Z M3 7l9 5 9-5m-9 5v10M7 5l9 5",
+  folder:"M3 6q0-2 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z M3 10h18",
+  road:"M7 3 3 21m14-18 4 18M12 3v4m0 4v3m0 4v3",
+  search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  add:"M12 5v14M5 12h14", help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 2v.4",
+  menu:"M3 6h18M3 12h18M3 18h18", run:"m6 4 13 8-13 8Z", settings:"M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4ZM13 14v6h4v-6Z",
+  ok:"m5 12 4 4 10-10", no:"M6 6l12 12M18 6 6 18",
+  clock:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+  copy:"M9 9h11v12H9ZM5 16H3V3h12v2",
+  shield:"M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
+  code:"m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18", arrow:"M4 12h16m-6-6 6 6-6 6",
+  down:"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4", table:"M3 4h18v16H3ZM3 10h18M10 10v10",
+  refresh:"M4 11a8 8 0 1 1 2 7M4 5v6h6", db:"M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0",
+};
+function icon(name) {
+  return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+const btn = (action, caption, style="", symbol="") => `<button data-action="${action}" class="${style}">${symbol?icon(symbol):""}${caption}</button>`;
+const tag = (text, color="green") => `<span class="tag ${color}">${esc(text)}</span>`;
+const code = text => `<code>${esc(text)}</code>`;
+const title = p => p.builtin ? (p.scope==="dept"?"部门延期项目":"收费站日通行量") : p.description.purpose;
+const unit = p => p.builtin ? (p.scope==="dept"?"项":"车次") : "条";
+const symbol = p => p.builtin ? (p.scope==="dept"?"folder":"road") : "box";
+const main = $("main");
+const dialog = $("dialog");
+const tabs = ["查询工作台","契约与血缘","版本管理","接入示例"];
+const scenes = {normal:"正常批次",late:"模拟迟到",missing:"清单缺失",mismatch:"对账不符"};
+let key=location.hash.slice(1) || sessionStorage.getItem("dpr-key");
+history.replaceState(null,"","/");
+let catalog, product, tab=0, params, scenario, result, records=[], wizard, step, mapping, preview, busy=false;
+let toastTimer;
+const specs=new Map();
+function toast(text) {
+  clearTimeout(toastTimer);
+  $("#toast").textContent=text;
+  $("#toast").hidden=false;
+  toastTimer=setTimeout(()=>$("#toast").hidden=true,4300);
+}
+async function api(action, body={}) {
+  const res=await fetch("/console/"+action,{method:"POST",headers:{"content-type":"application/json","X-DPR-Console":key},body:JSON.stringify(body)});
+  if(res.status===403) {
+    sessionStorage.removeItem("dpr-key");
+    $("#shell").hidden=true;
+    $("#login").hidden=false;
+  }
+  if(res.ok && action==="export") return res.blob();
+  const value=await res.json();
+  if(!res.ok) throw Error(value.error || "操作失败");
+  return value;
+}
+function sidebar() {
+  const query=$("#filter").value.trim().toLowerCase();
+  const items=catalog.products.filter(p=>(title(p)+p.name+p.description.purpose).toLowerCase().includes(query));
+  $("#count").textContent=items.length;
+  $("#products").innerHTML=items.map(p=>`<button class="product ${!wizard&&p.name===product?.name?"selected":""}" data-product="${esc(p.name)}">
+    ${icon(symbol(p))}<span>${esc(title(p))}</span><i class="${p.deployed?"":"inactive"}"></i></button>`).join("")||'<p>没有匹配的产品</p>';
+}
+async function refresh(name) {
+  catalog=await api("catalog");
+  sessionStorage.setItem("dpr-key",key);
+  $("#login").hidden=true;
+  $("#shell").hidden=false;
+  $("#secret").value="";
+  await select(name||catalog.products[0].name);
+}
+async function select(name) {
+  wizard=null;
+  product=catalog.products.find(p=>p.name===name);
+  scenario="normal";
+  params={...product.defaults};
+  result=null;
+  tab=product.deployed?0:2;
+  sidebar();
+  document.body.classList.remove("open");
+  render();
+  if(product.deployed) await query();
+}
+async function query() {
+  result=null;
+  render();
+  const parameters={...params};
+  const answer=await api("query",{name:product.name,parameters,scenario});
+  if(Object.keys(parameters).some(k=>params[k]!==parameters[k]))return;
+  if(answer.version && product.version!==answer.version)throw Error("版本已变化，请刷新目录再查询。");
+  result=answer;
+  if(answer.trace_id) records.unshift({...answer,name:product.name,time:new Date().toLocaleTimeString("zh-CN"),scenario});
+  records=records.slice(0,30);
+  render();
+}
+function render() {
+  if(wizard) return drawWizard();
+  const p=product;
+  $("#crumb").innerHTML=`数据产品 <span>/</span> <b>${esc(title(p))}</b>`;
+  main.innerHTML=`<div class="producthead"><div class="mark ${symbol(p)}">${icon(symbol(p))}</div>
+  <div class="heading"><div class="flex"><h1>${esc(title(p))}</h1>${p.deployed?tag("已发布"):tag("已停用","gray")}<code id="product-version">v${esc(p.version)}</code></div>
+  <div class="mono">${esc(p.name)}<button data-action="copyid" class="bare" aria-label="复制产品标识">${icon("copy")}</button></div></div></div>
+  <div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>
+  ${[workbench,contracts,versions,integration][tab]()}`;
+}
+function workbench() {
+  const p=product;
+  if(!p.deployed) return `<section class="panel"><h2>产品已停用</h2>${btn("tab2","前往版本管理")}</section>`;
+  const scope=p.grants.includes(params[p.scope])?params[p.scope]:p.grants[0];
+  return `<div class="grid"><section class="panel inputs">
+    <h2>${icon("settings")}查询参数</h2>
+    <label>业务日期 <small>${esc(p.day)}</small><input type="date" id="day" max="2026-12-16" value="${esc(params[p.day])}"></label>
+    <label>${p.role==="project_reader"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
+    <select id="scope" aria-label="查询范围">${p.grants.map(g=>`<option ${scope===g?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
+    ${p.builtin?`<div class="line"></div><div class="flex"> <b>模拟场景</b> <span class="spacer"></span>${scenario!=="normal"?btn("restore","恢复正常","bare link","refresh"):tag("仅限沙箱","gray")}</div>
+    <div class="scenarios">${Object.entries(scenes).map(([k,v])=>btn("scene-"+k,v,scenario===k?"chosen":"")).join("")}</div>`:'<p>自建产品使用导入的样本与清单，不提供故障模拟。</p>'}
+    ${btn("run","运行查询","primary wide","run")}
+    </section><div class="stack">${decision(result,unit(p),p.column)}${evidence(result)}</div></div>
+    ${recent()}`;
+}
+function decision(r,unit,column) {
+  if(!r) return `<section class="panel empty">${icon("run")} <b>运行查询查看结果</b></section>`;
+  const ok=r.status==="OK";
+  const message=({NOT_READY:"批次未就绪",CHECK_FAILED:"质量检查失败",INVALID_ARGUMENT:"请检查请求参数",FORBIDDEN:"范围未授权",TIMEOUT:"查询超时",SOURCE_UNAVAILABLE:"数据源不可用",OUTPUT_INVALID:"输出不符合契约"})[r.status]||"暂时无法查询";
+  return `<section id="decision" class="panel decision ${ok?"":r.status==="NOT_READY"?"wait":"error"}">
+    ${ok?'<img alt="" src="/layers.svg">':""}
+    <div class="flex"><b>查询结果</b>${tag(r.status,ok?"green":r.status==="NOT_READY"?"amber":"red")}</div>
+    ${ok?`<div class="number"><strong id="metric">${esc(r.data[column])}</strong> ${unit}</div><div class="mono">${esc(column)}</div>`:
+      `<h2>${message}</h2><p>${r.status==="NOT_READY"?"请核对上游清单与发布状态，未就绪时不能判定为零。":r.rule?"请检查规则 "+esc(r.rule)+"，本次不返回指标。":"本次不返回指标，请核对授权和输入后重新运行。"}</p>`}
+    <div class="timing">${icon("clock")}${esc(r.duration_ms)} ms</div></section>`;
+}
+const rules={manifest:"批次清单就绪",validProject:"项目字段完整性",uniqueProject:"项目唯一性",uniqueRows:"记录唯一性",distinctEvents:"通行事件唯一性",reconcile:"清单数量对账",reconcileEvents:"清单数量对账",singleRow:"输出契约",oneMetric:"输出契约"};
+function evidence(r) {
+  const checks=r?.checks||[];
+  return `<section class="panel evidence"><div class="flex"><h2>${icon("shield")}检查证据</h2>
+    <span class="spacer"></span><small>${checks.length?`已执行 ${checks.length} 项`:"暂无检查"}</small></div>
+    ${checks.map(c=>`<div class="check"><span class="dot ${c.status==="OK"?"pass":"fail"}">${icon(c.status==="OK"?"ok":"no")}</span>
+    ${esc(rules[c.id]||"质量规则")}${code(c.id)}<span class="spacer"></span><span class="${c.status==="OK"?"pass":"fail"}">${c.status==="OK"?"通过":c.status==="NOT_READY"?"未就绪":"未通过"}</span></div>`).join("")||"<p>每次查询都会重新检查清单和契约。</p>"}</section>`;
+}
+function recent() {
+  const rows=records.filter(r=>r.name===product.name).slice(0,5);
+  return `<section class="panel history"><div class="flex"><h2>${icon("clock")}最近查询</h2><span class="spacer"></span><small>当前会话</small></div>
+    <div class="scroll"><table><thead><tr><th>时间</th><th>场景</th><th>状态</th><th>耗时</th><th>追踪 ID</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.time)}</td><td>${scenes[r.scenario]}</td><td>${tag(r.status,r.status==="OK"?"green":"amber")}</td><td>${esc(r.duration_ms)} ms</td><td><button class="bare link" data-trace="${r.trace_id}">${code(r.trace_id.slice(0,14)+"…")}${icon("copy")}</button></td></tr>`).join("")}</tbody></table></div></section>`;
+}
+function block(heading,text) {
+  return `<section class="panel block"><div class="flex"><h2>${icon("code")}${esc(heading)}</h2><span class="spacer"></span>${btn("copy","复制","bare link","copy")}</div><pre>${esc(text)}</pre></section>`;
+}
+function contracts() {
+  const p=product;
+  return `<section class="panel"><h2>${icon("db")}数据血缘</h2>
+    <div class="lineage"><div>输入契约 ${code(p.lineage.input_version)}<b>${p.tables.map(esc).join(" · ")}</b>${code(p.lineage.input)}</div>${icon("arrow")}<div>查询绑定<b>${esc(p.name)}</b>${code(p.role)}</div>${icon("arrow")}<div>输出契约 ${code(p.lineage.output_version)}<b>${esc(p.column)} · 整数 ≥ ${p.minimum}</b>${code(p.lineage.output)}</div></div>
+    <h3>业务口径</h3><p>${esc(p.description.purpose)} ${esc(p.description.limitations)}</p>
+    <h3>发布条件</h3><p>清单状态为 ${code(p.ready)}，依次通过 ${p.rules.map(code).join(" → ")}。</p></section>
+    ${block("指标 SQL",p.sql)}${block("请求契约",JSON.stringify(p.schema,null,2))}`;
+}
+function versions() {
+  const p=product, rows=catalog.versions.filter(v=>v.name===p.name);
+  const changes=catalog.history.filter(v=>v.name===p.name);
+  return `<section class="panel"><div class="flex wrap"><h2>${icon("box")}版本管理</h2><span class="spacer"></span>
+    ${p.builtin?"":btn("revise","创建新版本","primary","add")}
+    ${p.deployed?btn("disable","停用产品","danger"):""}
+    ${!p.deployed||new Set(changes.filter(x=>x.version).map(x=>x.version)).size>1?btn("rollback","回滚版本"):""}</div>
+    <div class="scroll"><table><thead><tr><th>版本</th><th>状态</th><th>SHA-256</th></tr></thead><tbody>
+    ${rows.map(v=>`<tr><td>v${esc(v.version)}</td><td>${v.deployed?tag("已发布"):tag("未启用","gray")}</td><td>${code(v.sha256)}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="panel"><h2>${icon("clock")}部署记录</h2>${changes.map(v=>`<p>${code(v.happened+" UTC")}　${({disable:"停用",rollback:"回滚",activate:"发布"})[v.action]}　${esc(v.version)}</p>`).join("")}</section>`;
+}
+function integration() {
+  const p=product;
+  const body=JSON.stringify(params);
+  const auth='export DPR_TOKEN="$(cat var/console/consumer.key)"';
+  const curl=`${auth}
+printf 'Authorization: Bearer %s\\n' "$DPR_TOKEN" | curl --noproxy '*' -sS -H @- \\
+  -H 'Content-Type: application/json' -d '${body}' \\
+  ${location.origin}/v1/products/${p.name}/query`;
+  return `<p>以下命令在仓库根目录执行，使用默认工作区。自定义目录请替换 var/console。请保管好消费令牌。</p>
+    ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\\nPYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp")}
+    ${block("MCP · 调用工具",JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"query_product",arguments:{product_id:p.name,parameters:params}}},null,2))}`;
+}
+
+function field(k,label,area=false,file=false) {
+  const value=esc(wizard[k]);
+  const control=area?`<textarea spellcheck="false" id="${k}" aria-label="${label}">${value}</textarea>`:`<input id="${k}" value="${value}" aria-label="${label}">`;
+  return `<div class="field"><div class="flex"><label for="${k}">${label}</label><span class="spacer"></span>${file?`<label class="upload">${icon("down")} 读取文件<input hidden type="file" accept=".csv,.sql,.txt" data-file="${k}"></label>`:""}</div>${control}</div>`;
+}
+function drawWizard(){
+  $("#crumb").innerHTML='数据产品 <span>/</span> <b>制作向导</b>';
+  const steps=["定义指标","导入样本","确认口径","试跑预览"];
+  let content="";
+  if(step===0){
+    content=`<div class="flex wrap"><h2>选择起点</h2><span class="spacer"></span>${btn("project","项目延期数",wizard.profile==="project"?"chosen":"")}${btn("station","收费站通行量",wizard.profile==="station"?"chosen":"")}</div>
+    <p>可直接编辑样例，或读取本机文件。支持单表 SQLite COUNT(*)，用两个命名参数限定日期和范围。</p>
+    <div class="pair">${field("name","产品标识")}${field("version","产品版本")}</div>
+    ${field("purpose","指标名称与口径")}
+    <div class="pair">${field("sql","查询 SQL",true,true)}${field("ddl","表结构 DDL",true,true)}</div>
+    <p>DDL 仅解析列定义。可用 DATE、TEXT、INTEGER 和 NOT NULL。</p>`;
+  } else if(step===1){
+    content=`<h2>${icon("table")}确认字段映射</h2>
+    <div class="lineage"><div>事实表<b>${esc(mapping.table)}</b>${code(mapping.columns.join(", "))}</div>${icon("arrow")}<div>请求参数<b>${esc(mapping.day.join(" → :"))}</b>${code(mapping.scope.join(" → :"))}</div>${icon("arrow")}<div>输出指标<b>${esc(mapping.column)}</b>非负整数</div></div>
+    <p>请只使用合成或脱敏 CSV，列名和顺序需与上方映射一致。更改样本会清空清单，请最后提供独立清单。</p>
+    <div class="pair">${field("csv","样本数据 CSV",true,true)}${field("manifest","独立批次清单 CSV",true,true)}</div>
+    <p>清单表头为 ${code([mapping.day[0],mapping.scope[0],"state","expected_rows"].join(","))}。留空时返回未就绪，不从样本推算应到数量。</p>`;
+  } else if(step===2){
+    content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${esc(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
+    <div class="pair">${field("unique","唯一键")}${field("ready","清单就绪状态")}${field("day","试跑日期")}${field("scope","试跑范围")}</div>
+    <p>${wizard.profile==="project"?"部门 D01–D08":"站点 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
+    <pre>${esc(wizard.sql)}</pre>
+    <label class="confirm"><input type="checkbox" aria-label="口径与依据已确认" id="confirmed">我已确认统计口径、唯一键与清单来源，了解缺少独立清单时不能发布。</label>`;
+  } else {
+    content=`<div class="flex wrap"><h2>${icon("box")}${esc(wizard.name)} · v${esc(wizard.version)}</h2><span class="spacer"></span>${tag("草案 · 校验通过","blue")}</div>
+    <div class="grid preview">${decision(preview.result,"条",mapping.column)}${evidence(preview.result)}</div>
+    <h3>DPS 文件预览</h3>${Object.entries(preview.files).map(([name,text])=>`<details><summary>${esc(name)}</summary><pre>${esc(text)}</pre></details>`).join("")}
+    <p>ZIP 只包含定义和查询。发布会将样本保存在本机的独立 SQLite 沙箱，并对最终候选版本重新试跑。</p>`;
+  }
+  main.innerHTML=`<div class="flex"><h1>新建数据产品</h1><span class="spacer"></span>${btn("cancel","退出向导","bare","no")}</div>
+    <div class="steps">${steps.map((s,i)=>`<div class="${i<=step?"done":""}"><b>${i<step?icon("ok"):i+1}</b>${s}</div>`).join("")}</div>
+    <section class="panel wizard">${content}<div class="actions">
+    ${step?btn("back","上一步"):""}<span class="spacer"></span>
+    ${step===3?btn("export","导出草案","","down")+(preview.proof?btn("review","审核发布","primary"):""):btn("next",["解析 SQL","确认字段映射","验证并试跑"][step],"primary","arrow")}</div></section>`;
+}
+function saveForm() {
+  for(const k of Object.keys(wizard)) {
+    const el=document.getElementById(k);
+    if(el&&!el.closest("dialog")) wizard[k]=k==="confirmed"?el.checked:el.value;
+  }
+}
+function modal(heading,content,action,caption) {
+  dialog.innerHTML=`<h2>${esc(heading)}</h2>${content}<div class="actions">${btn("close",action?"取消":"知道了")}${action?btn(action,caption,"primary"):""}</div>`;
+  if(action==="publish")dialog.querySelector('[data-action="publish"]').disabled=true;
+  dialog.showModal();
+}
+async function preset(profile) {
+  wizard=await api("sample",{profile});
+  wizard.confirmed=false;
+  step=0;
+  document.body.classList.remove("open");
+  sidebar();
+  render();
+}
+async function act(button) {
+  const a=button.dataset.action;
+  if(button.dataset.product) return select(button.dataset.product);
+  if(button.dataset.trace) {
+    await navigator.clipboard.writeText(button.dataset.trace); return toast("已复制完整追踪 ID");
+  }
+  if(a==="login"){key=$("#secret").value.trim();return refresh();}
+  if(a==="toggle") return document.body.classList.toggle("open");
+  if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「新建数据产品」可编辑两套样本。数据仅保存在本机。控制台的密钥与消费令牌分开管理。</p>`);
+  if(a==="close")return dialog.close();
+  if(a.startsWith("tab")){tab=Number(a.slice(3));return render();}
+  if(a==="copyid"||a==="copy"){
+    await navigator.clipboard.writeText(a==="copyid"?product.name:button.closest("section").querySelector("pre").textContent);
+    return toast("已复制");
+  }
+  if(a.startsWith("scene-")){scenario=a.slice(6);result=null;return render();}
+  if(a==="restore"){scenario="normal";return query();}
+  if(a==="run") return query();
+  if(a==="new"||a==="project"||a==="station")return preset(a==="station"?"station":"project");
+  if(a==="cancel")return select(product.name);
+  if(a==="next"){
+    saveForm();
+    if(step===0)mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});
+    if(step===2)preview=await api("preview",{spec:wizard});
+    step++;
+    render();window.scrollTo(0,0);return;
+  }
+  if(a==="back"){saveForm();step--;return render();}
+  if(a==="export"){
+    const blob=await api("export",{spec:wizard});
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(blob);link.download=wizard.name+"-"+wizard.version+".zip";link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
+  }
+  if(a==="review") return modal("审核发布",`<p>${esc(wizard.name)} · v${esc(wizard.version)}</p><pre>${esc(wizard.sql)}</pre><p>唯一键 ${code(wizard.unique)} · 清单 ${code(wizard.ready)} · 试跑范围 ${code(wizard.scope)}</p>
+    <label class="confirm"><input id="reviewed" type="checkbox" aria-label="已审核当前版本">已审核当前版本并同意在本地沙箱激活。已有同版本不可覆盖。</label>`,"publish","确认发布");
+  if(a==="publish"){
+    if(!$("#reviewed").checked)return toast("请先审核当前版本");
+    const info=await api("publish",{spec:wizard,proof:preview.proof,reviewed:true});
+    specs.set(info.name+"@"+info.version,{...wizard});
+    dialog.close();$("#filter").value="";await refresh(info.name);toast("产品已在本地发布");return;
+  }
+  if(a==="revise"){
+    const prior=specs.get(product.name+"@"+product.version);
+    if(prior) wizard={...prior};
+    else {
+      wizard=await api("sample",{profile:product.role==="project_reader"?"project":"station"});
+      Object.assign(wizard,{name:product.name,sql:product.sql,purpose:product.description.purpose,ddl:"",csv:"",manifest:"",scope:product.defaults[product.scope],day:product.defaults[product.day]});
+      toast("请重新提供表结构与脱敏样本");
+    }
+    const parts=product.version.split(".");parts[2]=Number(parts[2])+1;
+    wizard.version=parts.join(".");wizard.confirmed=false;step=0;sidebar();return render();
+  }
+  if(a==="disable"||a==="rollback"){
+    return modal(a==="disable"?"停用产品":"回滚版本",`<p>${esc(title(product))} · v${esc(product.version)}</p><p>${a==="disable"?"停用后，消费端将无法检索和查询该产品。":"恢复上一个已审核的部署版本。服务将重新检查绑定与兼容性。"}</p>`,"confirm-"+a,a==="disable"?"确认停用":"确认回滚");
+  }
+  if(a.startsWith("confirm-")){
+    await api(a.slice(8),{name:product.name,version:product.deployed?product.version:null});
+    dialog.close();return refresh(product.name);
+  }
+}
+async function perform(task) {
+  if(busy)return;
+  busy=true;document.body.setAttribute("aria-busy","true");
+  try {await task();}
+  catch(e){if(dialog.open)dialog.close();toast(e.message);}
+  finally{busy=false;document.body.removeAttribute("aria-busy");}
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button");
+  if(b)perform(()=>act(b));
+});
+function invalidateEvidence(id) {
+  if(!wizard)return;
+  if(id==="ddl"){wizard.csv="";wizard.manifest="";}
+  if(id==="csv")$("#manifest").value="";
+}
+document.addEventListener("input",e=>invalidateEvidence(e.target.id));
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.id==="reviewed")dialog.querySelector('[data-action="publish"]').disabled=!el.checked;
+  if(el.dataset.file&&el.files[0])perform(async()=>{
+    if(el.files[0].size>512000) throw Error("文件过大，请选择更小的样本");
+    document.getElementById(el.dataset.file).value=await el.files[0].text();
+    invalidateEvidence(el.dataset.file);
+    el.value="";
+  });
+  if(!wizard&&(el.id==="day"||el.id==="scope")){
+    params[product[el.id]]=el.value;result=null;render();
+  }
+});
+$("#secret").onkeydown=e=>{if(e.key==="Enter")$('[data-action="login"]').click();};
+$("#filter").oninput=sidebar;
+$("#toggle").innerHTML=icon("menu");
+$(".search").insertAdjacentHTML("afterbegin",icon("search"));
+$('[data-action="new"]').insertAdjacentHTML("afterbegin",icon("add"));
+$(".help").insertAdjacentHTML("afterbegin",icon("help"));
+if(key)perform(()=>refresh());

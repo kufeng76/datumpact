@@ -24,7 +24,7 @@ class Service:
             if row["deployed"]:
                 host.probe(host.resolve(row["name"]))
 
-    def call(self, token, operation, name="", parameters=None, q=""):
+    def call(self, token, operation, name="", parameters=None, q="", *, evidence=False):
         try:
             host = Host(self.home)
             principal = identity(host, token)
@@ -57,7 +57,7 @@ class Service:
                     return dict(status=denied)
                 return self.events.health(plan, parameters, host.binding(plan))
             if operation == "query":
-                result = execute(plan, lambda t: host.acquire(plan, t), parameters, principal, host.today)
+                result = execute(plan, lambda t: host.acquire(plan, t), parameters, principal, host.today, evidence=evidence)
                 self.events.record(plan, parameters, result, host.binding(plan))
                 return result
             return {"status": "INVALID_ARGUMENT"}

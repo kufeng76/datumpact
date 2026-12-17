@@ -35,6 +35,10 @@ def arguments():
         commands.add_parser(command).add_argument("name")
     commands.add_parser("serve").add_argument("--port", type=int, default=8765)
     commands.add_parser("trace").add_argument("trace_id")
+    console = commands.add_parser("console", help="local studio with an isolated demo workspace")
+    console.add_argument("--workspace", type=Path, default=Path("var/console"))
+    console.add_argument("--port", type=int, default=8787)
+    console.add_argument("--no-open", action="store_true")
     return parser, parser.parse_args()
 
 
@@ -50,6 +54,10 @@ def params(raw):
 
 def run(args):
     home, command = args.home, args.command
+    if command == "console":
+        from .console import serve
+        serve(args.workspace, args.port, not args.no_open)
+        return
     if command == "serve":
         from .rest import serve
         serve(home, args.port)

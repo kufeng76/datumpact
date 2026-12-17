@@ -36,3 +36,7 @@ jobs:
         run: uv run --offline --locked python tools/ci.py --m1
       - name: Require M2 HTTP and MCP end-to-end demonstration
         run: uv run --offline --locked python tools/demo_m2.py
+      - name: Install Chromium for console acceptance
+        run: uv run --offline --locked playwright install chromium --only-shell
+      - name: Require M3 console and wizard in a real browser
+        run: uv run --offline --locked python tools/browser_m3.py

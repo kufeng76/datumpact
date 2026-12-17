@@ -1,0 +1,194 @@
+"""Exercise the shipped console in Chromium against a new isolated loopback host."""
+import argparse
+import json
+import os
+from pathlib import Path
+import selectors
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+from zipfile import ZipFile
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def exercise(page, url, home, start, shots):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda request: errors.append("external request") if not
+            request.url.startswith((url + "/", "blob:" + url)) else None)
+    page.goto(url)
+    page.get_by_label("控制台密钥").fill((home / "console.key").read_text())
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def capture(name):
+        if shots:
+            shots.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=shots / (name + ".png"), full_page=True)
+
+    def metric(value):
+        expect(page.locator("#metric")).to_have_text(value)
+
+    click("进入控制台")
+    metric("2")
+    print(f"First verified query after launch: {monotonic() - start:.2f}s")
+    capture("workbench")
+    for case, status in [("模拟迟到", "NOT_READY"), ("清单缺失", "NOT_READY"), ("对账不符", "CHECK_FAILED")]:
+        click(case)
+        click("运行查询")
+        expect(page.locator("#decision")).to_contain_text(status)
+        expect(page.locator("#metric")).to_have_count(0)
+    capture("blocked")
+    click("恢复正常")
+    metric("2")
+    # Change scope before the previous response reaches the workspace.
+    def change_scope(route):
+        response = route.fetch()
+        page.get_by_label("查询范围").select_option("D06")
+        route.fulfill(response=response)
+
+    page.route("**/console/query", change_scope, times=1)
+    click("运行查询")
+    expect(page.locator("body")).not_to_have_attribute("aria-busy", "true")
+    expect(page.locator("#metric")).to_have_count(0)
+    click("运行查询")
+    metric("0")
+    page.get_by_placeholder("搜索数据产品").fill("收费")
+    page.locator("[data-product='traffic.station_daily_volume']").click()
+    metric("3")
+    click("契约与血缘")
+    expect(page.locator("main")).to_contain_text("vehicle_pass")
+    capture("lineage")
+    click("接入示例")
+    expect(page.locator("main")).to_contain_text("query_product")
+    expect(page.locator("main")).to_contain_text("/v1/products/traffic.station_daily_volume/query")
+    page.get_by_placeholder("搜索数据产品").fill("")
+    click("新建数据产品")
+    click("收费站通行量")
+    capture("wizard")
+    def upload(field, path):
+        page.locator(f'input[data-file="{field}"]').set_input_files(path)
+        expect(page.locator("body")).not_to_have_attribute("aria-busy", "true")
+        expect(page.locator("#" + field)).to_have_value(path.read_text())
+
+    station = ROOT / "examples/wizard/station"
+    upload("sql", ROOT / "examples/station-volume/query.sql")
+    upload("ddl", station / "schema.sql")
+    start_sql = monotonic()
+    page.get_by_label("产品标识").fill("sandbox.browser")
+    click("解析 SQL")
+    expect(page.locator("main")).to_contain_text("station_id")
+    upload("csv", station / "rows.csv")
+    expect(page.locator("#manifest")).to_have_value("")
+    click("确认字段映射")
+    page.get_by_label("口径与依据已确认").check()
+    click("验证并试跑")
+    expect(page.locator("#decision")).to_contain_text("NOT_READY")
+    expect(page.get_by_role("button", name="审核发布")).to_have_count(0)
+    click("上一步")
+    click("上一步")
+    upload("manifest", station / "manifest.csv")
+    click("确认字段映射")
+    page.get_by_label("口径与依据已确认").check()
+    click("验证并试跑")
+    metric("3")
+    print(f"SQL to verified draft: {monotonic() - start_sql:.2f}s")
+    capture("preview")
+    with page.expect_download() as download:
+        click("导出草案")
+    zip_path = home / "export.zip"
+    download.value.save_as(zip_path)
+    with ZipFile(zip_path) as archive:
+        assert len(archive.namelist()) == 5 and b"status: draft" in archive.read("product.odps.yaml")
+    subprocess.run([sys.executable, "-m", "dpr", "validate", zip_path], check=True,
+                   cwd=ROOT, env=dict(os.environ, PYTHONPATH=str(ROOT / "src")))
+
+    def publish():
+        click("审核发布")
+        page.get_by_label("已审核当前版本").check()
+        click("确认发布")
+        expect(page.locator("main h1")).to_contain_text("收费站通行车次")
+
+    publish()
+    expect(page.locator("#product-version")).to_have_text("v1.0.0")
+    metric("3")
+    click("版本管理")
+    previous_tab = page.context.new_page()
+    previous_tab.goto(url)
+    previous_tab.get_by_label("控制台密钥").fill((home / "console.key").read_text())
+    previous_tab.get_by_role("button", name="进入控制台").click()
+    expect(previous_tab.locator("#metric")).to_have_text("2")
+    previous_tab.locator("[data-product='sandbox.browser']").click()
+    expect(previous_tab.locator("#metric")).to_have_text("3")
+    click("创建新版本")
+    page.get_by_label("产品版本").fill("1.1.0")
+    sql = page.get_by_label("查询 SQL")
+    sql.fill(sql.input_value().strip() + " AND event_id != 'E001'")
+    click("解析 SQL")
+    click("确认字段映射")
+    page.get_by_label("口径与依据已确认").check()
+    click("验证并试跑")
+    metric("2")
+    publish()
+    expect(page.locator("#product-version")).to_have_text("v1.1.0")
+    click("版本管理")
+    capture("versions")
+    previous_tab.get_by_role("button", name="运行查询").click()
+    expect(previous_tab.locator("#toast")).to_contain_text("版本已变化")
+    expect(previous_tab.locator("#metric")).to_have_count(0)
+    previous_tab.close()
+    click("回滚版本")
+    click("确认回滚")
+    expect(page.locator("#product-version")).to_have_text("v1.0.0")
+    click("查询工作台")
+    metric("3")
+    response = page.request.post(url + "/v1/products/sandbox.browser/query",
+                                 headers={"Authorization": "Bearer " + (home / "consumer.key").read_text()},
+                                 data={"pass_date": "2026-12-16", "station_id": "S001"})
+    assert response.ok and response.json()["data"] == {"vehicle_count": 3}
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("运行查询")
+    metric("3")
+    capture("mobile")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    print("PASS M3 Chromium · scenarios, authoring, ZIP, review, activation, rollback, mobile")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--screens", type=Path)
+    args = parser.parse_args()
+    with TemporaryDirectory() as work:
+        home = Path(work) / "console"
+        start = monotonic()
+        cmd = [sys.executable, "-m", "dpr", "console", "--workspace", str(home), "--port", "0", "--no-open"]
+        with subprocess.Popen(cmd, env=dict(os.environ, PYTHONPATH=str(ROOT / "src")), cwd=ROOT,
+                              stdout=subprocess.PIPE, text=True) as server:
+            try:
+                with selectors.DefaultSelector() as sel:
+                    sel.register(server.stdout, selectors.EVENT_READ)
+                    if not sel.select(15):
+                        raise TimeoutError("console startup")
+                line = server.stdout.readline()
+                if not line:
+                    raise RuntimeError("console did not start")
+                url = json.loads(line)["url"]
+                with sync_playwright() as playwright:
+                    browser = playwright.chromium.launch()
+                    context = browser.new_context(viewport={"width": 1440, "height": 960}, locale="zh-CN")
+                    page = context.new_page()
+                    page.set_default_timeout(6000)
+                    exercise(page, url, home, start, args.screens)
+                    browser.close()
+            finally:
+                server.terminate()
+
+
+if __name__ == "__main__":
+    main()

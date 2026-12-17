@@ -2,6 +2,8 @@
 
 This snapshot is for local development with reviewed synthetic fixtures. There are no supported production releases yet. Security fixes target the development branch. Do not run untrusted data product packages or point this reference harness at customer databases.
 
+The M3 console is for a single trusted administrator on loopback. Never forward its port, share the launch URL, or commit the workspace. Keep the rotating console key separate from the REST/MCP consumer token. Published samples persist in local SQLite files. Review SQL and draft ZIP contents before sharing.
+
 ## Report privately
 
 Use **Security → Report a vulnerability** in the canonical GitHub repository if enabled. If unavailable, use the verified private maintainer channel supplied with your distribution. For an unpublished local copy, contact the person who supplied it privately. If neither route exists, request a private contact without posting technical details. Never disclose a vulnerability in a public issue, PR, CI log or chat.

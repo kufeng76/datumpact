@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.1.0a2 · M3 source preview
+
+### Added
+
+- Loopback console with product search, query evidence, isolated fault scenarios, contract lineage, version controls and REST/MCP examples.
+- A four-step wizard for scoped SQLite COUNT queries, declarative table definitions, CSV samples and independent batch manifests. Export draft ZIPs and explicitly review a successful trial before local activation.
+- Chromium acceptance via `tools/ci.py --m3`, including file imports, failed readiness, version changes, rollback and mobile layout.
+
+### Fixed
+
+- Scope M2 health observations to the current binding, hide inaccessible deployments before binding checks and reject duplicate CLI keys. Existing health observations need a fresh query.
+- Discard stale console results and reviews after parameter or deployment changes. Roll back staged registry changes on a failed final trial.
+
 ## 0.1.0a1 · M2 source preview
 
 ### Changed
@@ -25,4 +38,4 @@
 - Shared trial adapter and `python -m dpr validate` / `python -m dpr demo` commands for offline use.
 - CLI assertions, generated inventory regression, WAL concurrency and failure-path tests. The workflow now requires `tools/ci.py --m1`.
 
-The repository version `0.1.0a1` is a source preview identifier. No stable release or production runtime is claimed.
+Version `0.1.0a1` is a source preview identifier. No stable release or production runtime is claimed.

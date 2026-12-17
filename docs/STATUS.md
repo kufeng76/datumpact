@@ -98,3 +98,40 @@ unset UV_PROJECT_ENVIRONMENT
 ## M2 交付后复核 · 2026-12-17
 
 Codex 重新审查本地消费者、部署、健康索引与 CLI 解码。未进行第三方人工审计。起始提交 e683af9 在 `uv sync --locked`、`uv run --locked python tools/ci.py`、`uv run --locked python tools/ci.py --m2` 下通过 61 项测试。新增 tests.test_m2_review 三项均先失败。修复后按授权先过滤产品再检查绑定，健康索引加入绑定摘要，CLI 对重复参数拒绝请求。切换到新绑定或升级后，旧健康观测不再命中，首次查询前为 UNKNOWN。复跑 M2 得 64 项通过、参考和正式各 24/24、库存 3/3、双协议 6/6。仅本机合成数据。
+
+## M3 · 2026-12-17 源码预览 v0.1.0a2
+
+交付本机控制台、四步制作向导和 Chromium 验收。使用 [M3 指南](05-M3.md) 复现。沿用 M1 样例、库存变体、WAL 快照与 M2 双协议验收。工作流保留显式 --m1，再运行原双协议演示与浏览器测试。
+
+### 本机验证
+
+Apple Silicon，macOS 26.5，uv 0.11.18，SQLite 3.50.4，Playwright 1.66.0。默认入口及单独的 --m1、--m2 均通过 74 项测试。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+uv run --locked python tools/ci.py --m1
+uv run --locked python tools/ci.py --m2
+uv run --locked playwright install chromium --only-shell
+for ver in 3.11 3.12 3.13; do
+  export UV_PROJECT_ENVIRONMENT="$PWD/var/env-$ver"
+  uv sync --locked --python "$ver" && uv run --offline --locked python tools/ci.py --m3 || exit 1
+done
+unset UV_PROJECT_ENVIRONMENT
+```
+
+| CPython | 参考 / 正式 | 单元及集成 | 库存 | REST + MCP | Chromium | 启动至首次结果 | 提交 SQL 至成功试跑 |
+|---|---|---|---|---|---|---|---|
+| 3.11.14 | 各 24/24 | 74 通过 | 3/3 | 6/6 | 通过 | 2.67 秒 | 0.39 秒 |
+| 3.12.12 | 各 24/24 | 74 通过 | 3/3 | 6/6 | 通过 | 2.65 秒 | 0.37 秒 |
+| 3.13.12 | 各 24/24 | 74 通过 | 3/3 | 6/6 | 通过 | 2.66 秒 | 0.37 秒 |
+
+另从暂存树导出全新目录，用单调时钟计时。Python 3.13.12 首次创建虚拟环境并执行 `uv sync --offline --locked --no-dev` 用时 0.118 秒，安装 41 个已缓存依赖。另一次无开发依赖启动验证 HTML 和 D01 查询返回 2。补齐开发依赖再执行 `.venv/bin/python tools/browser_m3.py`，启动至浏览器显示首个已验证结果 3.42 秒，读取 SQL 和 DDL 后从填写标识、提交 SQL、导入样本、验证缺清单拦截到补入清单成功试跑 0.37 秒。计时为单次自动操作，未计网络下载、人工编写 SQL、准备数据与人工审核。
+
+### 结果与边界
+
+- 浏览器实测 D01 正常 2，迟到和缺清单均为 NOT_READY，对账不符 CHECK_FAILED，无指标，恢复为 2。D06 确认 0，S001 为 3。验证切换范围时丢弃在途旧结果，跨标签页版本变化时阻止错配展示。
+- 两种模板分别试跑出 2、3。收费站向导读取实际文件，缺独立清单不能发布，补入后导出五文件草案，真实 CLI 返回 VALID。发布 1.0.0 为 3，1.1.0 为 2，回滚后页面与 REST 均为 3。390 像素视口可查询且页面无横向溢出。
+- 回归先复现后修复了替换样本沿用旧清单、跨标签旧凭证仍可发布、最终试跑失败污染目录和在途结果错配。发布确认证明绑定表单和部署记录。正常失败回滚注册、配置和新增文件，重试验证通过。
+- 只在本机以合成数据验证。控制台使用单管理员、回环端口和独立沙箱。无法验证上传清单来源或抵御恶意本机管理员。断电时不保证文件与目录数据库一致。未覆盖其他浏览器、Windows、企业身份、真实客户网络、MySQL 或 Doris。托管矩阵以对应提交的 Actions 记录为准。
+- 下一步按 M4 先在可重建环境验证只读快照、取消与连接回收。当前无生产适配器或生产性能结论。

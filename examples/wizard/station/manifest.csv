@@ -1,0 +1,3 @@
+pass_date,station_id,state,expected_rows
+2026-12-16,S001,PUBLISHED,3
+2026-12-16,S002,PUBLISHED,1

@@ -4,7 +4,30 @@
 
 同一条 SQL 查到 0，可能是当天确实没有延期项目，也可能是项目快照还没传完。数契把业务定义、查询、权限和对账依据一起交付，让应用与 AI 助手能判断这个数字是否可用。
 
-**v0.1.0a1 · M2 源码预览**。两个行业共用同一个 SQLite 执行器。支持本地版本管理、回环 REST 与 MCP 标准输入输出。
+**v0.1.0a2 · M3 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)
+
+## 启动本机控制台
+
+在 macOS 或 Linux 上准备 Python 3.11+、uv 和浏览器。从源码根目录运行
+
+```sh
+uv sync --locked --no-dev
+PYTHONPATH=src .venv/bin/python -m dpr console
+```
+
+浏览器会打开 127.0.0.1:8787。选择部门延期项目或收费站日通行量，模拟批次迟到或清单缺失，查看实际执行的检查，再恢复正常。点击**新建数据产品**，按四步向导录入限定日期与范围的 SQLite COUNT 查询、表结构、样本 CSV 和独立批次清单。可导出 ZIP 草案，也可在试跑成功后审核并发布到本机。缺少清单不能发布。
+
+![工作台与检查证据](docs/images/console.png)
+
+使用 `console --no-open --port 0 --workspace var/console` 可手动访问终端输出的地址，在本机输入所示密钥文件的内容。管理密钥每次启动都会轮换，须与消费令牌分别保管。控制台工作区与 M2 宿主独立。按 Ctrl+C 停止，保存所需草案后，仅删除本次生成的工作区和项目虚拟环境即可卸载。
+
+完整验收 M1 至 M3 需安装开发依赖和 Chromium，首次可能需要下载。
+
+```sh
+uv sync --locked
+uv run --locked playwright install chromium --only-shell
+uv run --offline --locked python tools/ci.py --m3
+```
 
 ## 一次运行两种客户端
 

@@ -58,3 +58,16 @@ Suggested labels are `area:runtime`, `area:docs`, `type:bug`, `type:feature`, `g
 | DP-15 | Concurrent switching, restart and dual-protocol acceptance | tests.test_admin.Switch, tools/demo_m2.py |
 
 Run `uv run --locked python tools/ci.py --m2`. See [local operations](04-M2.md). These identifiers refer to local tasks only.
+
+## M3 · Local console and SQL authoring
+
+| Local task | Scope | Evidence |
+|---|---|---|
+| DP-16 | Review M2 binding, visibility and input handling | tests.test_m2_review |
+| DP-17 | Isolated loopback console, identity and query evidence | tests.test_console |
+| DP-18 | Product search, lineage and built-in fault scenarios | tools/browser_m3.py |
+| DP-19 | SQL, declarative DDL, CSV and manifest intake | tests.test_builder |
+| DP-20 | Draft ZIP, reviewed activation and recovery | tests.test_console, tools/browser_m3.py |
+| DP-21 | Strict browser acceptance and first-use timings | [M3 guide](05-M3.md), [results](STATUS.md) |
+
+These task labels are local to this repository.

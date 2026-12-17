@@ -25,13 +25,27 @@ CREATE TABLE IF NOT EXISTS changes(
 class Catalog:
     def __init__(self, home):
         self.home = Path(home)
+        self._transaction = None
         self.home.mkdir(parents=True, mode=0o700, exist_ok=True)
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
 
     @contextmanager
+    def atomic(self):
+        """Group operations on a private, request-scoped catalog into one transaction."""
+        with self.connect(write=True) as db:
+            self._transaction = db
+            try:
+                yield
+            finally:
+                self._transaction = None
+
+    @contextmanager
     def connect(self, write=False):
+        if self._transaction is not None:
+            yield self._transaction
+            return
         with closing(sqlite3.connect(self.home / "catalog.sqlite")) as db, db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")

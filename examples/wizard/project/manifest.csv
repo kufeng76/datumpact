@@ -1,0 +1,3 @@
+snapshot_date,dept_id,state,expected_rows
+2026-12-16,D01,READY,4
+2026-12-16,D02,READY,1

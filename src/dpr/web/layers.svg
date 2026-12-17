@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="138" viewBox="0 0 246 138" fill="none">
+<defs>
+ <linearGradient id="face"><stop stop-color="#99baff"/><stop offset=".5" stop-color="#628bf7"/><stop offset=".51" stop-color="#3a69de"/><stop offset="1" stop-color="#254dcb"/></linearGradient>
+ <linearGradient id="top" x1="0" x2=".8" y1=".4" y2="1"><stop stop-color="#afccff"/><stop offset="1" stop-color="#528afb"/></linearGradient>
+ <g id="plate"><path d="M0 0v10q0 4 5 6l45 21q5 2 10 0l45-21q5-2 5-6V0" fill="url(#face)"/>
+ <path d="M4-4 50-25q5-2 10 0L106-4q8 4 0 8L60 25q-5 2-10 0L4 4Q-4 0 4-4Z" fill="url(#top)" stroke="#bbd7ff"/>
+ <path d="m9 10 14 7" stroke="#dff5ff" stroke-width="2.5" stroke-linecap="round"/></g>
+</defs>
+<g stroke="#c7dbff" stroke-dasharray="4 4"><path d="m2 71 81 39 151-73M18 33l165 80 49-25M28 97l157-78M64 11l164 79"/></g>
+<path d="m49 97 65 34q7 3 14 0l66-34-70-29Z" fill="#dde9ff"/>
+<use href="#plate" x="65" y="83" opacity=".65"/><use href="#plate" x="65" y="61" opacity=".88"/><use href="#plate" x="65" y="39"/>
+<path d="m93 40 27-13 27 13-27 13Z" fill="#f2f9ff" opacity=".92"/><path d="m106 40 14-7 14 7-14 7Z" fill="#709cff"/>
+<g stroke="#87afff" fill="white" stroke-width="2"><circle cx="45" cy="52" r="3"/><circle cx="203" cy="52" r="3"/><circle cx="50" cy="94" r="3"/></g>
+<circle cx="172" cy="89" r="21" fill="#18b388" stroke="#f5faff" stroke-width="5"/><path d="m164 89 5 5 11-11" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+</svg>

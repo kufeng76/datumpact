@@ -4,7 +4,30 @@
 
 When a query returns zero, did nothing happen, or is the data still arriving? DatumPact pairs reviewed SQL with a business definition, access scope, and independent evidence of batch completeness. The goal is for applications and AI agents to get the same answer under the same conditions.
 
-**v0.1.0a1 · M2 source preview** · Run two synthetic products on one SQLite executor. Manage reviewed versions locally and query them over loopback REST or MCP stdio.
+**v0.1.0a2 · M3 source preview** · [Open the console guide](docs/05-M3.md) · [Verification record](docs/STATUS.md)
+
+## Try the local console
+
+From the source root on macOS or Linux with Python 3.11+, uv and a browser, run
+
+```sh
+uv sync --locked --no-dev
+PYTHONPATH=src .venv/bin/python -m dpr console
+```
+
+The Chinese-language console opens on 127.0.0.1:8787. Choose a synthetic project or toll-station product. Simulate a late batch or missing manifest, inspect the checks, then restore the original result. Select **新建数据产品** to try the four-step wizard. It accepts a scoped SQLite COUNT query, a table definition, sample CSV and a separate batch manifest. Export a draft ZIP or review and activate it locally. A missing manifest blocks publication.
+
+![Local query and checks](docs/images/console.png)
+
+Use `console --no-open --port 0 --workspace var/console` for manual access. Open the printed URL and enter the contents of the indicated key file locally. The admin key rotates on restart. Keep it and the separate consumer token private. This workspace is independent of the M2 host. Press Ctrl+C to stop. Save needed drafts before removing only the generated workspace and project virtual environment.
+
+For complete M1–M3 verification, install the development dependencies and Chromium first. An initial download may be required.
+
+```sh
+uv sync --locked
+uv run --locked playwright install chromium --only-shell
+uv run --offline --locked python tools/ci.py --m3
+```
 
 ## Try both protocols
 

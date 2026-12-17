@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>数契 · DatumPact Runtime</title>
+<link rel="icon" href="/layers.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div id="login">
+  <section class="panel"><img src="/layers.svg" alt="" width="168"><h1>数契 · 本地控制台</h1>
+  <p>输入启动时指定的密钥文件 <code>console.key</code> 的内容。仅在本机使用。</p>
+  <label>控制台密钥<input id="secret" type="password" autocomplete="off"></label>
+  <button class="primary wide" data-action="login">进入控制台</button></section>
+</div>
+<div id="shell" hidden>
+  <aside>
+    <div class="brand"><svg viewBox="0 0 36 36" fill="none"><path fill="#92D9FF" d="M18 1 34 10 18 19 2 10Z"/><path fill="#477BFF" d="M2 14 18 23 34 14V21L18 30 2 21Z"/><path fill="#8AA8FF" d="M2 25 18 34 34 25V28L18 37 2 28Z"/></svg>DatumPact <small>数契</small></div>
+    <div class="side-head"><span>数据产品</span><span id="count"></span></div>
+    <div class="search"><input id="filter" type="search" placeholder="搜索数据产品" aria-label="搜索数据产品"></div>
+    <nav id="products"></nav>
+    <button class="primary wide" data-action="new">新建数据产品</button>
+    <div class="side-footer"><span></span>本地沙箱 <code>v0.1.0a2</code></div>
+  </aside>
+  <div class="content">
+    <header><button id="toggle" data-action="toggle" aria-label="产品菜单"></button><div id="crumb"></div><span class="spacer"></span>
+    <span class="connection"><i></i> SQLite 已连接</span><button class="help" data-action="help">使用指南</button></header>
+    <main></main>
+  </div>
+</div>
+<dialog></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
