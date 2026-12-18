@@ -10,6 +10,17 @@ Have SQL already? [Estimate integration work](sql-migration.md) · [Verify upgra
 
 Aim to finish steps 1 and 2 in five minutes after setup. The SQL and client exercises are optional. All records are synthetic. You need no model, external account or Docker.
 
+## Run a downloaded wheel
+
+Use the `v0.2.0a1` wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases). If it is not listed yet, use the source instructions below. Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
+
+```sh
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+```
+
+Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **接入示例** in that same directory. Commands below that use `tools/` require the full source checkout.
+
 ## 1. Read two responses
 
 Use macOS or Linux with Git, Python 3.11+ and [uv](https://docs.astral.sh/uv/). Skip the first two lines if you are in the source root. The initial sync needs a package index or cached dependencies.
@@ -92,7 +103,7 @@ Look for `PASS M2 REST + MCP 6/6`. The protocols agree on all six decisions. Thi
 .venv/bin/python tools/tour/query.py
 ```
 
-The [client example](../tools/tour/query.py) reads the workspace consumer token, then queries `sandbox.volume` via HTTP and MCP stdio. Both should return `OK` and `vehicle_count = 3`. If you changed the workspace or port, append the directory and port in that order.
+The [client example](../src/dpr/cli/verify.py) reads the workspace consumer token, then queries `sandbox.volume` via HTTP and MCP stdio. Both should return `OK` and `vehicle_count = 3`. If you changed the workspace or port, append the directory and port in that order.
 
 The script compares both business responses, including versions. After upgrading to 1.1.0 and excluding E001 as in the [wizard guide](05-M3.md), both should return 2. Run `.venv/bin/python tools/tour/query.py --expect 2` for an additional business assertion. After rollback to 1.0.0, use `--expect 3`.
 

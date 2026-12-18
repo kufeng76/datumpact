@@ -44,3 +44,19 @@ class FirstRun(unittest.TestCase):
                 query.verify(row, {**other, **changed})
         with self.assertRaises(ValueError):
             query.verify(dict(status="FORBIDDEN"), dict(status="FORBIDDEN"))
+
+    def test_bilingual_preview_entry_points(self):
+        import tomllib
+        version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+        for suffix in ("", ".zh-CN"):
+            readme = (ROOT / f"README{suffix}.md").read_text()
+            intro = readme.split("\n## ", 1)[0]
+            for link in (f"docs/quickstart{suffix}.md", "CONTRIBUTING.md", "github.io/datumpact/"):
+                self.assertIn(link, intro)
+            for text in ("v" + version, "COUNT(*)", "D06", "NOT_READY", "CHECK_FAILED", "3 → 2 → 3",
+                         "datumpact-runtime demo", "python -m dpr"):
+                self.assertIn(text, readme, text)
+            for doc in ("quickstart", "commands"):
+                guide = (ROOT / f"docs/{doc}{suffix}.md").read_text()
+                self.assertIn(f"datumpact_runtime-{version}-py3-none-any.whl", guide, doc)
+                self.assertIn("datumpact-runtime console", guide, doc)

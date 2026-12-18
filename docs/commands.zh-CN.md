@@ -2,6 +2,25 @@
 
 [DatumPact](../README.zh-CN.md)
 
+## 使用已下载的安装包
+
+从 [GitHub 预发布列表](https://github.com/kufeng76/datumpact/releases)选择 `v0.2.0a1` 的 wheel。若该版本尚未列出，请用下方源码步骤。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+
+```sh
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+```
+
+浏览器选择 D06，运行查询后模拟清单缺失。按 Ctrl+C 退出。工作区默认在启动目录的 `var/console`，保留需要的草案再清理。安装版可从「接入示例」复制验证命令，在原启动目录执行。下方含 `tools/` 的命令只适用于完整源码。
+
+也可在独立环境安装。wheel 按依赖范围解析，若要复现锁定版本，请用源码和 `uv.lock`。无需从 PyPI 按名称安装。
+
+```sh
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a1-py3-none-any.whl
+.venv/bin/datumpact-runtime demo
+```
+
 ## 启动本机控制台
 
 在 macOS 或 Linux 上准备 Python 3.11+、uv 和浏览器。从源码根目录运行
@@ -105,4 +124,4 @@ SQL 仅支持共享业务日与范围键的一张事实表和一张独立清单�
 | 参与贡献 | [贡献指南](../CONTRIBUTING.md) · [治理规则](../GOVERNANCE.md) · [安全报告](../SECURITY.md) |
 | 维护与发布 | [后续提示词](codex-prompts.md) · [发布检查](releasing.md) · [变更记录](../CHANGELOG.md) |
 
-品牌为 DatumPact（数契）。DPR 指 DatumPact Runtime，DPS 指数据产品规范。开发目录 `src/dpr`，CLI 入口 `python -m dpr`。当前 uv 项目采用源码运行方式，不提供 `pip install datumpact-runtime` 或全局命令。仓库采用 [Apache-2.0](../LICENSE)，内置标准文件保留[各自的上游许可](../THIRD_PARTY_NOTICES.md)。
+品牌为 DatumPact（数契）。DPR 指 DatumPact Runtime，DPS 指数据产品规范。开发目录 `src/dpr`，CLI 入口 `python -m dpr`。安装 wheel 后可运行 `datumpact-runtime`。仓库采用 [Apache-2.0](../LICENSE)，内置标准文件保留[各自的上游许可](../THIRD_PARTY_NOTICES.md)。

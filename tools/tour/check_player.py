@@ -20,6 +20,9 @@ with sync_playwright() as pw:
         page.wait_for_function("document.querySelector('video').readyState >= 1", timeout=90000)
         assert page.locator("video").evaluate("v=>v.currentSrc").endswith(clip + ".mp4")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        suffix = ".zh-CN" if lang == "zh" else ""
+        assert page.locator("#trial").get_attribute("href", timeout=2000).endswith(f"/docs/quickstart{suffix}.md")
+        assert page.locator("#contribute").get_attribute("href").endswith("/CONTRIBUTING.md")
         page.click("#play")
         page.wait_for_function("document.querySelector('video').currentTime > 0.3", timeout=60000)
         files = ["tour.mp4"] * 4 + ["agent.mp4", "migration.mp4", "versions.mp4", "studio.mp4"]
