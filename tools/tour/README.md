@@ -13,8 +13,8 @@ uv run --offline --locked python tools/tour/check.py
 - **Capture.** Playwright records Chromium in a temporary loopback workspace. It publishes only the bundled station example there and runs [both clients](query.py). The console uses a random port. The command on screen shows the default invocation for viewers. Terminal panels display selected fields from real subprocess output, with no shell history. No administrator credential is typed on camera. Raw video and cue times go under ignored `var/tour`. For a smoke test use `record.py --quick` before the full take. It replaces the working files and is too short to render.
 - **Edit.** The cue text and hold times live in [record.py](record.py). [render.py](render.py) uses cues 5–9 for the loop. Update the crop and cue selection if the layout changes. It replaces the MP4, GIF and two SRT files in `docs/media`. The video is silent with bilingual callouts beside the recording. The SRT files are optional text tracks.
 - **Review.** Check the first frame, the transitions between zero and unavailable, and the final REST and MCP lines. Check free space around Chinese and English text. Inspect the video for keys, private paths or unrelated content before publishing. Timing and trace IDs vary. Keep the short loop small enough for the README.
-- **Still images.** Run `uv run --offline --locked python tools/browser_m3.py --screens var/shots` and review `var/shots/wizard.png` before copying it to `docs/media/wizard.png`. The six SVG files are editable source. Update both languages together.
-- **Verification.** The media check validates local links, parses SVGs, checks media dimensions and duration, decodes both files and compares the six CLI decisions. Run the full browser gate with `uv run --offline --locked python tools/ci.py --m3`. Record actual results and outstanding limitations in [STATUS](../../docs/STATUS.md).
+- **Still images.** Run `uv run --offline --locked python tools/browser_m3.py --screens var/shots` and review `var/shots/wizard.png` before copying it to `docs/media/wizard.png`. The bilingual SVG files are editable source. Update both languages together.
+- **Verification.** The media check validates local links, parses SVGs, checks media dimensions and duration, decodes the videos and GIFs and compares the six CLI decisions. Run the full browser gate with `uv run --offline --locked python tools/ci.py --m3`. Record actual results and outstanding limitations in [STATUS](../../docs/STATUS.md).
 
 ## 维护提示
 
@@ -35,6 +35,24 @@ The optional [agent client](agent.py) uses the MCP SDK, a disposable synthetic h
 
 The agent recording shows events from a live subprocess in a dedicated browser view. Only the question, selected tool fields and the model answer appear. It adds reading time between calls. The agent clip is silent, with a Chinese answer and an English summary in the player. Model behavior and latency can vary. Update the README quotation if the answer changes.
 
-Open `docs/media/index.html` locally. The playback test needs Chrome with H.264 support. After publishing, run `.venv/bin/python tools/tour/check_player.py --url https://kufeng76.github.io/datumpact/`. Check both sizes and all five chapter buttons. Keep chapter times synchronized with the exported captions. The Pages branch `codex/demo-site` contains only the player, two MP4 files, tour SRT files and `.nojekyll`. Publish those reviewed files to the root of that branch when updating the player. Keep private recordings and workspaces out of Pages.
+Open `docs/media/index.html` locally. The playback test needs Chrome with H.264 support. After publishing, run `.venv/bin/python tools/tour/check_player.py --url https://kufeng76.github.io/datumpact/`. Check both sizes and all seven chapter buttons. Keep chapter times synchronized with the exported captions. The Pages branch `codex/demo-site` contains only the player, assessment page, four MP4 files, six SRT files and `.nojekyll`. Publish those reviewed files to the root of that branch when updating the player. Keep private recordings and workspaces out of Pages.
 
 本地模型仅用于可选的 Agent 实录。录制前确认使用本机推理与合成样例。界面按真实工具事件更新，预留阅读时间。检查模型回答没有把缺失数据计为零，再核对中英文首页。播放器可直接打开，发布后使用上方带 `--url` 的命令复验。静态站点只同步播放器和演示素材。
+
+## Orders, estimates and version reuse
+
+Use the [SQL guide](../../docs/sql-migration.md) and [version exercise](../../docs/version-reuse.md) to check the narrative. Run the following after the developer setup above.
+
+```sh
+uv run --locked --no-dev python tools/tour/lifecycle.py
+uv run --locked python tools/tour/record_orders.py
+uv run --locked python tools/tour/render.py migration
+uv run --locked python tools/tour/render.py versions
+.venv/bin/python tools/tour/check.py
+.venv/bin/python tools/tour/check_player.py
+.venv/bin/python tools/tour/check_assess.py
+```
+
+The capture uses two disposable hosts. The second preloads 1.0.0 before recording. Results panels format verified fields from fresh HTTP, MCP and console calls. The loop uses three captured panels. Check the first and last frames and both language tracks. A quick run of `record_orders.py --quick` replaces working files with abbreviated takes. Record again at full length before rendering. Check deployed estimates with `.venv/bin/python tools/tour/check_assess.py --url https://kufeng76.github.io/datumpact/assess.html`.
+
+订单演示使用两个独立临时宿主，第二段预先发布 1.0.0。三栏画面汇总真实响应，动图取自三次查询画面。复核录屏、字幕和预期版本后再同步静态文件。评估页仅在浏览器内计算，确认假设示例、负收益、零次变更和无效输入。

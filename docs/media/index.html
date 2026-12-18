@@ -13,20 +13,20 @@ section{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-it
 figure{position:relative;margin:0;background:#08101f;overflow:hidden;border-radius:12px;border:1px solid #314561}
 video{display:block;width:100%;aspect-ratio:16/9}button{cursor:pointer;border:0;font:inherit;color:inherit}
 #play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:82px;height:82px;border-radius:50%;background:#315fe8;box-shadow:0 0 0 9px #ffffff25;font-size:38px;padding-left:12px}
-nav{display:grid;gap:9px}nav button{padding:14px;border-radius:10px;background:#15233d;text-align:left;display:flex;align-items:center;gap:14px;min-height:64px}
+nav{display:grid;gap:9px}nav button{padding:12px;border-radius:10px;background:#15233d;text-align:left;display:flex;align-items:center;gap:14px;min-height:54px}
 nav button[aria-current=true]{background:#214785;box-shadow:inset 4px 0 #67e1c2}button:hover{filter:brightness(1.25)}
 time{color:#95dfeb;font:16px monospace}p,footer{color:#b7c8e1;font-size:16px}footer{margin:22px 0;padding:18px 0;border-top:1px solid #263851}
 @media(max-width:900px){section{grid-template-columns:auto}nav button{min-height:44px;padding:11px 14px}#play{width:56px;height:56px;font-size:25px}header{padding:14px 0}h1{margin-top:18px}.links{gap:12px}}
 </style>
 <main>
-<header><strong>DatumPact　数契</strong><div class="links"><a id="language"></a><a href="https://github.com/kufeng76/datumpact">GitHub ↗</a></div></header>
+<header><strong>DatumPact　数契</strong><div class="links"><a id="assess"></a><a id="language"></a><a href="https://github.com/kufeng76/datumpact">GitHub ↗</a></div></header>
 <h1></h1>
 <section>
 <div><figure><video controls playsinline preload="metadata"></video><button id="play" aria-label="Play / 播放">▶</button></figure>
 <p id="caption"></p></div>
 <nav aria-label="Chapters / 章节"></nav>
 </section>
-<footer><a id="start"></a><div class="links"><a href="tour.mp4" download>Demo MP4</a><a href="agent.mp4" download>Agent MP4</a><a href="tour.en.srt" download>EN SRT</a><a href="tour.zh-CN.srt" download>中文 SRT</a></div></footer>
+<footer><a id="start"></a><div class="links"><a href="tour.mp4" download>Demo MP4</a><a href="agent.mp4" download>Agent MP4</a><a href="migration.mp4" download>SQL MP4</a><a href="versions.mp4" download>Versions MP4</a><a id="srt-en" href="tour.en.srt" download>EN SRT</a><a id="srt-zh-CN" href="tour.zh-CN.srt" download>中文 SRT</a></div></footer>
 </main>
 <script>
 const zh=new URLSearchParams(location.search).get("lang")==="zh"
@@ -35,25 +35,39 @@ const find=s=>document.querySelector(s)
 const video=find("video"), play=find("#play"), lang=find("#language")
 document.documentElement.lang=tr("en","zh-CN")
 lang.textContent=tr("简体中文","English")
-find("h1").textContent=tr("Can you safely report zero overdue projects?","今天真的没有延期项目吗？")
-find("#start").textContent=tr("Try it locally in five minutes ↗","5 分钟本机体验 ↗")
-find("#start").href="https://github.com/kufeng76/datumpact/blob/main/docs/quickstart"+tr("",".zh-CN")+".md"
+find("#assess").href="assess.html?lang="+tr("en","zh")
+find("#assess").textContent=tr("Estimate SQL effort","评估 SQL 接入")
 const chapters=[
  ["tour",0,"SQL vs. verified counts","SQL 与核验结果"],
  ["zero",25,"Verify a zero","模拟缺失与恢复"],
  ["build",66,"Build from SQL","从 SQL 创建产品"],
  ["clients",123,"REST and MCP","接入 REST 和 MCP"],
- ["agent",0,"AI agent in action","真实 Agent 问答"]
+ ["agent",0,"AI agent in action","真实 Agent 问答"],
+ ["migration",0,"Migrate order SQL","迁移订单 SQL"],
+ ["versions",0,"Upgrade and roll back","升级与回滚"]
 ]
 let current=""
 function choose(i,autoplay){
- const agent=i===4, file=agent?"agent":"tour", [hash,seconds]=chapters[i]
+ const [hash,seconds]=chapters[i], file=i>=4?hash:"tour"
  if(current!==file){
    current=file
    video.src=file+".mp4"
-   find("#caption").textContent=agent?
-     tr("A local Qwen agent uses four MCP calls. D06 has zero overdue projects. D04 is pending, so the combined total is unknown.","本机 Qwen 模型通过 MCP 检索产品、读取说明、分别查询两个部门。D06 确认零项，D04 暂缺，不能合计。"):
-     tr("Follow a synthetic batch from an unchecked count to a verified query, then publish a product for two clients.","用合成数据比较原始 SQL 和核验结果，再从一条 SQL 制作产品，交给两个客户端复用。")
+   const copy={
+     tour:[tr("Can you safely report zero overdue projects?","今天真的没有延期项目吗？"),tr("Compare raw SQL with a verified result, then publish a product for two clients.","用合成数据比较原始 SQL 和核验结果，再从一条 SQL 制作产品，交给两个客户端复用。")],
+     agent:[tr("Can the agent report a total?","两个部门可以合计报零吗？"),tr("A local Qwen agent uses four MCP calls. D06 has zero overdue projects. D04 is pending, so the combined total is unknown.","本机 Qwen 模型通过 MCP 检索产品、读取说明、分别查询两个部门。D06 确认零项，D04 暂缺，不能合计。")],
+     migration:[tr("What changes in my order query?","接入已有订单 SQL，要改哪些地方？"),tr("Replace two literals, reconcile four orders and publish a paid count of three. Synthetic SQLite trial.","将两个固定值改为参数。四条合成订单对账通过，三笔已支付。使用本机 SQLite 沙箱。")],
+     versions:[tr("One rule change, three fresh queries","一次口径变更，三个入口重新核验"),tr("Filter refunds, then roll back. The same REST and MCP clients query each active version.","排除退款后再回滚。相同的 REST 和 MCP 客户端重新查询各版，与控制台结果对照。")]
+   }
+   find("h1").textContent=copy[file][0]
+   find("#caption").textContent=copy[file][1]
+   for(const code of ["en","zh-CN"]){
+     const link=find("#srt-"+code)
+     link.hidden=file==="agent"
+     if(!link.hidden)link.href=file+"."+code+".srt"
+   }
+   const guide=file==="migration"?"sql-migration":file==="versions"?"version-reuse":"quickstart"
+   find("#start").href="https://github.com/kufeng76/datumpact/blob/main/docs/"+guide+tr("",".zh-CN")+".md"
+   find("#start").textContent=guide==="quickstart"?tr("Try it locally in five minutes ↗","5 分钟本机体验 ↗"):tr("Follow the guide ↗","按指南复现 ↗")
  }
  video.currentTime=seconds
  lang.href="?lang="+tr("zh","en")+"#"+hash
@@ -69,12 +83,12 @@ function highlight(i){
 chapters.forEach(([id,t,en,cn],i)=>{
  const b=document.createElement("button"), time=document.createElement("time")
  b.dataset.time=t
- time.textContent=i===4?"MCP ↗":new Date(t*1000).toISOString().slice(14,19)
+ time.textContent=i>=4?["MCP","SQL","v1.1"][i-4]:new Date(t*1000).toISOString().slice(14,19)
  b.append(time,tr(en,cn))
  b.onclick=()=>choose(i,true)
  find("nav").append(b)
 })
-video.ontimeupdate=()=>highlight(current==="agent"?4:chapters.slice(0,4).filter(c=>c[1]<=video.currentTime).length-1)
+video.ontimeupdate=()=>highlight(current!=="tour"?chapters.findIndex(c=>c[0]===current):chapters.slice(0,4).filter(c=>c[1]<=video.currentTime).length-1)
 video.onplay=()=>play.hidden=true
 video.onended=()=>play.hidden=false
 video.onerror=()=>{find("#caption").textContent=tr("Playback unavailable. Download an MP4 below.","无法播放，请从下方下载 MP4。")}

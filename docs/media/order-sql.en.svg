@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="316" viewBox="0 0 1100 316" font-family="system-ui,Arial,sans-serif">
+<title>SQL</title>
+<rect width="1100" height="316" rx="20" fill="#0d1b33"/>
+<rect x="30" y="24" width="495" height="268" rx="12" fill="#1a3052"/>
+<text x="55" y="67" fill="#ffca89" font-size="28" font-weight="650">Original SQL</text>
+<text x="55" y="115" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">SELECT COUNT(*) AS order_count</text>
+<text x="55" y="151" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">FROM orders</text>
+<text x="55" y="187" fill="#ffca89" font-size="21" font-weight="500" font-family="monospace">WHERE order_date = '2026-12-16'</text>
+<text x="80" y="223" fill="#ffca89" font-size="21" font-weight="500" font-family="monospace">AND store_id = 'S001'</text>
+<text x="80" y="259" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">AND status = 'PAID'</text>
+<rect x="575" y="24" width="495" height="268" rx="12" fill="#1a3052"/>
+<text x="600" y="67" fill="#71e7c0" font-size="28" font-weight="650">Named parameters</text>
+<text x="600" y="115" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">SELECT COUNT(*) AS order_count</text>
+<text x="600" y="151" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">FROM orders</text>
+<text x="600" y="187" fill="#71e7c0" font-size="21" font-weight="500" font-family="monospace">WHERE order_date = :order_date</text>
+<text x="625" y="223" fill="#71e7c0" font-size="21" font-weight="500" font-family="monospace">AND store_id = :store_id</text>
+<text x="625" y="259" fill="#f5f9ff" font-size="21" font-weight="500" font-family="monospace">AND status = 'PAID'</text>
+<path d="M534 159h31m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+</svg>

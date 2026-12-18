@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="315" viewBox="0 0 1100 315" font-family="system-ui,Arial,sans-serif">
+<title>orders.valid_count</title>
+<rect width="1100" height="315" rx="20" fill="#0d1b33"/>
+<text x="33" y="52" fill="#71e7c0" font-size="28" font-weight="650">orders.valid_count</text>
+<text x="590" y="52" fill="#9fccff" font-size="20" font-weight="500" font-family="monospace">order_date = 2026-12-16   /   store_id = S001</text>
+<rect x="30" y="82" width="315" height="162" rx="12" fill="#1a3052"/>
+<text x="52" y="120" fill="#9fccff" font-size="24" font-weight="650">发布</text>
+<text x="52" y="171" fill="#f3f7ff" font-size="24" font-weight="500">v1.0.0</text>
+<text x="255" y="202" fill="#71e7c0" font-size="80" font-weight="700">3</text>
+<text x="52" y="218" fill="#b8cde7" font-size="20" font-weight="500">应到 4，实到 4</text>
+<path d="M350 160h35m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="392" y="82" width="315" height="162" rx="12" fill="#1a3052"/>
+<text x="414" y="120" fill="#9fccff" font-size="24" font-weight="650">排除退款</text>
+<text x="414" y="171" fill="#f3f7ff" font-size="24" font-weight="500">v1.1.0</text>
+<text x="617" y="202" fill="#71e7c0" font-size="80" font-weight="700">2</text>
+<text x="414" y="218" fill="#b8cde7" font-size="20" font-weight="500">应到 4，实到 4</text>
+<path d="M712 160h35m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="754" y="82" width="315" height="162" rx="12" fill="#1a3052"/>
+<text x="776" y="120" fill="#9fccff" font-size="24" font-weight="650">回滚</text>
+<text x="776" y="171" fill="#f3f7ff" font-size="24" font-weight="500">v1.0.0</text>
+<text x="979" y="202" fill="#71e7c0" font-size="80" font-weight="700">3</text>
+<text x="776" y="218" fill="#b8cde7" font-size="20" font-weight="500">应到 4，实到 4</text>
+<text x="35" y="285" fill="#b8cde7" font-size="22" font-weight="500">每次切换后，REST、MCP 和控制台使用原参数重新查询。</text>
+</svg>

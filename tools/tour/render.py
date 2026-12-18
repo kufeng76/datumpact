@@ -3,10 +3,16 @@ from html import escape
 import json
 from pathlib import Path
 import subprocess
+import argparse
 
 from playwright.sync_api import sync_playwright
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("clip", choices=["tour", "migration", "versions"], default="tour", nargs="?")
+clip = parser.parse_args().clip
 work = Path("var/tour")
+if clip != "tour":
+    work /= clip
 media = Path("docs/media")
 media.mkdir(exist_ok=True)
 video = work / "session.webm"
@@ -14,9 +20,16 @@ cues, elapsed = json.loads((work / "timeline.json").read_text())
 duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                           "-of", "csv=p=0", video]))
 # Chromium can pad the final still frame while closing the capture.
-assert 160 < elapsed < 200 and duration >= elapsed - 0.5
+low, high = {"tour": (160, 200), "migration": (120, 180), "versions": (90, 120)}[clip]
+assert low <= elapsed <= high and duration >= elapsed - 0.5, (duration, elapsed)
 chapters = ["The question", "Verify a zero", "From SQL", "REST + MCP"]
 labels = ["提出问题", "验证零值", "制作产品", "接入应用"]
+if clip == "migration":
+    chapters = ["Existing SQL", "Inputs", "Publish", "Two clients"]
+    labels = ["已有查询", "核对输入", "审核发布", "复用产品"]
+elif clip == "versions":
+    chapters = ["Paid orders", "New rule", "Activate", "Rollback"]
+    labels = ["原有口径", "排除退款", "启用新版", "回滚验证"]
 times = [0] + [c[0] for c in cues[1:]] + [round(min(duration, elapsed), 3)]
 
 
@@ -67,19 +80,26 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
     page = browser.new_page()
     frames(page)
-    frames(page, True)
+    if clip == "tour":
+        frames(page, True)
     browser.close()
 
 for lang, col in [("en", 2), ("zh-CN", 3)]:
-    (media / f"tour.{lang}.srt").write_text("".join(
+    (media / f"{clip}.{lang}.srt").write_text("".join(
         f"{i+1}\n{stamp(times[i])} --> {stamp(times[i+1])}\n{cue[col]}\n\n"
         for i, cue in enumerate(cues)).rstrip() + "\n")
 ff = ["ffmpeg", "-y", "-v", "error"]
 subprocess.run([*ff, "-i", video, "-f", "concat", "-i", work / "tour.txt", "-filter_complex",
-                "[0:v]trim=start=0.32,setpts=PTS-STARTPTS,tpad=start_duration=0.32:start_mode=clone[screen];"
+                "[0:v]trim=start=0.8,setpts=PTS-STARTPTS,tpad=start_duration=0.8:start_mode=clone[screen];"
                 "[1:v]fps=15[bg];[bg][screen]overlay=0:60:shortest=1,format=yuv420p",
-                "-t", str(times[-1]), "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", media / "tour.mp4"], check=True)
-subprocess.run([*ff, "-ss", str(times[4]), "-t", str(times[8] + 4.8 - times[4]), "-i", video,
+                "-t", str(times[-1]), "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", media / f"{clip}.mp4"], check=True)
+if clip == "versions":
+    # Three browser captures of the live client decisions, held for 7 seconds each.
+    subprocess.run([*ff, "-framerate", "1/7", "-i", work / "results%d.png", "-filter_complex",
+                    "scale=900:600:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse",
+                    "-loop", "0", "-final_delay", "700", media / "versions.gif"], check=True)
+if clip == "tour":
+    subprocess.run([*ff, "-ss", str(times[4]), "-t", str(times[8] + 4.8 - times[4]), "-i", video,
                 "-f", "concat", "-i", work / "clip.txt", "-filter_complex",
                 "[0:v]fps=6,crop=1120:532:284:234,scale=960:456:flags=lanczos,pad=960:554[ui];"
                 "[ui][1:v]overlay=0:456:shortest=1,mpdecimate=max=5,split[a][b];[a]palettegen[p];"

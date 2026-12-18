@@ -2,6 +2,8 @@
 
 [首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](https://kufeng76.github.io/datumpact/?lang=zh) · [中文字幕](media/tour.zh-CN.srt)
 
+已有业务 SQL？[判断接入成本](sql-migration.zh-CN.md) · [让两个客户端复验升级和回滚](version-reuse.zh-CN.md)
+
 **视频章节**　00:00 日报问题 · 00:25 零值与故障 · 01:06 从 SQL 制作 · 02:03 两种协议接入
 
 **给日报写一句结论。** 2026 年 12 月 16 日，D06 和 D04 各有几个延期项目？能把两个部门合在一起报 0 吗？

@@ -4,6 +4,8 @@
 
 [简体中文](README.zh-CN.md) · [Five-minute quickstart](docs/quickstart.md) · [Watch demo](https://kufeng76.github.io/datumpact/?lang=en) · [Agent video](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download the 3-minute tour](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
 
+**Already have SQL?** [Check compatibility](docs/sql-migration.md) · [Estimate effort and payback](https://kufeng76.github.io/datumpact/assess.html?lang=en) · [Watch the order query migration](https://kufeng76.github.io/datumpact/?lang=en#migration)
+
 ## Can your agent safely report zero overdue projects?
 
 At 8 AM the project snapshot is empty. Your SQL returns `COUNT(*) = 0`. Did the team finish everything on time, or has the daily upload yet to arrive?
@@ -70,6 +72,20 @@ In the Chinese UI, select D06 and click **运行查询** (Run). Select **清单�
 **Can the two departments report a combined zero?** A local Qwen model discovered the product, read its schema and queried both scopes over MCP. It reported zero for D06 and withheld the total because D04 was pending. This recorded run used synthetic data and instructions to respect the returned status. Client code must still check `status`.
 
 [Download video](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [English captions](docs/media/tour.en.srt) · [Chinese captions](docs/media/tour.zh-CN.srt) · [Follow along and verify both clients](docs/quickstart.md)
+
+## When refunds stop counting, which clients need SQL edits?
+
+A report uses REST and an assistant uses MCP. Add the refund filter to one product. Both clients keep the same requests. Fresh queries return 3, then 2, then 3 after rollback. All four orders arrived at every step. Agree on the new meaning with consumers before release.
+
+[![Actual REST, MCP and console results on publication, upgrade and rollback](docs/media/versions.gif)](https://kufeng76.github.io/datumpact/?lang=en#versions)
+
+Run from the source root. The script simulates review on synthetic data in a temporary workspace and checks nine queries across three interfaces.
+
+```sh
+uv run --locked --no-dev python tools/tour/lifecycle.py
+```
+
+[Compare SQL and repeat by hand](docs/version-reuse.md) · [Watch upgrade and rollback](https://kufeng76.github.io/datumpact/?lang=en#versions)
 
 ## Go deeper
 

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="365" viewBox="0 0 1100 365" font-family="system-ui,Arial,sans-serif">
+<title>SQL and clients</title>
+<rect width="1100" height="365" rx="20" fill="#0d1b33"/>
+<text x="34" y="48" fill="#9fccff" font-size="28" font-weight="700">各端分别维护</text>
+<text x="578" y="48" fill="#71e7c0" font-size="28" font-weight="700">共享同一个产品</text>
+<rect x="30" y="75" width="465" height="53" rx="12" fill="#1a3052"/>
+<text x="50" y="110" fill="#f3f7ff" font-size="23" font-weight="500">日报</text>
+<text x="200" y="110" fill="#b8cde7" font-size="21" font-weight="500">SQL  +  权限  +  校验</text>
+<rect x="575" y="75" width="230" height="53" rx="12" fill="#1a3052"/>
+<text x="590" y="110" fill="#f3f7ff" font-size="23" font-weight="500">日报</text>
+<text x="730" y="110" fill="#9fccff" font-size="20" font-weight="500">REST</text>
+<path d="M813 102h40m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="30" y="143" width="465" height="53" rx="12" fill="#1a3052"/>
+<text x="50" y="178" fill="#f3f7ff" font-size="23" font-weight="500">管理后台</text>
+<text x="200" y="178" fill="#b8cde7" font-size="21" font-weight="500">SQL  +  权限  +  校验</text>
+<rect x="575" y="143" width="230" height="53" rx="12" fill="#1a3052"/>
+<text x="590" y="178" fill="#f3f7ff" font-size="23" font-weight="500">管理后台</text>
+<text x="730" y="178" fill="#9fccff" font-size="20" font-weight="500">REST</text>
+<path d="M813 170h40m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="30" y="211" width="465" height="53" rx="12" fill="#1a3052"/>
+<text x="50" y="246" fill="#f3f7ff" font-size="23" font-weight="500">AI Agent</text>
+<text x="200" y="246" fill="#b8cde7" font-size="21" font-weight="500">SQL  +  权限  +  校验</text>
+<rect x="575" y="211" width="230" height="53" rx="12" fill="#1a3052"/>
+<text x="590" y="246" fill="#f3f7ff" font-size="23" font-weight="500">AI Agent</text>
+<text x="730" y="246" fill="#9fccff" font-size="20" font-weight="500">MCP</text>
+<path d="M813 238h40m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="30" y="279" width="465" height="53" rx="12" fill="#1a3052"/>
+<text x="50" y="314" fill="#f3f7ff" font-size="23" font-weight="500">告警</text>
+<text x="200" y="314" fill="#b8cde7" font-size="21" font-weight="500">SQL  +  权限  +  校验</text>
+<rect x="575" y="279" width="230" height="53" rx="12" fill="#1a3052"/>
+<text x="590" y="314" fill="#f3f7ff" font-size="23" font-weight="500">告警</text>
+<text x="730" y="314" fill="#9fccff" font-size="20" font-weight="500">REST</text>
+<path d="M813 306h40m-9 -8l9 8 -9 8" fill="none" stroke="#84bfff" stroke-width="3"/>
+<rect x="867" y="75" width="203" height="257" rx="12" fill="#174339"/>
+<text x="895" y="121" fill="#71e7c0" font-size="23" font-weight="650">DatumPact</text>
+<text x="895" y="164" fill="#efffff" font-size="23" font-weight="650">SQL</text>
+<text x="895" y="207" fill="#efffff" font-size="23" font-weight="650">授权</text>
+<text x="895" y="250" fill="#efffff" font-size="23" font-weight="650">质量检查</text>
+<text x="895" y="293" fill="#efffff" font-size="23" font-weight="650">版本管理</text>
+</svg>

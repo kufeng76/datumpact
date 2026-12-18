@@ -4,6 +4,8 @@
 
 [English](README.md) · [5 分钟体验](docs/quickstart.zh-CN.md) · [在线演示](https://kufeng76.github.io/datumpact/?lang=zh) · [Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载 3 分钟演示 MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
 
+**已有业务 SQL？** [先判断能否接入](docs/sql-migration.zh-CN.md) · [估算工时和回收期](https://kufeng76.github.io/datumpact/assess.html?lang=zh) · [看订单 SQL 迁移](https://kufeng76.github.io/datumpact/?lang=zh#migration)
+
 ## 今天真的没有延期项目吗？
 
 假设你给项目助手接了一条统计延期项目的 SQL。早上八点，快照表里还没有今天的记录，`COUNT(*)` 返回了 0。日报该写「没有延期项目」，还是「数据还没到」？
@@ -70,6 +72,20 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 **两个部门可以合计报零吗？** 本机 Qwen 模型通过 MCP 检索、读取产品说明，再查两个部门，回答「12月16日D06延期项目0个；D04数据暂缺，无法合计。」这是一次合成数据实录。模型按提示遵循返回状态，调用方仍需检查 `status`。
 
 [下载完整录屏](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [中文字幕](docs/media/tour.zh-CN.srt) · [英文字幕](docs/media/tour.en.srt) · [按图操作并用两种客户端复核](docs/quickstart.zh-CN.md)
+
+## 退款订单不再计入，几个客户端要改 SQL？
+
+日报走 REST，助手走 MCP。把排除退款的条件加在一个产品里，两个客户端保留原请求。重新查询，结果从 3 变成 2，回滚后恢复 3。四条订单始终全部到齐。发布前仍需和消费方确认新口径。
+
+[![发布、升级、回滚时 REST、MCP 和控制台的实际响应摘要](docs/media/versions.gif)](https://kufeng76.github.io/datumpact/?lang=zh#versions)
+
+从源码根目录运行。脚本在临时工作区用合成数据模拟审核，核验三个入口的九次查询。
+
+```sh
+uv run --locked --no-dev python tools/tour/lifecycle.py
+```
+
+[查看 SQL 改动与手动复验步骤](docs/version-reuse.zh-CN.md) · [观看升级与回滚](https://kufeng76.github.io/datumpact/?lang=zh#versions)
 
 ## 深入了解
 

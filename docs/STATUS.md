@@ -1,5 +1,19 @@
 # DatumPact Runtime · 交付记录
 
+## 2026-12-18 · P2 已有 SQL 接入评估与版本复用
+
+从公开提交 `e4d2ec2` 的独立副本更新中英文首页、快速指南、[接入评估](sql-migration.zh-CN.md)和[版本演练](version-reuse.zh-CN.md)。新增合成订单、三组双语图、两段 1080p 无声录屏、四份字幕、21 秒动图和浏览器本地工时估算。未变更运行时代码、依赖或软件版本。
+
+| 复验步骤 | 实测结果 |
+|---|---|
+| macOS / Python 3.13.12，独立目录、空 uv 缓存，`uv sync --locked --no-dev` | 4.86 秒。已装 Git、Python、uv。原六场景与五部门 SQL 对照仍符合预期 |
+| `uv run --locked --no-dev python tools/tour/lifecycle.py` | 3.04 秒。合成订单在临时工作区模拟审核，控制台、REST 和同一 MCP 会话均返回 3 → 2 → 3，九次查询都有追踪 ID，输入与输出结构稳定 |
+| 向导录制、独立目录 `tools/tour/record_orders.py --quick` 和单独调用试跑接口 | 缺清单为 NOT_READY，应到 3 实到 4 为 CHECK_FAILED，均无 data。新版草案试跑为 2 时，查询已发布版仍为 3。发布后为 2，回滚恢复 3 |
+| `uv sync --locked`、`uv run --locked python tools/ci.py` 和 `uv run --offline --locked python tools/ci.py --m3` | 基线通过，新增检查先失败再通过。最终 93 项测试通过，参考和正式内核各 24/24 与 6 份标准检查，库存 3/3，REST 与 MCP 6/6，Chromium 验收通过 |
+| [录屏与检查命令](../tools/tour/README.md) | `check.py` 验证文档链接、12 份双语图、两份动图、四段视频和六份字幕。`check_player.py` 验证桌面与手机宽度下七个章节和对应字幕。`check_assess.py` 覆盖适用性判断、正负收益、无变更、无效输入和语言切换，页面加载后操作未发出网络请求 |
+
+工时示例为假设，调整现有每端变更工时可使首年节省从 16 变为 −8。自动执行时间不代表人工接入成本。本轮只验证本机合成数据，未验证独立新手、客户授权、生产数据库或跨服务切换。下一步请有业务 SQL 的开发者记录一次实际变更的分角色工时，检验假设。
+
 ## 2026-12-18 · 开发者试用反馈 P0 与 P1
 
 以公开提交 `b5c3835` 为基础，从[快速指南](quickstart.zh-CN.md)重新试用。中英文首页增加五部门 SQL 对照、视频封面与章节。控制台复制 MCP 命令时使用真实换行。示例客户端默认核对版本和业务结果，只有指定 `--expect` 才额外核对预期值。六场景交互终端显示表格，管道、重定向与单产品调用保留 JSON。运行内核的授权与质量策略未改动。

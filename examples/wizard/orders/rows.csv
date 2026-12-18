@@ -1,0 +1,5 @@
+order_date,store_id,order_id,status,refunded
+2026-12-16,S001,O001,PAID,0
+2026-12-16,S001,O002,PAID,0
+2026-12-16,S001,O003,PAID,1
+2026-12-16,S001,O004,UNPAID,0

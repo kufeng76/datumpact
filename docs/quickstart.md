@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](https://kufeng76.github.io/datumpact/?lang=en) · [English captions](media/tour.en.srt)
 
+Have SQL already? [Estimate integration work](sql-migration.md) · [Verify upgrade and rollback with two clients](version-reuse.md)
+
 **Video chapters**　00:00 Daily report · 00:25 Verify zero · 01:06 Build from SQL · 02:03 Query both protocols
 
 **Write one sentence for a daily report.** How many projects were overdue in D06 and D04 on December 16, 2026? Can you report zero for both departments combined?

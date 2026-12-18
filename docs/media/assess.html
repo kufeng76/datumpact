@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<title>DatumPact · SQL readiness / SQL 接入评估</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--line:#415472;--muted:#b8c8e0;--mint:#7debbf;--blue:#779eff}
+*{box-sizing:border-box}body{margin:0;background:#0a1426;color:#f4f8ff;font:16px/1.45 system-ui,sans-serif}
+header,footer{border-color:var(--line);border-style:solid;border-width:0 0 1px}
+main,.row{width:min(1280px,95%);margin:auto}.row,nav,.head,section,.bar,.stats,.tools{display:flex;align-items:center;gap:20px}
+.row{justify-content:space-between;padding:14px 8px}header strong{font-size:23px}nav a{color:inherit;text-decoration:none}
+a,button{color:#a8c6ff;text-underline-offset:4px}a:hover,button:hover{color:white;text-decoration:underline}
+button{border:none;background:none;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+h1{font-size:clamp(30px,3vw,39px);margin:20px 6px 0;letter-spacing:-.6px}
+p{margin:6px 0;color:var(--muted)}main>p{margin:2px 6px 20px;font-size:17px}
+.grid{display:grid;grid-template-columns:41fr 59fr;gap:18px}
+.panel{min-width:0;border:1px solid #536988;border-radius:11px;background:#0e1a30;padding:20px 24px}
+h2{display:flex;align-items:center;gap:14px;font-size:24px;line-height:1.25;margin:0}
+i{font:700 15px/1.9 system-ui;border-radius:8px;background:var(--blue);color:#09162f;padding:0 10px}
+.head{justify-content:space-between;flex-wrap:wrap;gap:10px}.tools{gap:14px;font-size:15px}
+label{font-weight:600;display:block;margin-top:19px}select,input{font:inherit;font-weight:450;color:#f4f8ff;background:#15233b;border:1px solid #697f9d;border-radius:6px;padding:6px 12px;min-width:0}
+select{display:block;width:100%;margin-top:6px;min-height:44px}input:invalid{border:2px solid salmon}
+input{width:100%;margin:4px 0 0;font-variant-numeric:tabular-nums}section label{flex:1;min-width:0;margin-top:15px}
+section input{max-width:180px;display:block}
+#fit,.stats{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+#fit strong{font-size:22px;color:#ffcd83}#fit[data-level=trial] strong{color:var(--mint)}
+#fit p{color:#e1ebf9}#fit ul{padding-left:18px;margin:9px 0;color:var(--muted)}
+table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:14px 0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+td,th{padding:5px 12px;border-right:1px solid #334866;border-bottom:1px solid #334866;text-align:left}
+tr:last-child>*{border-bottom:none}tr>:last-child{border-right:none}th{font-weight:500}th:first-child{width:40%}
+thead th{background:#1c2b46;font-weight:650;padding-block:9px}thead th:last-child{background:#203e47}td input{padding:3px 8px;margin:0}
+.bar{gap:12px;margin:10px 0;font-size:15px}.bar span{width:10em}.bar b{flex:1;background:#324361;height:12px;border-radius:8px}
+.bar em{display:block;height:100%;background:var(--blue);border-radius:8px}#barB{background:var(--mint)}
+.bar output{min-width:5em;text-align:right}.stats{align-items:stretch}.stats div{flex:1;min-width:0}
+.stats div+div{border-left:1px solid var(--line);padding-left:24px}
+.stats strong{display:block;color:var(--mint);font-size:clamp(21px,2vw,30px);overflow-wrap:anywhere}
+#detail,#note,details{font-size:14px}#detail{margin-top:12px}#note{color:#b6c8e4}#bad{color:#ffcb86}
+details{margin:16px 6px}summary{cursor:pointer;color:#b3ccff}
+footer{border-width:1px 0 0;margin-top:22px}footer .row{justify-content:start;gap:26px;flex-wrap:wrap}
+@media(max-width:910px){.grid{grid-template-columns:100%}.row{flex-wrap:wrap;gap:8px}.panel{padding:18px}nav{gap:15px}header strong{font-size:21px}}
+@media(max-width:540px){body{font-size:15px}.panel{padding:15px 12px}th,td{padding:5px}td input{padding:6px 4px}h2{font-size:20px}.bar{font-size:13px;gap:6px}.bar span{width:8em}.stats{gap:10px}.stats div+div{padding-left:12px}footer .row{gap:12px}}
+</style>
+<header><div class="row"><strong>DatumPact 数契</strong><nav><a id="demo"></a><a id="quick"></a><button id="lang"></button></nav></div></header>
+<main>
+<h1></h1><p id="intro"></p>
+<div class="grid">
+<div class="panel">
+<h2><i>01</i><span id="ready"></span></h2>
+<div id="questions"></div>
+<div id="fit" aria-live="polite"></div>
+</div>
+<div class="panel">
+<div class="head"><h2><i>02</i><span id="hours"></span></h2><div class="tools"><button id="reset"></button><button id="example"></button></div></div>
+<p id="note"></p>
+<section><label><span id="clients"></span><input id="n" type="number" min="1" max="10000" required></label>
+<label><span id="changes"></span><input id="k" type="number" min="0" max="10000" required></label></section>
+<table><thead><tr><th id="task"></th><th id="current"></th><th>DatumPact</th></tr></thead><tbody></tbody></table>
+<p id="bad" role="alert" hidden></p>
+<div id="totals" aria-live="polite">
+<div class="bar"><span id="labelA"></span><b><em id="barA"></em></b><output id="totalA"></output></div>
+<div class="bar"><span id="labelB"></span><b><em id="barB"></em></b><output id="totalB"></output></div>
+<div class="stats"><div><span id="savelabel"></span><strong id="saving"></strong></div><div><span id="paylabel"></span><strong id="pay"></strong></div></div>
+<p id="detail"></p>
+</div>
+</div>
+</div>
+<details><summary id="more"></summary><p id="method"></p></details>
+</main>
+<footer><div class="row"><a id="guide"></a><a id="movie"></a><a id="reuse"></a></div></footer>
+<script>
+const $=s=>document.querySelector(s)
+let zh=new URLSearchParams(location.search).get('lang')==='zh'
+const t=(en,cn)=>zh?cn:en
+const text=(id,en,cn)=>$('#'+id).textContent=t(en,cn)
+const inputs=[
+ ['shape',['Query shape','查询类型'],[['count','Single-table COUNT(*)','单表 COUNT(*)'],['join','Multiple tables or JOIN','多表关联或 JOIN'],['other','SUM, AVG, grouped or dynamic SQL','其他聚合、分组或动态 SQL']]],
+ ['scope',['Business date and access scope','业务日和授权范围'],[['bound','Two named parameters','已使用两个命名参数'],['fixed','Hard-coded values','写死日期或范围'],['none','Missing or unclear','缺失或尚未确认']]],
+ ['manifest',['Independent batch manifest','独立批次清单'],[['yes','Published state and expected rows','有就绪状态与应到行数'],['no','None','没有独立清单'],['unknown','Unsure','尚不确定']]],
+ ['source',['Source','数据源'],[['sqlite','Local SQLite sandbox','本机 SQLite 沙箱'],['lab','MySQL or Doris','MySQL 或 Doris'],['other','Other source','其他数据源']]]
+]
+const tasks=[['One-time setup','一次性准备'],['Connect one client','每个客户端接入'],['Shared work / change','每次变更公共工作'],['Per client / change','每次变更每端验证与改造'],['Annual operations','年度运行维护']]
+function labels(){
+ document.documentElement.lang=t('en','zh-CN')
+ const suffix=t('','.zh-CN'), docs='https://github.com/kufeng76/datumpact/blob/main/docs/'
+ const base='index.html?lang='+t('en','zh')
+ $('#demo').href=base
+ $('#quick').href=docs+'quickstart'+suffix+'.md'
+ $('#guide').href=docs+'sql-migration'+suffix+'.md'
+ $('#movie').href=base+'#migration'
+ $('#reuse').href=base+'#versions'
+ text('demo','Watch demos','观看演示');text('quick','Quickstart','快速试用');text('lang','中文','English')
+ $('h1').textContent=t('Is my SQL a fit?','我的 SQL 适合接入吗？')
+ text('intro','Local estimates only. No SQL or data is uploaded.','仅在浏览器本地估算，无需上传 SQL 或数据。')
+ text('ready','SQL readiness','SQL 接入条件');text('hours','Engineering hours','工程工时')
+ text('reset','Clear hours','清空工时');text('example','Example','载入示例')
+ text('note','Illustrative inputs only. Replace them with your own estimates.','下列数字仅为假设示例，请按项目实际情况填写。')
+ text('clients','Consumers','消费端数量');text('changes','Changes per year','每年变更次数')
+ text('task','Task (hours)','工作项（小时）');text('current','Current','现有方式')
+ text('labelA','Current / year 1','现有首年');text('labelB','DatumPact / year 1','数契首年')
+ text('savelabel','First year saved','首年节省');text('paylabel','Payback','增量投入回收期')
+ text('bad','Complete all fields. Use 1–10,000 clients, 0–10,000 changes and 0–100,000 hours per task.','请完整输入。消费端为 1–10000 的整数，年变更次数为 0–10000 的整数，单项工时为 0–100000。')
+ text('more','How to estimate effort and read the results','如何填报工时与理解结果')
+ text('method','Include only future effort. Setup covers SQL, fixtures, independent evidence, permissions and review. Initial = setup + clients × connection. Annual = operations + changes × (shared + clients × per-client work). First year = initial + annual. Payback assumes uniform savings and stable scope. Negative savings mean more work. No value is assigned to avoided data errors.','只计未来投入。准备包括 SQL、样本、独立清单、授权和审核。首次投入＝准备＋端数×每端接入。年度维护＝运行维护＋变更次数×（公共工作＋端数×每端工作）。首年＝首次投入＋年度维护。回收期假设年度节省均匀、范围稳定。负节省表示增加工时，未给数据风险标价。')
+ text('guide','SQL guide ↗','接入指南 ↗');text('movie','Watch SQL migration ↗','观看接入过程 ↗');text('reuse','Watch version changes ↗','观看升级回滚 ↗')
+ for(const [id,title,options] of inputs){
+  $('#'+id).parentNode.firstChild.textContent=t(...title)
+  options.forEach((opt,i)=>$('#'+id).options[i].textContent=t(opt[1],opt[2]))
+ }
+ tasks.forEach((task,i)=>{
+  const title=t(...task)
+  $('#task'+i).textContent=title
+  for(const key of ['a','b']) $('#'+key+i).setAttribute('aria-label',(key==='a'?$('#current').textContent:'DatumPact')+' · '+title)
+ })
+ update()
+}
+function readiness(){
+ const notes=[]
+ const unsupported=$('#shape').value!=='count'||$('#source').value==='other'
+ const lab=$('#source').value==='lab'
+ if($('#shape').value!=='count')notes.push(t('The wizard only accepts a single-table count. Ask the data team about a prepared table.','向导仅接受单表计数。与数据团队评估上游预加工，其他指标保留现有实现。'))
+ if($('#source').value==='other')notes.push(t('No direct wizard connection. Use synthetic SQLite data to explore the workflow.','当前向导不能直连该数据源。可在 SQLite 合成样本上了解流程。'))
+ if(lab)notes.push(t('MySQL and Doris have separate experimental profiles. Check connector constraints with platform engineering.','MySQL 和 Doris 仅有独立实验路径。请与平台工程师核对连接器限制。'))
+ if($('#scope').value!=='bound')notes.push(t('Agree on the day and authorized scope with the owner. Replace literals with two named parameters.','与业务负责人核对日期、授权范围，把固定值改为两个命名参数。'))
+ if($('#manifest').value!=='yes')notes.push(t('Ask upstream for an independent state and expected row count per date and scope. Do not infer either from the facts.','请上游按日期与范围提供独立清单和应到数。不能从事实表倒推。'))
+ const level=unsupported?'unsupported':lab?'lab':notes.length?'prepare':'trial'
+ const status={unsupported:t('Outside current wizard scope','超出当前向导范围'),lab:t('Lab evaluation needed','需要单独评估实验环境'),prepare:t('Prepare inputs first','需要先补齐条件'),trial:t('Ready for a sandbox trial','可尝试本机试跑')}
+ notes.push(t('Bring the SQL, DDL, unique key and synthetic CSV. Confirm access and business rules before review.','准备 SQL、DDL、唯一键与合成 CSV，审核前确认授权和口径。'))
+ if(level!=='trial')notes.push(t('Costs are hypothetical until these gaps are resolved.','条件补齐前，工时仅供假设比较。'))
+ $('#fit').dataset.level=level
+ $('#fit').innerHTML='<strong>'+(level==='trial'?'✓ ':'')+status[level]+'</strong><ul>'+notes.map(v=>'<li>'+v+'</li>').join('')+'</ul>'
+}
+function update(){
+ readiness()
+ const valid=[...document.querySelectorAll('input')].every(v=>v.validity.valid)
+ $('#totals').hidden=!valid;$('#bad').hidden=valid
+ if(!valid)return
+ const num=id=>id.length===2?Math.round($('#'+id).valueAsNumber*100):$('#'+id).valueAsNumber
+ const n=num('n'),k=num('k')
+ const cost=key=>{
+  const [setup,connect,shared,each,ops]=tasks.map((_,i)=>num(key+i))
+  const initial=setup+n*connect,annual=ops+k*(shared+n*each)
+  return {initial,annual,year:initial+annual,extra:connect+k*each}
+ }
+ const a=cost('a'),b=cost('b'),max=Math.max(1,a.year,b.year)
+ const fmt=x=>x.toLocaleString(zh?'zh-CN':'en',{maximumFractionDigits:2})
+ const h=x=>fmt(x/100)+t(' h',' 小时')
+ for(const [id,c] of [['A',a],['B',b]]){
+  $('#total'+id).textContent=h(c.year)
+  $('#bar'+id).style.width=c.year/max*100+'%'
+ }
+ const saved=a.year-b.year,recurring=a.annual-b.annual,upfront=b.initial-a.initial
+ $('#saving').textContent=h(saved)
+ $('#saving').style.color=saved<0?'#ffba81':'var(--mint)'
+ const mode=upfront<=0?'none':recurring<=0?'never':'months'
+ $('#pay').dataset.mode=mode
+ $('#pay').textContent=mode==='none'?t('No extra setup','无额外投入'):mode==='never'?t('No payback','无法回收'):fmt(12*upfront/recurring)+t(' months',' 个月')
+ const pair=key=>h(a[key])+' → '+h(b[key])
+ $('#detail').textContent=t('Current → DatumPact. Initial ','现有 → 数契。首次投入 ')+pair('initial')+t(' · Annual maintenance ',' · 年度维护 ')+pair('annual')+t(' · One more client in year 1 ',' · 首年增接一端 ')+pair('extra')
+}
+for(const [id,title,options] of inputs){
+ const label=document.createElement('label')
+ label.innerHTML='<span></span><select id="'+id+'">'+options.map(([v])=>'<option value="'+v+'"></option>').join('')+'</select>'
+ $('#questions').append(label)
+}
+tasks.forEach((_,i)=>{
+ const row=$('tbody').insertRow()
+ row.innerHTML='<th scope="row" id="task'+i+'"></th>'+['a','b'].map(key=>'<td><input type="number" min="0" max="100000" step="0.01" required id="'+key+i+'"></td>').join('')
+})
+function fill(sample){
+ $('#n').value=sample?4:1;$('#k').value=sample?6:0
+ const example=[[0,20],[0,2],[0,2],[3,0.5],[8,12]]
+ example.forEach((pair,i)=>pair.forEach((v,j)=>$('#'+['a','b'][j]+i).value=sample?v:0))
+ update()
+}
+$('#example').onclick=()=>fill(true)
+$('#reset').onclick=()=>fill(false)
+$('#lang').onclick=()=>{zh=!zh;labels()}
+document.addEventListener('input',update)
+labels();fill(true)
+</script>
+</html>

@@ -9,7 +9,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 media = ROOT / "docs/media"
-for pattern in ("README*.md", "docs/quickstart*.md", "docs/commands*.md", "tools/tour/README.md"):
+for pattern in ("README*.md", "docs/quickstart*.md", "docs/commands*.md",
+                "docs/sql-migration*.md", "docs/version-reuse*.md", "tools/tour/README.md"):
     for doc in ROOT.glob(pattern):
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if not target.startswith(("https://", "#")):
@@ -20,20 +21,27 @@ for lang in ("en", "zh-CN"):
     readme = (ROOT / f"README{suffix}.md").read_text()
     guide = f"docs/quickstart{suffix}.md"
     assert guide in readme and (ROOT / guide).is_file(), guide
-    for name in ("zero", "architecture", "workflow"):
+    guides = [f"docs/{name}{suffix}.md" for name in ("sql-migration", "version-reuse")]
+    assert all(g in readme for g in guides)
+    content = readme + (ROOT / guide).read_text() + "".join((ROOT / g).read_text() for g in guides)
+    for name in ("zero", "architecture", "workflow", "order-sql", "order-versions", "reuse"):
         svg = media / f"{name}.{lang}.svg"
         ET.parse(svg)
-        assert svg.name in readme + (ROOT / guide).read_text()
-    captions = (media / f"tour.{lang}.srt").read_text().strip().split("\n\n")
-    assert len(captions) >= 20
-    for i, block in enumerate(captions, 1):
-        assert block.startswith(f"{i}\n") and " --> " in block
+        assert svg.name in content
+    for clip, minimum in (("tour", 20), ("migration", 13), ("versions", 11)):
+        captions = (media / f"{clip}.{lang}.srt").read_text().strip().split("\n\n")
+        assert len(captions) >= minimum
+        for i, block in enumerate(captions, 1):
+            assert block.startswith(f"{i}\n") and " --> " in block
+    for target in ("versions.gif", "#versions", "#migration", "assess.html", "tools/tour/lifecycle.py"):
+        assert target in readme, target
     assert "demo.gif" in readme and "tour.mp4" in readme
     assert "kufeng76.github.io/datumpact/" in readme and "#agent" in readme
 ET.parse(media / "cover.svg")
-assert all(filename in (media / "index.html").read_text() for filename in ("agent.mp4", "tour.mp4"))
+assert all(filename in (media / "index.html").read_text() for filename in ("agent.mp4", "tour.mp4", "migration.mp4", "versions.mp4", "assess.html"))
 for file, low, high, width in (("tour.mp4", 160, 200, 1920), ("agent.mp4", 20, 180, 1920),
-                               ("demo.gif", 20, 30, 960)):
+                               ("migration.mp4", 115, 145, 1920), ("versions.mp4", 90, 120, 1920),
+                               ("versions.gif", 18, 25, 900), ("demo.gif", 20, 30, 960)):
     info = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", media / file]))
     assert low <= float(info["format"]["duration"]) <= high
@@ -50,4 +58,4 @@ assert [(r["scenario"], r["status"], r.get("data")) for r in rows] == [
     ("S001", "OK", {"vehicle_count": 3}), ("S009", "FORBIDDEN", None)]
 assert rows[3]["rule"] == "reconcile"
 assert all(("data" in r) == (r["status"] == "OK") for r in rows)
-print("PASS · six decisions, two guides, six diagrams, GIF, two MP4s and both caption tracks")
+print("PASS · six decisions, six guides, twelve diagrams, two GIFs, four MP4s and six caption tracks")
