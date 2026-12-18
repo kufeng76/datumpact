@@ -4,9 +4,9 @@
 
 把团队审核过的 SQL 交给应用和 AI Agent 共用。数契在每次查询时核对权限和上游批次，通过 REST 与 MCP 返回可引用的数字，或说明为什么暂时不能报数。
 
-**[看 3 分钟演示](https://kufeng76.github.io/datumpact/?lang=zh)　[本机试用](docs/quickstart.zh-CN.md)　[认领开发任务](CONTRIBUTING.md)**
+**[看 3 分钟演示](https://kufeng76.github.io/datumpact/?lang=zh)　[本机试用](docs/quickstart.zh-CN.md)　[认领开发任务](docs/first-contributions.md)**
 
-[English](README.md) · [Studio 审核实操](docs/studio-tour.zh-CN.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` 本机预览
+[English](README.md) · [Studio 审核实操](docs/studio-tour.zh-CN.md) · [贡献指南](CONTRIBUTING.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` 本机预览
 
 ## 今天真的没有延期项目吗？
 
@@ -30,19 +30,18 @@
 
 ## 亲自核验一次
 
-在 macOS 或 Linux 上准备 [uv](https://docs.astral.sh/uv/)、Python 3.11+ 和 Git。首次下载依赖需要网络或缓存。演示只用合成数据，无需模型、API Key、Docker 或客户数据库。
+准备 macOS 或 Linux、Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。在新的可写目录运行第一条命令查看六个结果，第二条打开 Studio。首次需下载依赖。演示只用合成数据，无需模型、API Key 或 Docker。
 
 ```sh
-git clone https://github.com/kufeng76/datumpact.git
-cd datumpact
-uv sync --locked --no-dev
-.venv/bin/datumpact-runtime demo
-.venv/bin/datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
 ```
 
-看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
+[下载安装包与校验和](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [从源码运行](docs/quickstart.zh-CN.md) · [试用反馈](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-[安装 wheel 或排错](docs/commands.zh-CN.md) · [源码复现](docs/quickstart.zh-CN.md) · [看 Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载演示](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+工作区位于 `var/console`。看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
+
+[安装 wheel 或排错](docs/commands.zh-CN.md) · [看 Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载演示](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
 
 ## 什么时候值得用
 

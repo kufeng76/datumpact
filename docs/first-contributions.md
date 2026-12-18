@@ -12,7 +12,7 @@ From the repository root run `uv sync --locked`. Use a new temporary workspace. 
 
 ## Good first issue · 入门
 
-### English first-trial card / 英文首次试用任务卡
+### [English first-trial card / 英文首次试用任务卡](https://github.com/kufeng76/datumpact/issues/2)
 
 Translate `docs/10-First-Trial.md` into `docs/10-First-Trial.en.md`. Link both directions. Keep the ten-minute clock, separate MCP and REST routes, S002 and S005, and the empty response table. Do not reveal answers or translate the observer sheet into the participant card.
 
@@ -20,7 +20,7 @@ Translate `docs/10-First-Trial.md` into `docs/10-First-Trial.en.md`. Link both d
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_demo_clients`. Follow the translated REST path once, including teardown. Verify the page contains neither a filled answer nor a secret.
 
-### REST client decision table / REST 状态处理速查
+### [REST client decision table / REST 状态处理速查](https://github.com/kufeng76/datumpact/issues/3)
 
 Extend `docs/commands.md` and `docs/commands.zh-CN.md` with one short table and runnable loopback requests. Start from `docs/04-M2.md`. Show D06 (200), D04 (409), D03 (422) and S009 (403). Distinguish HTTP status from business status, and never print the bearer token.
 
@@ -28,7 +28,7 @@ Extend `docs/commands.md` and `docs/commands.zh-CN.md` with one short table and 
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_demo_clients tests.test_transports`. Reproduce all four rows using `serve --demo`. Only the 200 row has `data`.
 
-### Never sum a missing count / 两站合计的错误示例
+### [Never sum a missing count / 两站合计的错误示例](https://github.com/kufeng76/datumpact/issues/4)
 
 Add a small pure Python example in `examples/report-total/` and tests in `tests/test_report_total.py`. Contrast a misleading default-to-zero sum with a complete total. Use synthetic station responses for S001, S002 and S005. Keep credentials and live calls out of this example.
 
@@ -36,7 +36,7 @@ Add a small pure Python example in `examples/report-total/` and tests in `tests/
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_report_total`. Assert S001 + S002 gives 3, two distinct confirmed zero inputs give 0, and S002 + S005 withholds the total in either order. Also exercise a denied response.
 
-### Recover from a busy port / 端口占用复现与恢复
+### [Recover from a busy port / 端口占用复现与恢复](https://github.com/kufeng76/datumpact/issues/5)
 
 Extend the short port note in `docs/quickstart.md` and `docs/quickstart.zh-CN.md`. Start two local consoles with distinct disposable workspaces and the same port. Explain how to distinguish a busy port from a locked workspace. Never stop an unrelated process.
 
@@ -44,7 +44,7 @@ Extend the short port note in `docs/quickstart.md` and `docs/quickstart.zh-CN.md
 
 **Check / 验收**　`uv run --locked datumpact-runtime console --no-open --port 0 --workspace var/port-trial` in a clean checkout. Verify both instances answer, stop only the test instances and confirm restart works.
 
-### Two unsupported SQL rewrites / 两种不支持的 SQL 写法
+### [Two unsupported SQL rewrites / 两种不支持的 SQL 写法](https://github.com/kufeng76/datumpact/issues/6)
 
 Use `examples/wizard/orders` in both `docs/sql-migration.md` and `docs/sql-migration.zh-CN.md`. Add two examples beyond the existing UPPER case, such as a grouped count and a join that duplicates rows. Show the actual preflight message and the conditions needed for a safe upstream preparation step.
 
@@ -52,7 +52,7 @@ Use `examples/wizard/orders` in both `docs/sql-migration.md` and `docs/sql-migra
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_adoption tests.test_builder`. In Studio verify both unsupported inputs fail and the unchanged supported control still runs.
 
-### Keyboard playback and focus / 演示播放器键盘验收
+### [Keyboard playback and focus / 演示播放器键盘验收](https://github.com/kufeng76/datumpact/issues/7)
 
 Extend `tools/tour/check_player.py` to navigate `docs/media/index.html` using Tab, Enter and Space. Check visible focus and current chapter after switching videos. Cover both desktop English and narrow Chinese layouts. Change the player only if the new test exposes a defect.
 
@@ -62,7 +62,7 @@ Extend `tools/tour/check_player.py` to navigate `docs/media/index.html` using Ta
 
 ## Help wanted · 进阶
 
-### Standalone Python REST client / 独立 Python REST 客户端
+### [Standalone Python REST client / 独立 Python REST 客户端](https://github.com/kufeng76/datumpact/issues/8)
 
 Build `examples/clients/python/report.py` and `tests/test_python_report.py`. Use the standard library only, a loopback service and a token from the environment. Discover the product and read its request schema before querying. Keep the client independent of the Runtime import and the MCP SDK.
 
@@ -70,7 +70,7 @@ Build `examples/clients/python/report.py` and `tests/test_python_report.py`. Use
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_python_report`. Against `serve --demo` assert D06 prints a verified zero, D04 and S009 return nonzero exits without a count, and a closed port gives a bounded error.
 
-### Typed TypeScript REST example / TypeScript 类型安全示例
+### [Typed TypeScript REST example / TypeScript 类型安全示例](https://github.com/kufeng76/datumpact/issues/9)
 
 Add an isolated `examples/clients/typescript/` example using fetch and a discriminated result type. Validate external JSON before narrowing. Read a temporary token from the environment, use loopback only and document the tested Node version. Keep Node out of core setup.
 
@@ -78,7 +78,7 @@ Add an isolated `examples/clients/typescript/` example using fetch and a discrim
 
 **Check / 验收**　`npm test --prefix examples/clients/typescript` after the documented local setup. Show D06 = 0, D04 pending, S009 forbidden and rejection of an OK response missing its count.
 
-### Portable stocktake example / 仓储盘点样例
+### [Portable stocktake example / 仓储盘点样例](https://github.com/kufeng76/datumpact/issues/10)
 
 Create a standalone synthetic `examples/stocktake/` DPS package plus `tests/test_stocktake.py`. Model daily stocktake discrepancies with a separate manifest, a warehouse scope and the existing authorization mapping. See `tests/portability.py` for the pattern. Keep the built-in demo and reference fixtures unchanged.
 
@@ -86,7 +86,7 @@ Create a standalone synthetic `examples/stocktake/` DPS package plus `tests/test
 
 **Check / 验收**　`uv run --locked python -m unittest tests.test_stocktake` and `uv run --locked datumpact-runtime validate examples/stocktake`. Cover positive, confirmed zero, missing manifest, short delivery and denied scope. All non-OK responses omit `data`.
 
-### A second MCP client walkthrough / 第二种 MCP 客户端实测
+### [A second MCP client walkthrough / 第二种 MCP 客户端实测](https://github.com/kufeng76/datumpact/issues/11)
 
 Add a versioned walkthrough under `docs/` for a local stdio client other than OpenCode. Link from `docs/04-M2.md`. Use `mcp --demo` with synthetic data, document how to remove the configuration and keep private paths out of screenshots. No cloud requirement or new core dependency.
 

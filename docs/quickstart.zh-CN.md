@@ -12,7 +12,7 @@
 
 ## 使用已下载的安装包
 
-从 [GitHub 预发布列表](https://github.com/kufeng76/datumpact/releases)选择 `v0.2.0a1` 的 wheel。若该版本尚未列出，请用下方源码步骤。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+从 [v0.2.0a1 预发布页](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)下载 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
 
 ```sh
 uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
