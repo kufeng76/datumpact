@@ -61,6 +61,8 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 
 In the Chinese UI, select D06 and click **运行查询** (Run). Select **清单缺失** (Missing manifest) and run again. Click **恢复正常** (Restore) to recheck. Stop with Ctrl+C.
 
+Already have SQL? Select **新建数据产品 → 从已有 SQL 开始**, enter the SQL and DDL, then select **解析 SQL** for local preflight. Or choose **订单统计示例** for prefilled orders. [Check scope, manifests and effort](docs/sql-migration.md).
+
 ## From one query to two clients
 
 ![Define the metric, reconcile the sample, review and activate, then query over REST and MCP](docs/media/workflow.en.svg)
@@ -86,6 +88,14 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 ```
 
 [Compare SQL and repeat by hand](docs/version-reuse.md) · [Watch upgrade and rollback](https://kufeng76.github.io/datumpact/?lang=en#versions)
+
+**Verify your published product.** In **接入示例** (integration), click **复制验证命令** (copy check). Keep the console running and execute in the same source root. The command includes the current product, parameters, version, output field, workspace and port. Copy again after an upgrade or rollback. This example requires [orders 1.0.0](docs/sql-migration.md) published in the default workspace.
+
+```sh
+.venv/bin/python tools/tour/query.py --product orders.valid_count --params '{"order_date":"2026-12-16","store_id":"S001"}' --version 1.0.0 --field order_count --expect 3
+```
+
+Running `query.py` alone checks only the station example `sandbox.volume`. The automated rehearsal uses a separate disposable workspace.
 
 ## Go deeper
 

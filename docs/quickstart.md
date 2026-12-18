@@ -84,7 +84,9 @@ uv run --offline --locked --no-dev python tools/demo_m2.py
 
 Look for `PASS M2 REST + MCP 6/6`. The protocols agree on all six decisions. This exercise uses no third-party model.
 
-**Query the product you just published.** Keep the console running. From a second terminal in the same source directory, run the following command.
+**Orders or your own query.** Use **复制验证命令** in **接入示例**. See [checking the current product](version-reuse.md).
+
+**Station example only (sandbox.volume).** Keep the console running. From a second terminal in the same source directory, run the following command.
 
 ```sh
 .venv/bin/python tools/tour/query.py

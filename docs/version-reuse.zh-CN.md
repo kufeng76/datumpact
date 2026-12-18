@@ -39,6 +39,18 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 3. 按原顺序提供相同表结构、样本和清单，确认唯一键 `order_id`、状态 `PUBLISHED` 和原参数。试跑应为 2。此时消费端仍看到旧版 3。核对口径并审核发布，再次查询，应为 1.1.0 的 2。
 4. 「版本管理」→「回滚版本」→「确认回滚」，回到「查询工作台」。用原参数重新查询，应为 1.0.0 的 3。回滚要求上一审核版本仍能通过绑定与兼容检查。
 
+## 验证当前控制台的产品
+
+打开「接入示例」→「复制验证命令」。另开终端，在同一仓库根目录执行。以下命令验证默认工作区的订单产品。
+
+```sh
+.venv/bin/python tools/tour/query.py --product orders.valid_count --params '{"order_date":"2026-12-16","store_id":"S001"}' --version 1.0.0 --field order_count --expect 3
+```
+
+期望末行包含 `PASS REST + MCP 1.0.0 order_count = 3`。生成的命令固定产品版本，防止误验新版。发布 1.1.0 后重新复制，若手动断言数量改用 `--expect 2`，回滚后用 `--expect 3`。可在末尾的 `--` 前添加此选项。只想跟随生效版本时省略 `--version` 和 `--expect`，脚本仍核对产品、契约输出和两端版本。未指定 `--field` 时从生效契约读取字段。无参数默认只查收费站 `sandbox.volume`，不会查找最近发布的产品。
+
+`--product` 和 `--params` 成对使用。自定义工作区与端口可在末尾加 `-- var/my-trial 8888`。脚本从工作区读取消费令牌。命令不包含密钥，分享前仍要检查路径和范围编码。收到 404 时先确认已审核发布、当前工作区和产品名，再检查权限。
+
 ## 两个客户端保留什么
 
 REST 使用消费凭据调用 `POST /v1/products/orders.valid_count/query`，请求体保持如下。

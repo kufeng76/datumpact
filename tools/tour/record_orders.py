@@ -95,13 +95,13 @@ async def capture(mode, quick):
                 await p.goto(url)
                 await expect(p.locator("#metric")).to_have_text("2")
                 await click("新建数据产品")
-                await click("收费站通行量")
-                await cue(9, 1, "Use the station template for demo grants only. Replace its sample fields.",
-                          "借用站点模板的模拟授权。接下来替换模板内容。")
+                await click("从已有 SQL 开始")
+                await cue(9, 1, "Start with your SQL. Choose a sandbox scope or load the order example.",
+                          "从已有 SQL 开始。选择模拟授权范围，也可直接载入订单示例。")
                 for field in ["name", "purpose", "sql", "ddl"]:
                     await p.locator("#" + field).fill(spec[field])
-                await cue(11, 1, "Set the product ID, SQL and DDL. This wizard supports single-table COUNT.",
-                          "填入产品标识、口径、SQL 和表结构。向导支持单表计数。")
+                await cue(11, 1, "Preflight the query and table definition before loading any sample data.",
+                          "在导入样本前，先预检单表计数 SQL 和表结构。")
                 await click("解析 SQL")
                 await p.locator("#csv").fill(spec["csv"])
                 await p.locator("#manifest").fill(spec["manifest"])
@@ -122,8 +122,10 @@ async def capture(mode, quick):
                 await publish(0)
                 await cue(9, 3, "The local console now queries version 1.0.0.", "工作台已切换到本机发布的 1.0.0。")
                 await click("接入示例")
-                await cue(10, 4, "Both clients use the product ID and the same two parameters.",
-                          "两个客户端使用相同的产品标识、日期和门店。")
+                command = await p.locator(".block pre").first.inner_text()
+                assert "var/console" in command and "/tmp/" not in command and "/Users/" not in command
+                await cue(10, 4, "Copy the command to verify the current product over REST and MCP.",
+                          "复制验证命令，检查当前产品的 REST 与 MCP 结果。")
                 await results(0)
                 await cue(10, 4, "Three fresh calls agree. Each response has its own trace ID.",
                           "三个入口重新查询，结果一致，各自有独立追踪 ID。")
@@ -162,7 +164,8 @@ async def capture(mode, quick):
                 await p.get_by_label("口径与依据已确认").check()
                 await click("验证并试跑")
                 await expect(p.locator("#metric")).to_have_text("2")
-                await cue(8, 3, "Two orders qualify. The draft is still isolated.", "草案试跑得到两笔，此时客户端仍使用旧版。")
+                await demo.query(client, "1.0.0", 3)
+                await cue(8, 3, "Draft returns two. The active version still returns three.", "草案试跑得到两笔。已发布版本仍查到三笔。")
                 await publish(1)
                 await results(1)
                 await cue(11, 3, "Query again. REST, MCP and the console now return two.",

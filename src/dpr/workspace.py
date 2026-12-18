@@ -9,7 +9,8 @@ import secrets
 import sqlite3
 from threading import RLock
 
-from .builder import build, inspect_sql, sample
+from .builder import build, inspect_sql
+from .sandbox import remap, starter
 from .demo import EXAMPLES_BY_NAME, bundled, init_demo
 from .executor import execute
 from .host import Host
@@ -90,7 +91,8 @@ class Workspace:
                                       tables=sorted(plan.tables), column=plan.column, sql=files["query.sql"],
                                       ready=plan.ready, rules=[r.name for r in plan.checks],
                                       schema=plan.validator.schema, minimum=plan.minimum)
-        return dict(products=list(products.values()), versions=host.catalog.list(),
+        workspace = str(self.home.relative_to(Path.cwd())) if self.home.is_relative_to(Path.cwd()) else str(self.home)
+        return dict(products=list(products.values()), versions=host.catalog.list(), workspace=workspace,
                     history=[dict(r) for r in history])
 
     def query(self, name, parameters, scenario="normal"):
@@ -174,7 +176,9 @@ class Workspace:
             if action in ("rollback", "disable"):
                 return self.change(action, **body)
             if action == "sample":
-                return sample(**body) | {"confirmed": False}
+                return starter(**body)
+            if action == "remap":
+                return remap(**body)
             handlers = {"catalog": self.catalog, "query": self.query,
                         "preview": self.preview, "publish": self.publish}
             check(action in handlers, "console", "未知操作")

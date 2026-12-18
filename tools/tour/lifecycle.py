@@ -34,9 +34,9 @@ def definition(version):
 @contextmanager
 def console():
     with TemporaryDirectory() as tmp:
-        home = Path(tmp) / "console"
+        home = Path(tmp).resolve() / "var" / "console"
         cmd = [sys.executable, "-m", "dpr", "console", "--no-open", "--workspace", str(home), "--port", "0"]
-        with subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, text=True,
+        with subprocess.Popen(cmd, cwd=home.parent.parent, stdout=subprocess.PIPE, text=True,
                               env=dict(os.environ, PYTHONPATH=str(ROOT / "src"))) as server:
             try:
                 with selectors.DefaultSelector() as sel:

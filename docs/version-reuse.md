@@ -39,6 +39,18 @@ Expect nine `OK` responses and a final `PASS`. The script also compares request 
 3. Provide the same DDL, rows and manifest in that order. Confirm `order_id`, `PUBLISHED` and the original parameters. Trial returns 2 while consumers still see 3. Review the definition and publish. Query again and expect 2 on 1.1.0.
 4. Choose **版本管理** → **回滚版本** (roll back) → **确认回滚** (confirm). Return to **查询工作台**. Repeat the same requests and expect 3 on 1.0.0. The previous reviewed version must still pass binding and compatibility checks.
 
+## Check the product in your running console
+
+Choose **接入示例 → 复制验证命令**. Execute in a second terminal in the same repository root. This example checks orders in the default workspace.
+
+```sh
+.venv/bin/python tools/tour/query.py --product orders.valid_count --params '{"order_date":"2026-12-16","store_id":"S001"}' --version 1.0.0 --field order_count --expect 3
+```
+
+Expect `PASS REST + MCP 1.0.0 order_count = 3`. Generated checks pin the version. Copy again after publication. For a count assertion add `--expect 2` before the final `--` for 1.1.0, or `--expect 3` after rollback. To follow the active version, omit `--version` and `--expect`. Both clients must still agree on the product, output and active version. Omit `--field` to read it from the active contract. With no arguments the script checks only `sandbox.volume`.
+
+Pass `--product` and `--params` together. Append e.g. `-- var/my-trial 8888` to specify a workspace and port. The script reads the consumer token from that workspace. The command contains no key. Check paths and scope codes before sharing it. For 404 check publication, workspace, product name and access.
+
 ## What stays the same in each client?
 
 For REST, use consumer credentials with `POST /v1/products/orders.valid_count/query` and this body.

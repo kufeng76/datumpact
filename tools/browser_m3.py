@@ -100,6 +100,17 @@ def exercise(page, url, home, start, shots):
     expect(page.get_by_role("button", name="审核发布")).to_have_count(0)
     click("上一步")
     click("上一步")
+    manifest = (station / "manifest.csv").read_text()
+    page.locator("#manifest").fill(manifest.replace("S001,PUBLISHED,3", "S001,PUBLISHED,9"))
+    click("确认字段映射")
+    page.get_by_label("口径与依据已确认").check()
+    click("验证并试跑")
+    expect(page.locator("#decision")).to_contain_text("CHECK_FAILED")
+    expect(page.locator("main")).to_contain_text("试跑未通过 · 不可发布")
+    expect(page.locator("main")).to_contain_text("过滤前的全部样本行数")
+    expect(page.get_by_role("button", name="审核发布")).to_have_count(0)
+    click("上一步")
+    click("上一步")
     upload("manifest", station / "manifest.csv")
     click("确认字段映射")
     page.get_by_label("口径与依据已确认").check()
@@ -180,6 +191,55 @@ def exercise(page, url, home, start, shots):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print("PASS M3 Chromium · scenarios, authoring, ZIP, review, activation, rollback, mobile")
+
+    page.set_viewport_size({"width": 1380, "height": 950})
+    click("新建数据产品")
+    click("订单统计示例")
+    expect(page.locator("#name")).to_have_value("orders.valid_count")
+    click("从已有 SQL 开始")
+    expect(page.locator("#sql")).to_have_value("")
+    orders = ROOT / "examples/wizard/orders"
+    sql = (orders / "v1.sql").read_text()
+    page.locator("#sql").fill(sql.replace("status =", "UPPER(status) ="))
+    upload("ddl", orders / "schema.sql")
+    click("解析 SQL")
+    expect(page.locator("#diagnosis")).to_contain_text("UPPER")
+    expect(page.locator("#csv")).to_have_count(0)
+    capture("preflight-error")
+    page.locator("#sql").fill(sql)
+    click("解析 SQL")
+    expect(page.locator("#preflight")).to_contain_text("预检通过")
+    page.locator("#csv").fill((orders / "rows.csv").read_text().replace("S001", "BR021"))
+    page.locator("#manifest").fill((orders / "manifest.csv").read_text().replace("S001", "BR021"))
+    page.locator("#original").fill("BR021")
+    click("映射到沙箱")
+    expect(page.locator("#csv")).to_have_value((orders / "rows.csv").read_text())
+    capture("map")
+    click("确认字段映射")
+    page.locator("#unique").fill("order_id")
+    page.get_by_label("口径与依据已确认").check()
+    click("验证并试跑")
+    metric("3")
+    click("审核发布")
+    page.get_by_label("已审核当前版本").check()
+    click("确认发布")
+    expect(page.locator("main h1")).to_contain_text("order_count")
+    metric("3")
+    click("接入示例")
+    page.get_by_role("button", name="复制验证命令").click()
+    expect(page.locator("#toast")).to_contain_text("已复制")
+    command = page.evaluate("navigator.clipboard.readText()")
+    import shlex
+    args = shlex.split(command)
+    assert args[:2] == [".venv/bin/python", "tools/tour/query.py"]
+    assert "orders.order_count" in args and "order_count" in args and "1.0.0" in args
+    assert (home / "consumer.key").read_text().strip() not in command
+    client = subprocess.run([sys.executable, *args[1:]], cwd=ROOT, capture_output=True, text=True, timeout=35)
+    assert client.returncode == 0 and "order_count = 3" in client.stdout, client.stderr
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    print("PASS SQL preflight, custom scope mapping, generated query command")
 
 
 def main():
