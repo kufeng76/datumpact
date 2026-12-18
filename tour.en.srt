@@ -1,99 +1,99 @@
 1
-00:00:00,000 --> 00:00:07,370
+00:00:00,000 --> 00:00:07,399
 Can the team report zero overdue projects?
 
 2
-00:00:07,370 --> 00:00:14,371
+00:00:07,399 --> 00:00:14,401
 D06 and D04 both count zero. Only D06 has a published manifest.
 
 3
-00:00:14,371 --> 00:00:20,380
+00:00:14,401 --> 00:00:20,413
 D03 counts one. Only one of two expected rows arrived.
 
 4
-00:00:20,380 --> 00:00:25,501
+00:00:20,413 --> 00:00:25,533
 Start the local console. All records in this tour are synthetic.
 
 5
-00:00:25,501 --> 00:00:30,775
+00:00:25,533 --> 00:00:30,809
 D01 · Two overdue projects passed all checks.
 
 6
-00:00:30,775 --> 00:00:37,070
+00:00:30,809 --> 00:00:37,104
 D06 · The batch reconciles. Zero is valid.
 
 7
-00:00:37,070 --> 00:00:41,638
+00:00:37,104 --> 00:00:41,673
 Same department. Remove the manifest and run again.
 
 8
-00:00:41,638 --> 00:00:46,266
+00:00:41,673 --> 00:00:46,307
 NOT_READY · Withhold the number.
 
 9
-00:00:46,266 --> 00:00:52,585
+00:00:46,307 --> 00:00:52,620
 Restore the batch. The verified zero returns.
 
 10
-00:00:52,585 --> 00:01:00,215
+00:00:52,620 --> 00:01:00,249
 D01 · Delivered rows differ from the manifest. Check the reconcile rule.
 
 11
-00:01:00,215 --> 00:01:06,494
+00:01:00,249 --> 00:01:06,531
 Only OK carries data. Keep the trace ID when investigating a failure.
 
 12
-00:01:06,494 --> 00:01:13,070
+00:01:06,531 --> 00:01:13,106
 Now build a daily traffic count from the station template.
 
 13
-00:01:13,070 --> 00:01:20,692
+00:01:13,106 --> 00:01:20,729
 This COUNT uses a station and a date. Review the SQL and table definition.
 
 14
-00:01:20,692 --> 00:01:27,253
+00:01:20,729 --> 00:01:27,286
 Check how the fields map to request parameters and vehicle_count.
 
 15
-00:01:27,253 --> 00:01:34,854
+00:01:27,286 --> 00:01:34,917
 The independent manifest expects three rows for S001. Never infer this from the sample.
 
 16
-00:01:34,854 --> 00:01:42,092
-Review the event key, ready state, date and station.
+00:01:34,917 --> 00:01:42,231
+Check the batch state and enter the independent reference count of three.
 
 17
-00:01:42,092 --> 00:01:49,702
-The trial returns three passages. Inspect the four checks and the draft files.
+00:01:42,231 --> 00:01:49,840
+Nine contract tests pass. The sample matches the independent count of three.
 
 18
-00:01:49,702 --> 00:01:56,516
+00:01:49,840 --> 00:01:56,656
 Review this synthetic version before activating it locally.
 
 19
-00:01:56,516 --> 00:02:03,119
+00:01:56,656 --> 00:02:03,257
 sandbox.volume is live in this local workspace.
 
 20
-00:02:03,119 --> 00:02:10,120
-Use the consumer credential for this workspace. Keep the admin key private.
+00:02:03,257 --> 00:02:10,259
+Copy the check for this product and version. Keep the consumer credential private.
 
 21
-00:02:10,120 --> 00:02:16,778
+00:02:10,259 --> 00:02:17,008
 REST posts to the product URL. MCP calls query_product with the same parameters.
 
 22
-00:02:16,778 --> 00:02:25,840
+00:02:17,008 --> 00:02:26,520
 Both clients get three passages from our new product. Shown with default paths.
 
 23
-00:02:25,840 --> 00:02:32,841
+00:02:26,520 --> 00:02:33,522
 A separate temporary host checks six built-in cases over both protocols.
 
 24
-00:02:32,841 --> 00:02:38,842
+00:02:33,522 --> 00:02:39,524
 Handle NOT_READY and CHECK_FAILED explicitly. Never fill in zero.
 
 25
-00:02:38,842 --> 00:02:45,843
+00:02:39,524 --> 00:02:46,520
 Try it yourself. Start with D06 and D04 in the quickstart.

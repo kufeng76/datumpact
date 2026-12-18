@@ -1,51 +1,51 @@
 1
-00:00:00,000 --> 00:00:10,046
+00:00:00,000 --> 00:00:10,031
 Start with a paid order count. The store and date are fixed.
 
 2
-00:00:10,046 --> 00:00:21,036
+00:00:10,031 --> 00:00:21,030
 Turn two literals into named parameters. Keep the PAID filter.
 
 3
-00:00:21,036 --> 00:00:30,062
+00:00:21,030 --> 00:00:30,043
 Start with your SQL. Choose a sandbox scope or load the order example.
 
 4
-00:00:30,062 --> 00:00:41,491
+00:00:30,043 --> 00:00:41,521
 Preflight the query and table definition before loading any sample data.
 
 5
-00:00:41,491 --> 00:00:51,502
+00:00:41,521 --> 00:00:51,526
 Four orders arrived. One is unpaid and one was refunded.
 
 6
-00:00:51,502 --> 00:01:01,920
+00:00:51,526 --> 00:01:01,949
 The independent manifest expects all four rows, including unpaid orders.
 
 7
-00:01:01,920 --> 00:01:12,460
-Review order_id, PUBLISHED, the business date and the authorized scope.
+00:01:01,949 --> 00:01:12,480
+Set PUBLISHED to match the upstream contract. Enter the verified baseline of three.
 
 8
-00:01:12,460 --> 00:01:23,861
-Four rows reconcile. Three meet the PAID condition. Export the draft if needed.
+00:01:12,480 --> 00:01:23,887
+Four rows reconcile. Three paid orders match the reference. Nine probes also pass.
 
 9
-00:01:23,861 --> 00:01:32,473
-Review the SQL and the batch key before activating this local version.
+00:01:23,887 --> 00:01:32,502
+Check the definition, SQL and independent expectation before activating.
 
 10
-00:01:32,473 --> 00:01:41,877
+00:01:32,502 --> 00:01:41,904
 The local console now queries version 1.0.0.
 
 11
-00:01:41,877 --> 00:01:51,991
+00:01:41,904 --> 00:01:52,000
 Copy the command to verify the current product over REST and MCP.
 
 12
-00:01:51,991 --> 00:02:01,993
+00:01:52,000 --> 00:02:02,002
 Three fresh calls agree. Each response has its own trace ID.
 
 13
-00:02:01,993 --> 00:02:10,995
+00:02:02,002 --> 00:02:11,000
 Budget separately for upstream evidence, grants and client testing.
