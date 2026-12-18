@@ -11,12 +11,35 @@
 
 ## 版本与发布
 
-区分运行引擎版本、DPS 规范版本、业务产品版本和契约版本。本轮源码预览为 `v0.1.0a3`，DPS 仍为 `dps/v0.1`。在形成兼容承诺前，每次破坏性更改都记录受影响的产品、迁移步骤与回滚方式。
+区分运行引擎版本、DPS 规范版本、业务产品版本和契约版本。当前本机预览为 `v0.2.0a1`，DPS 仍为 `dps/v0.1`。在形成兼容承诺前，每次破坏性更改都记录受影响的产品、迁移步骤与回滚方式。
 
 1. 从干净副本运行 `uv sync --locked`、`uv run --locked python tools/ci.py --m1`，按 M1-01 至 M1-08 检查证据。M2 还须执行 `uv run --locked python tools/ci.py --m2`。M3 安装 Chromium 后用 `uv run --offline --locked python tools/ci.py --m3` 复验完整浏览器操作，见 [M3 指南](05-M3.md)。M4 在本机 Docker 中运行 `uv run --offline --locked --extra lab python tools/ci.py --m4`，并在候选归档中复验，见 [M4 指南](06-M4.md)。审阅实际托管 CI 和目标平台记录。
 2. 为准备发布的版本单开 PR。同步版本、锁文件和 CHANGELOG。生成变更摘要、已知限制、升级与退回步骤。核实默认分支与授权人。
-3. 在包含完整源码、许可和上游声明的候选归档中再次验收，生成 SHA-256 并记录对应提交。未配置打包后端前只考虑源码预览。不得暗示 PyPI、容器或签名已可用。
+3. 在包含完整源码、许可和上游声明的候选归档中再次验收，生成 SHA-256 并记录对应提交。从指定提交导出完整源码，解包后构建 wheel，再分别验证。不得暗示 PyPI、容器或签名已可用。
 4. 获得单独授权后才可创建标签和发布制品。失败时停止分发、记录受影响版本、给出上一可用版本和修复版本。已公开版本保留历史，不覆盖原标签。
+
+## 制品验收与切换
+
+从干净、已审核的目标提交导出完整源码，保留 git 提交号。使用默认跟踪文件清单，不把本地工作区打入归档。以下示例在新的临时目录构建。
+
+```sh
+out="$(mktemp -d)"
+git rev-parse HEAD
+git archive --format=tar.gz --prefix=datumpact-runtime-0.2.0a1/ HEAD > "$out/datumpact-runtime-0.2.0a1.tar.gz"
+tar -xzf "$out/datumpact-runtime-0.2.0a1.tar.gz" -C "$out"
+cd "$out/datumpact-runtime-0.2.0a1"
+uv sync --locked
+uv build --wheel
+uv run --locked python tools/check_distribution.py
+cp dist/*.whl "$out/"
+cd "$out"
+shasum -a 256 *.tar.gz *.whl > SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+```
+
+复核元数据、固定 Schema 的摘要、许可、来源、Studio 静态文件和合成夹具清单。解包目录按上文运行 M1 至 M4 及 `tools/tour/` 的 compare、lifecycle、check、check_player 和 check_assess。记录真实数据库版本、限制和实际结果。只有合并目标提交的托管检查和本地验收均通过，才发布该提交。GitHub 预发布说明列出适用范围、备份、恢复、SHA-256 和安装方式。公开后在空目录匿名下载，再按摘要检查并跑安装包，复验后才更新首页直链。
+
+**升级和回退**　停止所有相关进程，完整备份原工作区及权限，不向外发送备份。优先用新目录试用。必须迁移时只打开备份的工作副本。回退时使用上一版本和未迁移的原目录，不混用数据库与密钥。若分发中断，保留历史标签，说明受影响版本，恢复上一可用入口。
 
 ## 后续维护
 

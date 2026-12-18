@@ -26,3 +26,9 @@ class Distribution(unittest.TestCase):
             loader.standard.cache_clear()
             with self.assertRaisesRegex(PackageError, "odps"):
                 loader.standard("odps")
+
+    def test_preview_has_release_notes_and_artifact_check(self):
+        self.assertIn(f'## {PROJECT["version"]} ', (ROOT / "CHANGELOG.md").read_text())
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("uv build --wheel", workflow)
+        self.assertIn("python tools/check_distribution.py", workflow)

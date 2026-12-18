@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0a1 · Studio and installable Runtime preview
+
+- Install a GitHub Release wheel or run it with `uvx --from`. The `datumpact-runtime` command shares its implementation with `python -m dpr`. Package Studio assets, fixed standards, licenses and the required synthetic examples. Reject altered standards.
+- Check a deployed product over both REST and MCP from the installed Studio without a source checkout. Retain the original source script and invocation.
+- Add a bilingual tour, SQL adoption and version walkthroughs, [first contributions](docs/first-contributions.md) and a first-run issue template.
+- **Upgrade**. Stop all processes first. Keep a private backup of the whole workspace, including keys and databases. Use a fresh workspace for evaluation. For rollback, run the previous source release against its untouched backup. Do not open a migrated workspace with an older binary.
+- **Scope**. Alpha for trusted local use on macOS and Linux. Single-table SQLite COUNT authoring still needs independent evidence. MySQL and Doris remain separate experiments. DPS stays at `dps/v0.1`. No PyPI package or public hosting support.
+
 
 - Use the same SQL defaults and manifest diagnostics in Studio and the wizard. Preserve parameter and output names during assisted repairs. Show contract tests, business references and sample results separately.
 - Add review notes, reopen the author’s returned draft and retry stale queries on the active version. Follow the [Studio walkthrough](docs/studio-tour.md) in English or [Chinese](docs/studio-tour.zh-CN.md).
