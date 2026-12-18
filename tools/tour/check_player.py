@@ -29,7 +29,8 @@ with sync_playwright() as pw:
             button.click()
             page.wait_for_function("""([t,file])=>{
               const v=document.querySelector('video')
-              return v.currentSrc.endsWith(file) && !v.paused && v.currentTime > t && v.currentTime < t+6
+              const source=v.currentSrc.endsWith(file) || (v.currentSrc.startsWith("blob:") && v.dataset.clip===file)
+              return source && !v.paused && !v.seeking && v.currentTime > t+0.1 && v.currentTime < t+6
             }""", arg=[start, files[index]], timeout=60000)
             if index >= 5:
                 clip_name = files[index].split(".")[0]
@@ -49,4 +50,38 @@ with sync_playwright() as pw:
         assert not errors, errors
         print("PASS", width, lang, "playback and seven chapter buttons")
         page.close()
+    # Hold the range request open. Serve the full file only on a recovery fetch.
+    page = browser.new_page()
+    pending = []
+    fetched = []
+
+    def simulate_stall(route):
+        request = route.request
+        if request.resource_type == "document":
+            route.fulfill(path=folder / "index.html", content_type="text/html")
+        elif request.resource_type == "media" and "tour.mp4" in request.url:
+            pending.append(route)
+        elif request.resource_type == "fetch" and "tour.mp4" in request.url:
+            fetched.append(request.url)
+            route.fulfill(path=folder / "tour.mp4", content_type="video/mp4")
+        elif "versions.mp4" in request.url:
+            route.fulfill(path=folder / "versions.mp4", content_type="video/mp4")
+        else:
+            route.abort()
+
+    page.route("https://demo.test/**", simulate_stall)
+    page.goto("https://demo.test/", wait_until="domcontentloaded")
+    page.locator("nav button").nth(2).click()
+    page.wait_for_function("""() => {
+      const v=document.querySelector("video")
+      return v.currentSrc.startsWith("blob:") && v.currentTime>66.1 && v.currentTime<69 && !v.paused
+    }""", timeout=12000)
+    assert pending and len(fetched) == 1
+    page.locator("nav button").nth(6).click()
+    page.wait_for_function("""() => {
+      const v=document.querySelector("video")
+      return v.currentSrc.endsWith("versions.mp4") && v.currentTime>0.1 && !v.paused
+    }""", timeout=5000)
+    page.close()
+    print("PASS stalled chapter recovery and subsequent video switch")
     browser.close()

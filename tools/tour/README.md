@@ -56,3 +56,9 @@ uv run --locked python tools/tour/render.py versions
 The capture uses two disposable hosts. The second preloads 1.0.0 before recording. Results panels format verified fields from fresh HTTP, MCP and console calls. The loop uses three captured panels. Check the first and last frames and both language tracks. A quick run of `record_orders.py --quick` replaces working files with abbreviated takes. Record again at full length before rendering. Check deployed estimates with `.venv/bin/python tools/tour/check_assess.py --url https://kufeng76.github.io/datumpact/assess.html`.
 
 订单演示使用两个独立临时宿主，第二段预先发布 1.0.0。三栏画面汇总真实响应，动图取自三次查询画面。复核录屏、字幕和预期版本后再同步静态文件。评估页仅在浏览器内计算，确认假设示例、负收益、零次变更和无效输入。
+
+## Playback recovery
+
+The hosted player normally streams byte ranges. If playback is still waiting after five seconds, it requests a complete copy of the current MP4 and resumes at the same time. Pausing or changing chapters cancels pending recovery. Local files play directly. The browser check also blocks a simulated range request, verifies playback past 01:06 from a full response, then switches clips.
+
+公网播放器连续等待五秒后会尝试下载当前完整视频，从原位置继续播放。暂停或更换章节会取消待处理的恢复请求。本地文件直接播放。测试额外模拟分段请求卡住，核验恢复时间和后续视频切换。

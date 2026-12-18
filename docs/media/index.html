@@ -47,9 +47,48 @@ const chapters=[
  ["versions",0,"Upgrade and roll back","升级与回滚"]
 ]
 let current=""
+// A stalled byte-range request can leave a chapter seeking indefinitely.
+// Keep normal streaming fast. Only fetch a complete clip after a sustained wait.
+let recoveryTimer, download, localClip
+function cancelRecovery(){
+ clearTimeout(recoveryTimer)
+ download?.abort()
+ download=null
+}
+function watchPlayback(){
+ cancelRecovery()
+ if(location.protocol==="file:" || localClip || video.paused)return
+ recoveryTimer=setTimeout(async()=>{
+   if(video.paused || (!video.seeking && video.readyState>=3))return
+   const controller=new AbortController()
+   download=controller
+   try{
+     const response=await fetch(current+".mp4?full=1",{signal:controller.signal})
+     if(response.status!==200)throw Error("Incomplete clip")
+     const data=await response.blob()
+     if(controller.signal.aborted || video.paused)return
+     const position=video.currentTime
+     localClip=URL.createObjectURL(data)
+     video.src=localClip
+     video.currentTime=position
+     await video.play()
+   }catch(error){
+     if(error.name!=="AbortError")play.hidden=false
+   }
+ },5000)
+}
+video.addEventListener("waiting",watchPlayback)
+video.addEventListener("seeking",watchPlayback)
+video.addEventListener("playing",cancelRecovery)
+video.addEventListener("pause",()=>{if(video.paused)cancelRecovery()})
+
 function choose(i,autoplay){
  const [hash,seconds]=chapters[i], file=i>=4?hash:"tour"
+ cancelRecovery()
  if(current!==file){
+   if(localClip)URL.revokeObjectURL(localClip)
+   localClip=null
+   video.dataset.clip=file+".mp4"
    current=file
    video.src=file+".mp4"
    const copy={
@@ -73,7 +112,8 @@ function choose(i,autoplay){
  lang.href="?lang="+tr("zh","en")+"#"+hash
  if(autoplay){
    history.replaceState(null,"","#"+hash)
-   video.play().catch(()=>{play.hidden=false})
+   video.play().catch(()=>{if(video.paused)play.hidden=false})
+   watchPlayback()
  }
  highlight(i)
 }
@@ -89,7 +129,7 @@ chapters.forEach(([id,t,en,cn],i)=>{
  find("nav").append(b)
 })
 video.ontimeupdate=()=>highlight(current!=="tour"?chapters.findIndex(c=>c[0]===current):chapters.slice(0,4).filter(c=>c[1]<=video.currentTime).length-1)
-video.onplay=()=>play.hidden=true
+video.onplay=()=>{play.hidden=true;watchPlayback()}
 video.onended=()=>play.hidden=false
 video.onerror=()=>{find("#caption").textContent=tr("Playback unavailable. Download an MP4 below.","无法播放，请从下方下载 MP4。")}
 play.onclick=()=>video.play()
