@@ -1,5 +1,21 @@
 # DatumPact Runtime · 交付记录
 
+## 2026-12-18 · 开发者试用反馈 P0 与 P1
+
+以公开提交 `b5c3835` 为基础，从[快速指南](quickstart.zh-CN.md)重新试用。中英文首页增加五部门 SQL 对照、视频封面与章节。控制台复制 MCP 命令时使用真实换行。示例客户端默认核对版本和业务结果，只有指定 `--expect` 才额外核对预期值。六场景交互终端显示表格，管道、重定向与单产品调用保留 JSON。运行内核的授权与质量策略未改动。
+
+| 本机复验 | 实际结果 |
+|---|---|
+| macOS / Python 3.13.12，独立候选目录，空缓存 `uv sync --locked --no-dev` | 同步 4.57 秒。已具备 Python、uv 和浏览器。耗时只代表该机器的本次运行 |
+| `PYTHONPATH=src .venv/bin/python -m dpr demo` 与 `.venv/bin/python tools/tour/compare.py` | 终端六行场景。D06 和 D04 原始计数都是 0，仅 D06 核验成功。D03 原始计数 1，应到 2 条实到 1 条，拒绝报告 |
+| 控制台模拟、恢复、制作、导出、审核与版本切换 | D06 恢复为 0，D01 恢复为 2，ZIP 校验通过。剪贴板回归修复前失败，修复后将命令原样交给 zsh，完成 MCP 初始化、列出工具并查到 S001 的 3 车次 |
+| `uv run --offline --locked --no-dev python tools/demo_m2.py` 与 `.venv/bin/python tools/tour/query.py` | 内置协议结果 6/6。新产品发布 3，升级过滤 E001 后 2，回滚后 3，两种协议一致。升级后 `--expect 2` 成功，`--expect 3` 清楚报告预期与实值并退出 1 |
+| `.venv/bin/python tools/tour/agent.py` | 本机 Ollama 与 qwen3.8:27b 经真实 MCP 客户端完成检索、描述与两次查询，回答 D06 为 0，D04 暂缺，不能合计。使用独立合成宿主，模型只供可选演示 |
+| `uv sync --locked`、`uv run --locked python tools/ci.py` 与 `uv run --offline --locked python tools/ci.py --m3` | 基线通过。新增测试先失败再通过。最终 91 项通过，参考和正式内核各 24/24、6 份标准文件，库存变体 3/3，浏览器验收通过 |
+| [录屏与复验命令](../tools/tour/README.md) | 两段 1080p 无声视频和 GIF 解码成功。Chrome 桌面与手机宽度验证播放、章节跳转与视频切换。[公网播放器](https://kufeng76.github.io/datumpact/?lang=zh) 已用同一脚本复验。部署使用独立静态站点，仅包含播放器、两段演示、主片字幕和静态站点标记 |
+
+本轮为自动操作与维护者视角的复验。独立新手用时、其他模型回答和生产部署没有验证。下一步请独立开发者只读公开指南，记录对 D03、D04 的解释与首次接入卡点。
+
 ## 2026-12-18 · 开发者首次体验与录屏
 
 以公开主分支 `be3cd0d` 为基础，在独立副本整理[中文](quickstart.zh-CN.md)与[英文](quickstart.md)试用路径、三组双语 SVG、25 秒动图、约 2 分 45 秒的 1080p 无声录屏及两份字幕。保留[原命令与操作说明](commands.zh-CN.md)。使用当前控制台的 SQL 向导，未改运行时代码、依赖或产品版本。

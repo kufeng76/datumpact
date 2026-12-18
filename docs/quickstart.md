@@ -1,6 +1,6 @@
 # Five-minute quickstart
 
-[Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](media/tour.mp4) · [English captions](media/tour.en.srt)
+[Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](https://kufeng76.github.io/datumpact/?lang=en) · [English captions](media/tour.en.srt)
 
 **Video chapters**　00:00 Daily report · 00:25 Verify zero · 01:06 Build from SQL · 02:03 Query both protocols
 
@@ -19,7 +19,16 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr demo
 ```
 
-Compare lines two and three of the six JSON results. Here are the relevant fields.
+Find D06 and D04 in the terminal table. Compare `0` with `-`. Piped output and single-product queries use JSON. Inspect the full responses and compare them with the underlying SQL.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m dpr demo --format json
+.venv/bin/python tools/tour/compare.py
+```
+
+The comparison uses only built-in fixtures. D03 counts one, but only one of two expected records arrived. Use only the Verified column for reporting. Here are selected JSON fields for D06 and D04.
+
+![Verified zero versus missing manifest](media/zero.en.svg)
 
 ```json
 {"scenario":"D06","status":"OK","data":{"overdue_count":0}}
@@ -81,7 +90,15 @@ Look for `PASS M2 REST + MCP 6/6`. The protocols agree on all six decisions. Thi
 
 The [client example](../tools/tour/query.py) reads the workspace consumer token, then queries `sandbox.volume` via HTTP and MCP stdio. Both should return `OK` and `vehicle_count = 3`. If you changed the workspace or port, append the directory and port in that order.
 
+The script compares both business responses, including versions. After upgrading to 1.1.0 and excluding E001 as in the [wizard guide](05-M3.md), both should return 2. Run `.venv/bin/python tools/tour/query.py --expect 2` for an additional business assertion. After rollback to 1.0.0, use `--expect 3`.
+
 For your app, copy the REST command from **接入示例** (Integration). For your agent, configure a stdio client to launch `.venv/bin/python -m dpr --home var/console mcp` in the repository root with `PYTHONPATH=src`. Supply `DPR_TOKEN` from `var/console/consumer.key` through the process environment. After initialization, use `search_products`, inspect parameters with `describe_product`, then call `query_product`. Keep tokens, admin keys and launch links out of prompts.
+
+## Optional C · Watch a real agent
+
+[Play the recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/agent.mp4)
+
+If Ollama is running locally with a tool-capable model installed, run `.venv/bin/python tools/tour/agent.py --model qwen3.8:27b`. The example creates a temporary host and uses synthetic inputs. Check the tool log for discovery, parameters, a verified zero for D06 and a pending D04. Verify that the answer withholds the combined total. Model behavior varies. All earlier steps work without a model.
 
 ## Troubleshooting and cleanup
 

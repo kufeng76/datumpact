@@ -21,3 +21,20 @@ uv run --offline --locked python tools/tour/check.py
 从仓库根目录按上方顺序执行。仅录屏需要 Playwright、Chromium、中文字体、FFmpeg 和 ffprobe。录制使用独立临时工作区与合成模板，终端画面按真实命令输出排版。工作文件在 `var/tour`，正式生成会覆盖 `docs/media` 中的视频、动图和两份字幕。快速冒烟模式会替换工作文件，之后须重新完整录制。
 
 人工复查首帧、字幕、故障与恢复、审核发布和两种客户端结果。检查是否露出凭据或本机隐私。修改镜头顺序后同步调整动图截取区间。更新图示时同步维护两种语言。独立用户计时、第三方 Agent 和生产环境需要分别验证。
+
+## Local agent and streaming
+
+The optional [agent client](agent.py) uses the MCP SDK, a disposable synthetic host and Ollama on loopback. Use an installed local model with tool calling. The published take used `qwen3.8:27b`. The prompt asks for discovery, schema inspection, separate queries and a short Chinese report. No department result is supplied to the model in the prompt. Review the actual final answer after every recording.
+
+```sh
+.venv/bin/python tools/tour/agent.py
+.venv/bin/python tools/tour/record_agent.py
+.venv/bin/python tools/tour/check.py
+.venv/bin/python tools/tour/check_player.py
+```
+
+The agent recording shows events from a live subprocess in a dedicated browser view. Only the question, selected tool fields and the model answer appear. It adds reading time between calls. The agent clip is silent, with a Chinese answer and an English summary in the player. Model behavior and latency can vary. Update the README quotation if the answer changes.
+
+Open `docs/media/index.html` locally. The playback test needs Chrome with H.264 support. After publishing, run `.venv/bin/python tools/tour/check_player.py --url https://kufeng76.github.io/datumpact/`. Check both sizes and all five chapter buttons. Keep chapter times synchronized with the exported captions. The Pages branch `codex/demo-site` contains only the player, two MP4 files, tour SRT files and `.nojekyll`. Publish those reviewed files to the root of that branch when updating the player. Keep private recordings and workspaces out of Pages.
+
+本地模型仅用于可选的 Agent 实录。录制前确认使用本机推理与合成样例。界面按真实工具事件更新，预留阅读时间。检查模型回答没有把缺失数据计为零，再核对中英文首页。播放器可直接打开，发布后使用上方带 `--url` 的命令复验。静态站点只同步播放器和演示素材。

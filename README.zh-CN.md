@@ -1,8 +1,8 @@
 # 数契 · DatumPact
 
-**把已有 SQL 变成应用和 AI Agent 都能调用的数据产品。** 每次查询先核实权限和批次完整性，只有检查通过才返回数字。
+**让 AI Agent 和业务应用复用已有 SQL，数据没到齐时拒绝报数。** 一次定义统计口径、权限和质量规则，通过 REST 与 MCP 交付。
 
-[English](README.md) · [5 分钟体验](docs/quickstart.zh-CN.md) · [下载 3 分钟演示 MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
+[English](README.md) · [5 分钟体验](docs/quickstart.zh-CN.md) · [在线演示](https://kufeng76.github.io/datumpact/?lang=zh) · [Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载 3 分钟演示 MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
 
 ## 今天真的没有延期项目吗？
 
@@ -12,7 +12,17 @@
 
 **看上游独立提供的批次清单。** 清单说明这个部门当天的快照是否发布、应该有多少条记录。数契先按日期和部门核对实到数，再执行指标查询。清单核对的是全部快照行，延期项目数可以更少。
 
-![内置样例中，D06 应到和实到都是 0，可以报告 0。D04 缺少清单，需要等待确认](docs/media/zero.zh-CN.svg)
+下面是同一批合成数据上的实测结果。特别看 **D03**，SQL 返回了看似合理的 1，但还有一条记录没到，日报不能引用它。
+
+| 部门 | 应到 | 实到 | 原始 SQL | 数契核验 | 可报告 |
+|---|---:|---:|---:|---|---:|
+| D01 | 5 | 5 | 2 | OK | 2 |
+| D02 | 1 | 1 | 0 | OK | 0 |
+| D06 | 0 | 0 | 0 | OK | 0 |
+| D04 | 缺清单 | 0 | 0 | NOT_READY | 暂缺 |
+| D03 | 2 | 1 | 1 | CHECK_FAILED | 暂缺 |
+
+[查看原始 SQL](examples/project-overdue/query.sql) · [核对模拟清单](examples/project-overdue/tests/fixture.sql) · [复现实验](#亲自核验一次)
 
 ## 什么时候值得用
 
@@ -37,9 +47,13 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr demo
 ```
 
-比较第二、三行。D06 返回 `OK` 和 `data.overdue_count = 0`，D04 返回 `NOT_READY`，没有 `data`。再看 D03 的 `CHECK_FAILED` 和 S009 的 `FORBIDDEN`。这几次拒绝都是预期行为。
+终端显示六个场景。D06 确认 0 项，D04 未就绪，D03 对账失败。表格中的 `-` 代表不能报数。管道和重定向仍输出逐行 JSON，也可显式指定 `demo --format json` 或 `demo --format table`。只有 `OK` 带 `data`。
 
 ```sh
+# 复现上表的五个部门，原始 SQL 仅在内置合成数据上对照
+.venv/bin/python tools/tour/compare.py
+
+# 打开本机控制台
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
@@ -49,7 +63,13 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 
 ![定义指标，核验样本与清单，试跑并审核，再用 REST 和 MCP 查询](docs/media/workflow.zh-CN.svg)
 
-[完整录屏](docs/media/tour.mp4) · [中文字幕](docs/media/tour.zh-CN.srt) · [英文字幕](docs/media/tour.en.srt) · [按图操作并用两种客户端复核](docs/quickstart.zh-CN.md)
+[![播放数契演示](docs/media/cover.svg)](https://kufeng76.github.io/datumpact/?lang=zh)
+
+[核验零值](https://kufeng76.github.io/datumpact/?lang=zh#zero) · [制作产品](https://kufeng76.github.io/datumpact/?lang=zh#build) · [双协议调用](https://kufeng76.github.io/datumpact/?lang=zh#clients) · [真实 Agent 问答](https://kufeng76.github.io/datumpact/?lang=zh#agent)
+
+**两个部门可以合计报零吗？** 本机 Qwen 模型通过 MCP 检索、读取产品说明，再查两个部门，回答「12月16日D06延期项目0个；D04数据暂缺，无法合计。」这是一次合成数据实录。模型按提示遵循返回状态，调用方仍需检查 `status`。
+
+[下载完整录屏](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [中文字幕](docs/media/tour.zh-CN.srt) · [英文字幕](docs/media/tour.en.srt) · [按图操作并用两种客户端复核](docs/quickstart.zh-CN.md)
 
 ## 深入了解
 

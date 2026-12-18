@@ -1,6 +1,6 @@
 # 5 分钟体验数契
 
-[首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](media/tour.mp4) · [中文字幕](media/tour.zh-CN.srt)
+[首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](https://kufeng76.github.io/datumpact/?lang=zh) · [中文字幕](media/tour.zh-CN.srt)
 
 **视频章节**　00:00 日报问题 · 00:25 零值与故障 · 01:06 从 SQL 制作 · 02:03 两种协议接入
 
@@ -19,7 +19,16 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr demo
 ```
 
-命令打印六行 JSON。对照第二、三行，以下只摘录关键字段。
+终端默认显示表格。找到 D06 和 D04，注意 `0` 和 `-` 的区别。管道输出默认保留 JSON。单产品调用始终返回 JSON。用以下命令查看完整响应，并对照原始 SQL。
+
+```sh
+PYTHONPATH=src .venv/bin/python -m dpr demo --format json
+.venv/bin/python tools/tour/compare.py
+```
+
+对照实验只读取内置模拟数据。D03 的 SQL 返回 1，但应到两条，只到一条。只能引用 Verified 列的结果。下面摘录 D06 和 D04 的 JSON。
+
+![有依据的零与缺少清单](media/zero.zh-CN.svg)
 
 ```json
 {"scenario":"D06","status":"OK","data":{"overdue_count":0}}
@@ -81,7 +90,15 @@ uv run --offline --locked --no-dev python tools/demo_m2.py
 
 [查看客户端源码](../tools/tour/query.py)。脚本从默认工作区读取消费令牌，通过 HTTP 和 MCP 标准输入输出调用同一个 `sandbox.volume`。各自应返回 `OK` 和 `vehicle_count = 3`。如使用自定义工作区或端口，按顺序追加目录和端口参数。
 
+默认脚本比较两个协议的业务结果和版本。按[向导](05-M3.md)升级到 1.1.0 并排除 E001 后，两边都将返回 2。需要独立断言业务预期时运行 `.venv/bin/python tools/tour/query.py --expect 2`。回滚到 1.0.0 后用 `--expect 3`。
+
 要接自己的应用，打开该产品的「接入示例」，复制 REST 命令。要接 Agent，让 stdio 客户端在仓库根目录启动 `.venv/bin/python -m dpr --home var/console mcp`，设置 `PYTHONPATH=src`，通过进程环境从 `var/console/consumer.key` 注入 `DPR_TOKEN`。初始化后用 `search_products` 检索、`describe_product` 看参数，再调用 `query_product`。不要把令牌、管理密钥或启动链接发给模型。
+
+## 选做 C · 观察真实 Agent
+
+[在线播放实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载 MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/agent.mp4)
+
+本机已运行 Ollama 并安装支持工具调用的本地模型时，可以执行 `.venv/bin/python tools/tour/agent.py --model qwen3.8:27b`。脚本创建独立临时宿主，仅向本机模型提供合成样例。检查工具轨迹中是否出现产品发现、参数说明、D06 的 0 和 D04 的未就绪，再确认最终回答没有编造合计。不同模型表现会变化。前面的步骤均不需要模型。
 
 ## 排错与退出
 

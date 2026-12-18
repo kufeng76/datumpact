@@ -89,7 +89,7 @@ uv run --locked python tools/ci.py --m1
 | [部门延期项目](../examples/project-overdue/tests/cases.yaml) | D01 有 2 项，D06 确认零项，D04 缺清单，D03 对账不符 |
 | [收费站日通行量](../examples/station-volume/tests/cases.yaml) | S001 为 3 车次，S002 确认零车次，S009 越权 |
 
-默认演示每行输出一条 JSON，六个场景包含预期的拒绝和异常。单产品调用成功退出 0，业务或源端错误退出 1，命令用法或产品包无效退出 2。只有 `OK` 带 `data`。排查时记录 `trace_id`，看 `stage` 与 `rule`。D04 先查上游是否发布清单，D03 再核对应到数与实到数。
+六场景演示在交互终端默认显示表格，管道或重定向时每行输出一条 JSON。可用 `demo --format table` 或 `demo --format json` 指定格式。`.venv/bin/python tools/tour/compare.py` 单独对照五个部门的原始 SQL 与核验结果。六个场景包含预期的拒绝和异常。单产品调用成功退出 0，业务或源端错误退出 1，命令用法或产品包无效退出 2。只有 `OK` 带 `data`。排查时记录 `trace_id`，看 `stage` 与 `rule`。D04 先查上游是否发布清单，D03 再核对应到数与实到数。
 
 严格门禁分别检查 `TARGET trusted reference only` 和 `TARGET src/dpr`，两者均应为 24/24 和 6 份标准文件。另有临时库存产品 3/3、CLI 和 WAL 测试。详见[本机证据与限制](STATUS.md)。
 

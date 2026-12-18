@@ -1,8 +1,8 @@
 # DatumPact · 数契
 
-**Turn reviewed SQL into a data product for applications and AI agents.** DatumPact checks access and batch completeness on every query. Only a successful check lets a number through.
+**Share reviewed SQL across apps and AI agents. Withhold the count when data is incomplete.** Define the metric, permissions and quality checks once, then serve it over REST and MCP.
 
-[简体中文](README.zh-CN.md) · [Five-minute quickstart](docs/quickstart.md) · [Download the 3-minute tour](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
+[简体中文](README.zh-CN.md) · [Five-minute quickstart](docs/quickstart.md) · [Watch demo](https://kufeng76.github.io/datumpact/?lang=en) · [Agent video](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download the 3-minute tour](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [Apache-2.0](LICENSE)
 
 ## Can your agent safely report zero overdue projects?
 
@@ -12,7 +12,17 @@ At 8 AM the project snapshot is empty. Your SQL returns `COUNT(*) = 0`. Did the 
 
 **Check the upstream manifest.** It tells you whether the snapshot was published and how many rows to expect for that department and day. DatumPact reconciles all delivered rows before counting overdue projects. The two counts can differ.
 
-![D06 has zero expected and zero received rows. D04 has no manifest, so the count is withheld](docs/media/zero.en.svg)
+Here is what the same query returns on synthetic snapshots. **D03** looks plausible at first. One project is overdue, but another row is missing. The report must wait.
+
+| Dept | Expected | Received | Raw SQL | Decision | Report |
+|---|---:|---:|---:|---|---:|
+| D01 | 5 | 5 | 2 | OK | 2 |
+| D02 | 1 | 1 | 0 | OK | 0 |
+| D06 | 0 | 0 | 0 | OK | 0 |
+| D04 | Unknown | 0 | 0 | NOT_READY | Pending |
+| D03 | 2 | 1 | 1 | CHECK_FAILED | Pending |
+
+[SQL](examples/project-overdue/query.sql) · [Synthetic manifest](examples/project-overdue/tests/fixture.sql) · [Reproduce locally](#try-a-real-query)
 
 ## When it fits
 
@@ -37,9 +47,13 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr demo
 ```
 
-Compare lines two and three. D06 returns `OK` with `data.overdue_count = 0`. D04 returns `NOT_READY` with no `data`. Look for `CHECK_FAILED` on D03 and `FORBIDDEN` on S009. These refusals are expected.
+The terminal shows six cases. D06 has a verified zero. D04 is pending. D03 fails reconciliation. A dash means the count is unavailable. Pipes and redirection retain newline-delimited JSON. Choose explicitly with `demo --format json` or `demo --format table`. Only `OK` carries `data`.
 
 ```sh
+# Reproduce the five departments above on synthetic data only
+.venv/bin/python tools/tour/compare.py
+
+# Open the local console
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
@@ -49,7 +63,13 @@ In the Chinese UI, select D06 and click **运行查询** (Run). Select **清单�
 
 ![Define the metric, reconcile the sample, review and activate, then query over REST and MCP](docs/media/workflow.en.svg)
 
-[Video](docs/media/tour.mp4) · [English captions](docs/media/tour.en.srt) · [Chinese captions](docs/media/tour.zh-CN.srt) · [Follow along and verify both clients](docs/quickstart.md)
+[![Play the DatumPact demos](docs/media/cover.svg)](https://kufeng76.github.io/datumpact/?lang=en)
+
+[Verify zero](https://kufeng76.github.io/datumpact/?lang=en#zero) · [Build from SQL](https://kufeng76.github.io/datumpact/?lang=en#build) · [Call both protocols](https://kufeng76.github.io/datumpact/?lang=en#clients) · [Watch a real agent](https://kufeng76.github.io/datumpact/?lang=en#agent)
+
+**Can the two departments report a combined zero?** A local Qwen model discovered the product, read its schema and queried both scopes over MCP. It reported zero for D06 and withheld the total because D04 was pending. This recorded run used synthetic data and instructions to respect the returned status. Client code must still check `status`.
+
+[Download video](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4) · [English captions](docs/media/tour.en.srt) · [Chinese captions](docs/media/tour.zh-CN.srt) · [Follow along and verify both clients](docs/quickstart.md)
 
 ## Go deeper
 

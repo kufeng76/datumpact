@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 
 from .artifacts import capture, digest, verify
 from .catalog import Catalog
@@ -22,6 +23,8 @@ def arguments():
     for command in ("validate", "import"):
         commands.add_parser(command, help="local product directory or ZIP").add_argument("folder", type=Path)
     trial = commands.add_parser("demo", help="run six scenarios or one built-in request")
+    trial.add_argument("--format", choices=("table", "json"),
+                       help="six scenarios only, default table in terminals and JSON when piped")
     trial.add_argument("product", nargs="?", choices=EXAMPLES_BY_NAME)
     trial.add_argument("--params", help="JSON request object for the named product")
     for command in ("init-demo", "list", "mcp"):
@@ -73,12 +76,23 @@ def run(args):
         return dict(status="VALID", product=plan.name, version=plan.version, sha256=digest(blob))
     if command == "demo":
         if args.product is not None or args.params is not None:
+            if args.format == "table":
+                raise PackageError("table format requires the six-scenario demo")
             if not args.product or args.params is None:
                 raise PackageError("provide both product and --params")
             return next(demo(args.product, params(args.params)))
+        table = args.format == "table" or (args.format is None and sys.stdout.isatty())
         for product in EXAMPLES_BY_NAME:
+            if table:
+                print(f"\n{product}   /   Demo   /   2026-12-16")
+                print("Scope   Status          Count   Evidence")
             for result in demo(product):
-                print(json.dumps(result))
+                if table:
+                    value = next(iter(result["data"].values())) if result["status"] == "OK" else "-"
+                    reason = result.get("rule", result["stage"])
+                    print(f"{result['scenario']:<8}{result['status']:<16}{value!s:<8}{reason}")
+                else:
+                    print(json.dumps(result))
         return
     if command == "init-demo":
         return init_demo(home, os.environ.get("DPR_TOKEN", ""))

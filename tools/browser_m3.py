@@ -65,6 +65,14 @@ def exercise(page, url, home, start, shots):
     expect(page.locator("main")).to_contain_text("vehicle_pass")
     capture("lineage")
     click("接入示例")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url)
+    page.get_by_role("button", name="复制", exact=True).nth(1).click()
+    expect(page.locator("#toast")).to_contain_text("已复制")
+    copied = page.evaluate("navigator.clipboard.readText()")
+    assert copied.splitlines() == [
+        'export DPR_TOKEN="$(cat var/console/consumer.key)"',
+        "PYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp",
+    ], "MCP clipboard must contain two shell commands"
     expect(page.locator("main")).to_contain_text("query_product")
     expect(page.locator("main")).to_contain_text("/v1/products/traffic.station_daily_volume/query")
     page.get_by_placeholder("搜索数据产品").fill("")

@@ -29,7 +29,11 @@ for lang in ("en", "zh-CN"):
     for i, block in enumerate(captions, 1):
         assert block.startswith(f"{i}\n") and " --> " in block
     assert "demo.gif" in readme and "tour.mp4" in readme
-for file, low, high, width in (("tour.mp4", 160, 200, 1920), ("demo.gif", 20, 30, 960)):
+    assert "kufeng76.github.io/datumpact/" in readme and "#agent" in readme
+ET.parse(media / "cover.svg")
+assert all(filename in (media / "index.html").read_text() for filename in ("agent.mp4", "tour.mp4"))
+for file, low, high, width in (("tour.mp4", 160, 200, 1920), ("agent.mp4", 20, 180, 1920),
+                               ("demo.gif", 20, 30, 960)):
     info = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", media / file]))
     assert low <= float(info["format"]["duration"]) <= high
@@ -46,4 +50,4 @@ assert [(r["scenario"], r["status"], r.get("data")) for r in rows] == [
     ("S001", "OK", {"vehicle_count": 3}), ("S009", "FORBIDDEN", None)]
 assert rows[3]["rule"] == "reconcile"
 assert all(("data" in r) == (r["status"] == "OK") for r in rows)
-print("PASS · six decisions, two guides, six diagrams, GIF, MP4 and both caption tracks")
+print("PASS · six decisions, two guides, six diagrams, GIF, two MP4s and both caption tracks")

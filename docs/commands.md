@@ -90,7 +90,7 @@ uv run --locked python tools/ci.py --m1
 | D04 / D03 | `NOT_READY` / `CHECK_FAILED`, no number |
 | [Traffic](../examples/station-volume/tests/cases.yaml) · S001 / S009 | 3 passages / `FORBIDDEN`, no number |
 
-The six-scenario demo prints one JSON object per line. Expected denials and missing batches are part of the walkthrough. A single request exits 0 for `OK`, 1 for a business or source error. Invalid CLI usage or an invalid package exits 2. Use `stage`, `rule` and `trace_id` to diagnose failures. Check the upstream manifest for D04 and compare its expected count with delivered rows for D03. Only `OK` includes `data`.
+The six-scenario demo shows a table in interactive terminals and newline-delimited JSON for pipes and redirection. Use `demo --format table` or `demo --format json` to override. Run `.venv/bin/python tools/tour/compare.py` to compare raw and verified counts for five departments. Expected denials and missing batches are part of the walkthrough. A single request exits 0 for `OK`, 1 for a business or source error. Invalid CLI usage or an invalid package exits 2. Use `stage`, `rule` and `trace_id` to diagnose failures. Check the upstream manifest for D04 and compare its expected count with delivered rows for D03. Only `OK` includes `data`.
 
 ## Verify or contribute
 

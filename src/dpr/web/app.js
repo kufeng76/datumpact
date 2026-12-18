@@ -178,7 +178,7 @@ printf 'Authorization: Bearer %s\\n' "$DPR_TOKEN" | curl --noproxy '*' -sS -H @-
   -H 'Content-Type: application/json' -d '${body}' \\
   ${location.origin}/v1/products/${p.name}/query`;
   return `<p>以下命令在仓库根目录执行，使用默认工作区。自定义目录请替换 var/console。请保管好消费令牌。</p>
-    ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\\nPYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp")}
+    ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\nPYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp")}
     ${block("MCP · 调用工具",JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"query_product",arguments:{product_id:p.name,parameters:params}}},null,2))}`;
 }
 

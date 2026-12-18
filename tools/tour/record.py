@@ -31,10 +31,10 @@ def tour(page, url, home):
 
     def terminal(command, lines):
         # Only show selected stdout. Shell history and the launch URL stay off screen.
-        page.set_content("""<body style="background:#102140;color:white;padding:100px 64px">
+        page.set_content("""<body style="background:#102140;color:white;padding:68px 64px">
         <div style="font:600 26px system-ui;color:#92d9ff;letter-spacing:4px">DATUMPACT　 /　 LOCAL DEMO</div>
-        <pre style="font:29px/1.8 Menlo,monospace;margin-top:105px;color:#70e9cb"></pre>
-        <pre style="font:29px/1.95 Menlo,monospace;color:#f4f6ff"></pre></body>""")
+        <pre style="font:29px/1.8 Menlo,monospace;margin-top:55px;color:#70e9cb"></pre>
+        <pre style="font:24px/1.6 Menlo,monospace;color:#f4f6ff"></pre></body>""")
         page.locator("pre").first.evaluate("(e,t)=>e.textContent=t", "$ " + command)
         page.locator("pre").last.evaluate("(e,t)=>e.textContent=t", lines)
 
@@ -59,13 +59,12 @@ def tour(page, url, home):
     def metric(value):
         expect(page.locator("#metric")).to_have_text(value)
 
-    rows = [json.loads(x) for x in output("-m", "dpr", "demo").splitlines()]
-    terminal("PYTHONPATH=src .venv/bin/python -m dpr demo",
-             "\n".join(f'{r["scenario"]}    {r["status"]:16} {r.get("data", r.get("rule", r["stage"]))}'
-                       for r in rows))
+    terminal("PYTHONPATH=src .venv/bin/python -m dpr demo --format table",
+             output("-m", "dpr", "demo", "--format", "table"))
     cue(7, 1, "Can the team report zero overdue projects?", "项目日报里，能写「延期 0 项」吗？")
-    cue(7, 1, "Run the demo after uv sync --locked --no-dev. Here are six results, shortened.", "同步依赖后运行 demo。这里摘录六行结果的关键字段。")
-    cue(6, 1, "D06 has a count. D04 has no manifest. S009 is outside our access scope.", "D06 有数字，D04 缺清单，S009 超出授权范围。")
+    terminal(".venv/bin/python tools/tour/compare.py", output("tools/tour/compare.py"))
+    cue(7, 1, "D06 and D04 both count zero. Only D06 has a published manifest.", "D06 和 D04 的 SQL 都返回 0。只有 D06 有已发布的清单。")
+    cue(6, 1, "D03 counts one. Only one of two expected rows arrived.", "D03 查出 1 项，但两条记录只到了一条，不能报数。")
     terminal("PYTHONPATH=src .venv/bin/python -m dpr console", "")
     cue(5, 1, "Start the local console. All records in this tour are synthetic.", "启动本机控制台。全程使用合成数据。")
     page.add_init_script(f"sessionStorage.setItem('dpr-key',{json.dumps((home/'console.key').read_text().strip())})")
@@ -73,7 +72,7 @@ def tour(page, url, home):
     metric("2")
     page.evaluate("""()=>{
       const d=document.createElement('div'); d.id='tour-pointer';
-      d.style.cssText='pointer-events:none;position:fixed;z-index:99999;border:3px solid white;background:#315fe8;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);left:770px;top:314px;transition:left .32s,top .32s';
+      d.style.cssText='pointer-events:none;position:fixed;z-index:99999;border:3px solid white;background:#315fe8;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);left:864px;top:314px;transition:left .32s,top .32s';
       document.body.append(d)
     }""")
     cue(4, 2, "D01 · Two overdue projects passed all checks.", "D01 通过全部检查，确认延期 2 项。")
