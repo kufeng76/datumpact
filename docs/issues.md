@@ -1,4 +1,8 @@
-# M1 backlog · 首批可认领任务
+# Engineering history · 历史任务索引
+
+**Looking for a task?** [Start with open contributions / 查看本期任务](first-contributions.md). The local DP identifiers below document milestone scope. They are not current assignments.
+
+## M1 · Historical acceptance scope
 
 These are local work IDs, not live GitHub issues. Use each section as the body of a separate issue or local review. Acceptance details are in [M1](02-M1.md). Suggested order is DP-01 → DP-02 → DP-03 → DP-04 → DP-05 → DP-06. Each change should retain a green reference run. If the adapter is introduced before all cases work, keep the failing branch local until the complete runtime suite passes.
 
@@ -38,7 +42,7 @@ These are local work IDs, not live GitHub issues. Use each section as the body o
 
 **验收** · 更新双语 README、状态、变更记录，在工作流和本地同时启用严格模式。逐行记录 M1-01～08 的命令、实际证据和缺口。生成本地 PR 草稿。不得声称已在未测试的平台通过。
 
-## First contributions · 后续小任务
+## Early examples · 历史小任务
 
 - **DP-07 · Documentation** — Add a worked example explaining why S002 is a real zero and S005 is unknown. Include the fixture and assertion paths.
 - **DP-08 · Tests** — After DP-01, test a mismatched output column and prove the loader or runtime rejects it without exposing a business value.

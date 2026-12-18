@@ -2,6 +2,25 @@
 
 [DatumPact](../README.md)
 
+## Run a downloaded wheel
+
+Use the `v0.2.0a1` wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases). If it is not listed yet, use the source instructions below. Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
+
+```sh
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+```
+
+Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **接入示例** in that same directory. Commands below that use `tools/` require the full source checkout.
+
+For a reusable environment install the file locally. Wheel dependencies follow version ranges. Use the source checkout and `uv.lock` for locked versions. This preview has no PyPI release.
+
+```sh
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a1-py3-none-any.whl
+.venv/bin/datumpact-runtime demo
+```
+
 ## Try the local console
 
 From the source root on macOS or Linux with Python 3.11+, uv and a browser, run

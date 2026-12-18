@@ -10,6 +10,17 @@
 
 前两步是五分钟体验的目标，安装下载另计。后面的 SQL 和客户端实验可任选。全程只用合成数据，无需模型、外部账号或 Docker。
 
+## 使用已下载的安装包
+
+从 [GitHub 预发布列表](https://github.com/kufeng76/datumpact/releases)选择 `v0.2.0a1` 的 wheel。若该版本尚未列出，请用下方源码步骤。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+
+```sh
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+```
+
+浏览器选择 D06，运行查询后模拟清单缺失。按 Ctrl+C 退出。工作区默认在启动目录的 `var/console`，保留需要的草案再清理。安装版可从「接入示例」复制验证命令，在原启动目录执行。下方含 `tools/` 的命令只适用于完整源码。
+
 ## 1. 看两个真实返回
 
 准备 macOS 或 Linux、Git、Python 3.11+、[uv](https://docs.astral.sh/uv/)。已经在源码根目录就跳过前两行。首次同步需要包索引或依赖缓存。
@@ -92,7 +103,7 @@ uv run --offline --locked --no-dev python tools/demo_m2.py
 .venv/bin/python tools/tour/query.py
 ```
 
-[查看客户端源码](../tools/tour/query.py)。脚本从默认工作区读取消费令牌，通过 HTTP 和 MCP 标准输入输出调用同一个 `sandbox.volume`。各自应返回 `OK` 和 `vehicle_count = 3`。如使用自定义工作区或端口，按顺序追加目录和端口参数。
+[查看客户端源码](../src/dpr/cli/verify.py)。脚本从默认工作区读取消费令牌，通过 HTTP 和 MCP 标准输入输出调用同一个 `sandbox.volume`。各自应返回 `OK` 和 `vehicle_count = 3`。如使用自定义工作区或端口，按顺序追加目录和端口参数。
 
 默认脚本比较两个协议的业务结果和版本。按[向导](05-M3.md)升级到 1.1.0 并排除 E001 后，两边都将返回 2。需要独立断言业务预期时运行 `.venv/bin/python tools/tour/query.py --expect 2`。回滚到 1.0.0 后用 `--expect 3`。
 

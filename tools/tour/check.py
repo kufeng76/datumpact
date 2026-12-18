@@ -9,12 +9,16 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 media = ROOT / "docs/media"
-for pattern in ("README*.md", "docs/quickstart*.md", "docs/commands*.md",
+for pattern in ("CONTRIBUTING.md", "docs/first-contributions.md", "docs/issues.md", "README*.md", "docs/quickstart*.md", "docs/commands*.md",
                 "docs/studio-tour*.md", "docs/sql-migration*.md", "docs/version-reuse*.md", "tools/tour/README.md"):
     for doc in ROOT.glob(pattern):
         for target in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if not target.startswith(("https://", "#")):
                 assert (doc.parent / target.split("#")[0]).exists(), (doc, target)
+
+for path in ("CONTRIBUTING.md", "docs/issues.md"):
+    assert "first-contributions.md" in (ROOT / path).read_text(), path
+assert (ROOT / ".github/ISSUE_TEMPLATE/first_run.md").exists()
 
 for lang in ("en", "zh-CN"):
     suffix = "" if lang == "en" else ".zh-CN"

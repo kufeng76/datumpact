@@ -1,0 +1,2 @@
+The source checkout reads schemas and examples from the repository root.
+Installed distributions use the resources inside dpr instead.

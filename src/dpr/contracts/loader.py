@@ -1,5 +1,6 @@
 """Compile trusted, local DPS v0.1 drafts for isolated runs."""
 from functools import cache
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -12,8 +13,13 @@ import yaml
 
 from .model import ERRORS, PackageError, Plan, Rule, check
 from .sql import IDENT, date_check, exact_filters, manifest_table, validate_sql
+from .resources import RESOURCES
 
-SCHEMAS = Path(__file__).resolve().parents[3] / "schemas"
+SCHEMAS = RESOURCES / "schemas"
+STANDARD_HASHES = {
+    "odps": "b7eae1af15b3c6b18e5dffaa2119212acb38ec73286933c76d16c8712e0d90d1",
+    "odcs": "edb41f33ec46e84780e99872ab2bd67f074959d2bf3e9c9fc54e61f8982b0d93",
+}
 BIND = "runtime.yaml"
 
 
@@ -41,7 +47,13 @@ class StrictLoader(yaml.SafeLoader):
 
 @cache
 def standard(name):
-    schema = json.loads((SCHEMAS / f"{name}.json").read_text(encoding="utf-8"))
+    check(name in STANDARD_HASHES, "schema", "unsupported standard")
+    try:
+        raw = (SCHEMAS / f"{name}.json").read_bytes()
+    except OSError as exc:
+        raise PackageError(f"{name}: missing standard") from exc
+    check(sha256(raw).hexdigest() == STANDARD_HASHES[name], name, "unexpected schema digest")
+    schema = json.loads(raw)
     return Draft201909Validator(schema, format_checker=FormatChecker())
 
 
