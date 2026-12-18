@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:10,032
+Start with a paid order count. The store and date are fixed.
+
+2
+00:00:10,032 --> 00:00:21,023
+Turn two literals into named parameters. Keep the PAID filter.
+
+3
+00:00:21,023 --> 00:00:30,037
+Use the station template for demo grants only. Replace its sample fields.
+
+4
+00:00:30,037 --> 00:00:41,460
+Set the product ID, SQL and DDL. This wizard supports single-table COUNT.
+
+5
+00:00:41,460 --> 00:00:51,464
+Four orders arrived. One is unpaid and one was refunded.
+
+6
+00:00:51,464 --> 00:01:01,884
+The independent manifest expects all four rows, including unpaid orders.
+
+7
+00:01:01,884 --> 00:01:12,392
+Review order_id, PUBLISHED, the business date and the authorized scope.
+
+8
+00:01:12,392 --> 00:01:23,798
+Four rows reconcile. Three meet the PAID condition. Export the draft if needed.
+
+9
+00:01:23,798 --> 00:01:32,411
+Review the SQL and the batch key before activating this local version.
+
+10
+00:01:32,411 --> 00:01:41,813
+The local console now queries version 1.0.0.
+
+11
+00:01:41,813 --> 00:01:51,959
+Both clients use the product ID and the same two parameters.
+
+12
+00:01:51,959 --> 00:02:01,961
+Three fresh calls agree. Each response has its own trace ID.
+
+13
+00:02:01,961 --> 00:02:10,960
+Budget separately for upstream evidence, grants and client testing.
