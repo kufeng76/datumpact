@@ -9,6 +9,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from lifecycle import console
 
 OUT = Path("var/tour")
 PYTHON = sys.executable
@@ -112,13 +113,14 @@ def tour(page, url, home):
     point(page.locator("#manifest"))
     cue(7, 3, "The independent manifest expects three rows for S001. Never infer this from the sample.", "独立清单声明 S001 应到 3 条。不能从样本倒推。")
     click("确认字段映射")
-    cue(6, 3, "Review the event key, ready state, date and station.", "确认事件唯一键、就绪状态、日期和站点。")
+    page.locator("#expected").fill("3")
+    cue(6, 3, "Check the batch state and enter the independent reference count of three.", "核对清单状态。根据业务方独立核定的结果填写预期值 3。")
     click_box = page.get_by_label("口径与依据已确认")
     point(click_box)
     click_box.check()
     click("验证并试跑")
     metric("3")
-    cue(7, 3, "The trial returns three passages. Inspect the four checks and the draft files.", "试跑得到 3 车次。核对四项检查和草案文件。")
+    cue(7, 3, "Nine contract tests pass. The sample matches the independent count of three.", "九项契约测试通过，样本结果符合业务预期 3 车次。")
     click("审核发布")
     cue(6, 3, "Review this synthetic version before activating it locally.", "审核当前合成样例版本，再在本机启用。")
     page.get_by_label("已审核当前版本").check()
@@ -127,7 +129,8 @@ def tour(page, url, home):
     expect(page.locator("main h1")).to_contain_text("收费站通行车次")
     cue(6, 3, "sandbox.volume is live in this local workspace.", "sandbox.volume 已在本机工作区发布。")
     click("接入示例")
-    cue(7, 4, "Use the consumer credential for this workspace. Keep the admin key private.", "接入时读取本工作区的消费令牌，单独保管管理密钥。")
+    assert "var/console" in page.locator(".block pre").first.inner_text()
+    cue(7, 4, "Copy the check for this product and version. Keep the consumer credential private.", "复制当前产品与版本的验证命令。消费令牌只在本机读取。")
     cue(6, 4, "REST posts to the product URL. MCP calls query_product with the same parameters.", "REST 请求产品地址，MCP 用相同参数调用 query_product。")
     result = output("tools/tour/query.py", str(home), str(urlsplit(url).port))
     page.goto("about:blank")
@@ -144,25 +147,18 @@ def tour(page, url, home):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory() as temp, sync_playwright() as pw:
-        home = Path(temp) / "console"
-        cmd = [PYTHON, "-m", "dpr", "console", "--workspace", str(home), "--port", "0", "--no-open"]
-        with subprocess.Popen(cmd, env=ENV, stdout=subprocess.PIPE, text=True) as proc:
-            try:
-                url = json.loads(proc.stdout.readline())["url"]
-                browser = pw.chromium.launch()
-                size = {"width": 1440, "height": 960}
-                context = browser.new_context(locale="zh-CN", viewport=size, record_video_dir=temp,
-                                              record_video_size=size, service_workers="block")
-                context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url + "/") else r.abort())
-                page = context.new_page()
-                page.set_default_timeout(6000)
-                tour(page, url, home)
-                context.close()
-                page.video.save_as(OUT / "session.webm")
-                browser.close()
-            finally:
-                proc.terminate()
+    with TemporaryDirectory() as temp, console() as (home, url), sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        size = {"width": 1440, "height": 960}
+        context = browser.new_context(locale="zh-CN", viewport=size, record_video_dir=temp,
+                                      record_video_size=size, service_workers="block")
+        context.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url + "/") else r.abort())
+        page = context.new_page()
+        page.set_default_timeout(6000)
+        tour(page, url, home)
+        context.close()
+        page.video.save_as(OUT / "session.webm")
+        browser.close()
 
 
 if __name__ == "__main__":

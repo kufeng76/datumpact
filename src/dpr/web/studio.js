@@ -1,12 +1,13 @@
 "use strict";
 let library=false, draftRef=null, draftItems=[], dirty=false, suggestions=null;
-let category="全部", candidate=null;
+let category="全部", candidate=null, returnInfo="";
 
 function resetEditor(ref=null) {
   monitoring=null;
   teamPage="";
   candidate=null;
   expectation="";
+  returnInfo="";
   repairing=false;
   draftRef=ref;
   dirty=false;
@@ -16,9 +17,10 @@ function resetEditor(ref=null) {
   library=false;
   step=0;
 }
-function enterEditor(spec, ref=null, choice=null) {
+function enterEditor(spec, ref=null, choice=null, feedback="") {
   startChoice=choice;
   resetEditor(ref);
+  returnInfo=feedback;
   wizard=spec;
   document.body.classList.remove("open");
   sidebar();
@@ -82,10 +84,6 @@ function entries() {
       `<button data-product="${esc(i.name)}">查看产品 ${icon("arrow")}</button>`}</div>
     </div>`).join("")||'<p class="nothing">没有匹配的记录</p>');
 }
-function blank() {
-  enterEditor({profile:"station",name:"",version:"1.0.0",purpose:"",sql:"",ddl:"",unique:"",
-    scope:"",day:"",ready:"READY",csv:"",manifest:"",confirmed:false},null,"blank");
-}
 function editorTools() {
   return `<div class="pair">
     <div class="field"><div class="flex"><label for="profile">沙箱授权类型</label></div>
@@ -114,7 +112,7 @@ async function proposeDraft(){
 async function studioAction(a) {
   if(a==="studio")return studio();
   if(a.startsWith("filter-")){category=a.slice(7);return entries();}
-  if(a==="blank")return blank();
+  if(a==="blank")return preset("custom","blank");
   if(a.startsWith("open-")){
     const {spec,...ref}=await api("open",{id:a.slice(5)});
     return enterEditor(spec,ref);
@@ -145,7 +143,8 @@ async function studioAction(a) {
       repairing=false;
       candidate.files=null;
     }else{
-      wizard=candidate.spec;
+      wizard={...candidate.spec,day:wizard.day||"2026-12-16",
+        scope:wizard.scope||(wizard.profile==="project"?"D01":"S001")};
       expectation="";
     }
     markChanged();
@@ -194,6 +193,7 @@ function providerHint(){
 }
 async function requestSuggestion() {
   const {ddl,profile}=wizard;
+  repairing=Boolean(wizard.sql.trim());
   const provider=$("#provider").value;
   $("#progress").textContent="正在生成并校验草案…";
   try {
@@ -202,8 +202,14 @@ async function requestSuggestion() {
     $("#progress").textContent="";
   }
   const s=candidate.spec;
+  let impact="";
+  if(repairing){
+    const fixed=await api("adapt",{original:wizard.sql,candidate:s.sql,ddl});
+    s.sql=fixed.sql;
+    impact=`<p class="notice">保留原接口 · 请求 ${code(fixed.parameters.join(", "))}　输出 ${code(fixed.output)}</p>`;
+  }
   modal("核对建议",`<p>${provider==="model"?"本机模型":"离线规则"} · 已通过结构校验，请核对统计条件。</p>
-    ${repairing?`<b>当前 SQL</b><pre>${esc(wizard.sql)}</pre><b>建议 SQL</b>`:""}<pre>${esc(s.sql)}</pre>
+    ${impact}${repairing?`<b>当前 SQL</b><pre>${esc(wizard.sql)}</pre><b>建议 SQL</b>`:""}<pre>${esc(s.sql)}</pre>
     <p>唯一键 ${code(s.unique)}　清单状态 ${code(repairing?wizard.ready:s.ready)}</p>
     <p>${repairing?"只替换查询和唯一键。保留原样本、清单和预期值，需重新核实字段与口径并试跑。":"采用后将替换当前表单，清空样本与清单。已保存的记录保持原样，直到你再次保存。"}</p>`,
     "accept","采用建议");

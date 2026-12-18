@@ -64,7 +64,7 @@ function sidebar() {
   $("#products").innerHTML=items.map(p=>`<button class="product ${!teamPage&&!monitoring&&!library&&!wizard&&p.name===product?.name?"selected":""}" data-product="${esc(p.name)}">
     ${icon(symbol(p))}<span>${esc(title(p))}</span><i class="${p.deployed?"":"inactive"}"></i></button>`).join("")||'<p>没有匹配的产品</p>';
 }
-async function refresh(name) {
+async function refresh(name, retry=null) {
   catalog=await api("catalog");
   sessionStorage.setItem("dpr-key",key);
   $("#login").hidden=true;
@@ -80,14 +80,17 @@ async function refresh(name) {
   }
   const initial=catalog.products.find(p=>p.deployed&&p.builtin)
     ||catalog.products.find(p=>p.deployed)||catalog.products[0];
-  await select(name||initial.name);
+  const current=catalog.products.find(p=>p.name===name);
+  await select((current||initial).name,current?retry:null);
 }
-async function select(name) {
+async function select(name, retry=null) {
   resetEditor();
   wizard=null;
   product=catalog.products.find(p=>p.name===name);
   scenario="normal";
   params={...product.defaults};
+  if(retry&&retry[product.day]&&product.grants.includes(retry[product.scope]))
+    params={[product.day]:retry[product.day],[product.scope]:retry[product.scope]};
   result=null;
   tab=product.deployed&&!isRole("operator")?0:2;
   sidebar();
@@ -101,7 +104,11 @@ async function query() {
   const parameters={...params};
   const answer=await api("query",{name:product.name,parameters,scenario});
   if(Object.keys(parameters).some(k=>params[k]!==parameters[k]))return;
-  if(answer.version && product.version!==answer.version)throw Error("版本已变化，请刷新目录再查询。");
+  if(answer.version && product.version!==answer.version){
+    result={stale:true};
+    render();
+    return toast("版本已变化，请刷新并重查。");
+  }
   result=answer;
   if(answer.trace_id) records.unshift({...answer,name:product.name,time:new Date().toLocaleTimeString("zh-CN"),scenario});
   records=records.slice(0,30);
@@ -115,7 +122,9 @@ function render() {
   <div class="heading"><div class="flex"><h1>${esc(title(p))}</h1>${p.deployed?tag("已发布"):tag("已停用","gray")}<code id="product-version">v${esc(p.version)}</code></div>
   <div class="mono">${esc(p.name)}<button data-action="copyid" class="bare" aria-label="复制产品标识">${icon("copy")}</button></div></div></div>
   ${isRole("admin")?`<div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>`:"<br>"}
-  ${[workbench,contracts,versions,integration][tab]()}`;
+  ${tab===0&&result?.stale?`<section class="panel"><h2>产品版本已变化</h2>
+    <p>为避免引用旧口径，已隐藏查询结果。刷新后将使用新版本重查，请核对日期、授权范围和指标定义。</p>
+    ${btn("retry-version","刷新并重查","primary","refresh")}</section>`:[workbench,contracts,versions,integration][tab]()}`;
   if(busy) {
     for(const button of main.querySelectorAll("button:not(.tabs button):enabled")) {
       button.disabled=true;
@@ -130,7 +139,7 @@ function workbench() {
   return `<div class="grid"><section class="panel inputs">
     <h2>${icon("settings")}查询参数</h2>
     <label>业务日期 <small>${esc(p.day)}</small><input type="date" id="day" max="2026-12-16" value="${esc(params[p.day])}"></label>
-    <label>${!p.builtin?"授权范围":p.role==="project_reader"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
+    <label>${!p.builtin?"授权范围":p.scope==="dept"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
     <select id="scope" aria-label="查询范围">${p.grants.map(g=>`<option ${scope===g?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
     ${p.builtin&&isRole("admin")?`<div class="line"></div><div class="flex"> <b>模拟场景</b> <span class="spacer"></span>${scenario!=="normal"?btn("restore","恢复正常","bare link","refresh"):tag("仅限沙箱","gray")}</div>
     <div class="scenarios">${Object.entries(scenes).map(([k,v])=>btn("scene-"+k,v,scenario===k?"chosen":"")).join("")}</div>`:isRole("consumer")?"<p>当前授权仅限此产品和范围。</p>":"<p>自建产品使用导入的样本与清单，不提供故障模拟。</p>"}
@@ -237,6 +246,18 @@ function showProblem(error){
   box.hidden=false;
   box.scrollIntoView({block:"nearest"});
 }
+function stateHint(){
+  const box=$("#state-hint");
+  if(!box)return;
+  const ready=$("#ready").value;
+  const rows=mapping.states.filter(([,d,s])=>d===$("#day").value&&s===$("#scope").value);
+  const mismatch=rows.length!==1||rows[0][3]!==ready;
+  box.className=mismatch?"notice warn":"notice";
+  box.textContent=rows.length===0?"当前日期和范围未匹配到清单。请核对表头、日期和范围，再补充独立清单。":
+    rows.length>1?"同一日期和范围匹配到多条清单，请核对独立来源。":
+    `清单第 ${rows[0][0]} 行为「${rows[0][3]}」，契约要求「${ready}」。`+
+      (mismatch?"状态不一致。请先核实上游约定，再检查上方就绪状态或返回导入样本。":"状态一致，试跑时还会核对行数。");
+}
 function drawWizard(){
   $("#crumb").innerHTML='数据产品 <span>/</span> <b>制作向导</b>';
   const steps=["定义指标","导入样本","确认口径","试跑预览"];
@@ -251,7 +272,8 @@ function drawWizard(){
   } else if(step===1){
     content=`<div class="flex wrap"><h2>${icon("table")}确认字段映射</h2>${tag("SQL 与 DDL")}</div>
     <p id="preflight">预检通过 · 已识别单表计数、日期和范围。请确认唯一键、批次清单及授权。</p>
-    ${startChoice==="custom"?`<div class="pair">${field("name","产品标识")}${field("purpose","指标名称与口径")}</div>`:`<p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}。如需修改标识或口径，请返回上一步。</p>`}
+    <p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}</p>
+    ${["custom","blank"].includes(startChoice)?`<div class="pair">${field("name","产品标识")}${field("purpose","指标名称与口径")}</div>`:""}
     <div class="lineage"><div>事实表<b>${esc(mapping.table)}</b>${code(mapping.columns.join(", "))}</div>${icon("arrow")}<div>请求参数<b>${esc(mapping.day.join(" → :"))}</b>${code(mapping.scope.join(" → :"))}</div>${icon("arrow")}<div>输出指标<b>${esc(mapping.column)}</b>非负整数</div></div>
     <p>请只使用合成或脱敏 CSV，列名和顺序需与上方映射一致。更改样本会清空清单，请最后提供独立清单。</p>
     <div class="pair">${field("csv","样本数据 CSV",true,true)}${field("manifest","独立批次清单 CSV",true,true)}</div>
@@ -261,11 +283,13 @@ function drawWizard(){
     content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${esc(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
     <div class="pair">${field("unique","唯一键")}${field("ready","清单就绪状态")}${field("day","试跑日期")}${field("scope","试跑范围")}</div>
     <p>${wizard.profile==="project"?"部门 D01–D08":"授权范围 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
+    <div id="state-hint" role="status"></div>
     ${expectedInput()}
     <pre>${esc(wizard.sql)}</pre>
     <label class="confirm"><input type="checkbox" aria-label="口径与依据已确认" id="confirmed">我已确认统计口径、唯一键与清单来源，了解缺少独立清单时不能发布。</label>`;
   } else {
     content=`<div class="flex wrap"><h2>${icon("box")}${esc(wizard.name)} · v${esc(wizard.version)}</h2><span class="spacer"></span>${tag("草案结构有效","blue")}${preview.proof?tag("试跑通过 · 待审核"):tag("试跑未通过 · 不可发布","amber")}</div>
+    ${verification()}
     <div class="grid preview">${decision(preview.result,"条",mapping.column)}${evidence(preview.result)}</div>
     ${preview.result.status==="FORBIDDEN"?'<p>请返回导入样本，将模拟范围映射到已授权的沙箱编码。正式授权由宿主管理。</p>':""}
     ${preview.result.status==="NOT_READY"?'<p>请返回导入样本，核对独立清单中是否有对应日期、范围和就绪状态的记录。不要用样本推算应到数。</p>':""}
@@ -278,10 +302,12 @@ function drawWizard(){
   main.innerHTML=`<div class="flex wrap editor-heading"><h1>${draftRef?"编辑草稿":"新建数据产品"}</h1><small id="saved">${dirty?"未保存":draftRef?"已保存 · r"+draftRef.revision:""}</small>
     <span class="spacer"></span><span id="duplicate" ${draftRef?"":"hidden"}>${btn("duplicate","另存为副本","bare link")}</span>
     ${btn("save","保存草稿","","folder")}${btn("cancel","退出向导","bare","no")}</div>
+    ${returnInfo?`<div class="notice warn"><b>退回修改 · ${esc(returnInfo)}</b>　仅恢复定义。请重新载入本地样本与独立清单，并重新核验业务预期。</div>`:""}
     <div class="steps">${steps.map((s,i)=>`<div class="${i<=step?"done":""}"><b>${i<step?icon("ok"):i+1}</b>${s}</div>`).join("")}</div>
     <section class="panel wizard">${content}<div hidden role="alert" id="preflight-error"></div><div class="actions">
     ${step?btn("back","上一步"):""}<span class="spacer"></span>
     ${step===3?btn("export","导出草案","","down")+(preview.proof?(isRole("developer")?btn("team-submit","提交审核","primary"):btn("review","审核发布","primary")):""):btn("next",["解析 SQL","确认字段映射","验证并试跑"][step],"primary","arrow")}</div></section>`;
+  if(step===2)stateHint();
 }
 function saveForm() {
   if($("#expected"))expectation=$("#expected").value.trim();
@@ -295,9 +321,9 @@ function modal(heading,content,action,caption) {
   if(action==="publish"||action==="reject")dialog.querySelector("[data-action="+action+"]").disabled=true;
   dialog.showModal();
 }
-async function preset(profile) {
+async function preset(profile, choice=profile) {
   $("#toast").hidden=true;
-  enterEditor(await api("sample",{profile}),null,profile);
+  enterEditor(await api("sample",{profile}),null,choice);
 }
 async function act(button) {
   const a=button.dataset.action;
@@ -319,6 +345,7 @@ async function act(button) {
   if(a.startsWith("scene-")){scenario=a.slice(6);result=null;return render();}
   if(a==="restore"){scenario="normal";return query();}
   if(a==="run") return query();
+  if(a==="retry-version")return refresh(product.name,{...params});
   if(["new","custom","orders","project","station"].includes(a))return preset(a==="new"?"custom":a);
   if(a==="remap"){
     saveForm();
@@ -339,18 +366,16 @@ async function act(button) {
     if(step===0){
       try{mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});}
       catch(e){return showProblem(e);}
-      if(startChoice==="custom"){
-        const slug=(s,n)=>s.toLowerCase().replace(/^([^a-z])/,"m_$1").slice(0,n);
-        wizard.name ||= slug(mapping.table,31)+"."+slug(mapping.column,49);
-        wizard.purpose ||= mapping.table+" · "+mapping.column+" 按日与范围计数";
-        wizard.unique ||= mapping.columns.find(c=>c.endsWith("_id")&&c!==mapping.scope[0])||"";
-        markChanged();
-      }else if(!wizard.name||!wizard.purpose||!wizard.unique){
+      if(!wizard.name||!wizard.purpose||!wizard.unique){
         try{await proposeDraft();}catch(e){return showProblem(e);}
       }
     }
     if(step===1 && (!wizard.name.trim() || !wizard.purpose.trim()))
       return showProblem(Error("请确认产品标识与统计口径。"));
+    if(step===1){
+      const {sql,ddl,manifest}=wizard;
+      mapping.states=(await api("states",{sql,ddl,manifest})).rows;
+    }
     if(step===2)preview=await api("preview",{spec:wizard,expected:expectedValue()});
     step++;
     render();window.scrollTo(0,0);return;
@@ -421,6 +446,7 @@ document.addEventListener("click", e=>{
 function invalidateEvidence(id) {
   if($("#preflight-error"))$("#preflight-error").hidden=true;
   if(wizard&&id==="profile")wizard.scope=$("#profile").value==="project"?"D01":"S001";
+  if(step===2&&["ready","day","scope"].includes(id))stateHint();
   if(id==="expected"&&$("#confirmed"))$("#confirmed").checked=false;
   if(!wizard||!Object.hasOwn(wizard,id)||id==="confirmed")return;
   if(id!=="csv"&&id!=="manifest")markChanged();

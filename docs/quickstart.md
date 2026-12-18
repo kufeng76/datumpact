@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](https://kufeng76.github.io/datumpact/?lang=en) · [English captions](media/tour.en.srt)
 
-Have SQL already? [Estimate integration work](sql-migration.md) · [Verify upgrade and rollback with two clients](version-reuse.md)
+Have SQL already? [Estimate integration work](sql-migration.md) · [Verify upgrade and rollback with two clients](version-reuse.md) · [Review an assisted SQL fix in Studio](studio-tour.md)
 
 **Video chapters**　00:00 Daily report · 00:25 Verify zero · 01:06 Build from SQL · 02:03 Query both protocols
 
@@ -71,7 +71,7 @@ If you have only a business table and no independent evidence of delivery, arran
 
 1. Click **新建数据产品** (New product) → **收费站通行量** (Station traffic). Keep `sandbox.volume`. Compare the [query](../examples/station-volume/query.sql) with the [schema](../examples/wizard/station/schema.sql). Click **解析 SQL** (Parse SQL).
 2. Compare the [sample](../examples/wizard/station/rows.csv) with the [manifest](../examples/wizard/station/manifest.csv). Four events arrived. Three belong to S001 and one to S002. Keep the supplied values and click **确认字段映射** (Confirm mapping).
-3. Review the unique key, ready state, date and station. Tick the confirmation and click **验证并试跑** (Validate and run). Expect three passages. You can export a five-file draft.
+3. Review the unique key, ready state, date and station. Enter `3` as this example’s independent business reference. Tick the confirmation and click **验证并试跑** (Validate and run). Expect three passages. You can export a five-file draft.
 4. To follow the video, click **审核发布** (Review), review the synthetic example, check the confirmation and click **确认发布** (Publish locally). The workspace stores this version. If that version already exists, reuse the matching demo version or use a fresh trial directory.
 
 ## Optional B · Verify REST and MCP

@@ -35,7 +35,7 @@ The optional [agent client](agent.py) uses the MCP SDK, a disposable synthetic h
 
 The agent recording shows events from a live subprocess in a dedicated browser view. Only the question, selected tool fields and the model answer appear. It adds reading time between calls. The agent clip is silent, with a Chinese answer and an English summary in the player. Model behavior and latency can vary. Update the README quotation if the answer changes.
 
-Open `docs/media/index.html` locally. The playback test needs Chrome with H.264 support. After publishing, run `.venv/bin/python tools/tour/check_player.py --url https://kufeng76.github.io/datumpact/`. Check both sizes and all seven chapter buttons. Keep chapter times synchronized with the exported captions. The Pages branch `codex/demo-site` contains only the player, assessment page, four MP4 files, six SRT files and `.nojekyll`. Publish those reviewed files to the root of that branch when updating the player. Keep private recordings and workspaces out of Pages.
+Open `docs/media/index.html` locally. The playback test needs Chrome with H.264 support. After publishing, run `.venv/bin/python tools/tour/check_player.py --url https://kufeng76.github.io/datumpact/`. Check both sizes and all eight chapter buttons. Keep chapter times synchronized with the exported captions. The Pages branch `codex/demo-site` contains only the player, assessment page, five MP4 files, eight SRT files and `.nojekyll`. Publish those reviewed files to the root of that branch when updating the player. Keep private recordings and workspaces out of Pages.
 
 本地模型仅用于可选的 Agent 实录。录制前确认使用本机推理与合成样例。界面按真实工具事件更新，预留阅读时间。检查模型回答没有把缺失数据计为零，再核对中英文首页。播放器可直接打开，发布后使用上方带 `--url` 的命令复验。静态站点只同步播放器和演示素材。
 
@@ -62,3 +62,17 @@ The capture uses two disposable hosts. The second preloads 1.0.0 before recordin
 The hosted player normally streams byte ranges. If playback is still waiting after five seconds, it requests a complete copy of the current MP4 and resumes at the same time. Pausing or changing chapters cancels pending recovery. Local files play directly. The browser check also blocks a simulated range request, verifies playback past 01:06 from a full response, then switches clips.
 
 公网播放器连续等待五秒后会尝试下载当前完整视频，从原位置继续播放。暂停或更换章节会取消待处理的恢复请求。本地文件直接播放。测试额外模拟分段请求卡住，核验恢复时间和后续视频切换。
+
+
+## Studio team walkthrough · 团队协作实录
+
+```sh
+uv run --offline --locked python tools/tour/record_studio.py --screens var/studio
+uv run --offline --locked python tools/tour/render.py studio
+uv run --offline --locked python tools/tour/check.py
+uv run --offline --locked python tools/tour/check_player.py
+```
+
+Follow [the walkthrough](../../docs/studio-tour.md). The recording switches between server-issued member sessions on one screen. Key issuance happens off camera. It checks the reader, REST and MCP against the same product. The final panel summarizes those checks. Inspect the recording, both subtitle files and the four `studio-` stills (start, unchecked, repair, diff) before copying those stills to `docs/media`. A `--quick` run overwrites the raw take. Use a full take for rendering.
+
+[实操指南](../../docs/studio-tour.zh-CN.md)使用同一入库单产品。录像通过服务端签发的不同成员身份切换，签发过程不入镜。片尾汇总消费成员和两个协议的实测结果。另用 `tools/browser_m3.py --screens var/shots` 核对 workbench、preview、wizard、preflight-error 四张截图，前两张分别对应 `docs/images/console.png` 和 `docs/images/preview.png`，后两张放入 `docs/media`。

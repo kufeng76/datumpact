@@ -19,10 +19,25 @@ function diagnostics() {
     <div class="flex wrap">${patch.length?btn("fix","采用格式修复","primary"):""}${btn("locate",jump)}
     ${d.code==="metric"?btn("rewrite","辅助修正 SQL","","code"):""}</div></section>`;
 }
+function verification(){
+  const checks=preview.suite.cases.filter(c=>c.id!=="metric");
+  const metric=preview.suite.cases.find(c=>c.id==="metric");
+  const ok=checks.every(c=>c.passed);
+  const status=!metric?"未核验 · 未填预期值":metric.passed?"符合预期 "+expectation:
+    metric.observed==="BLOCKED"?"未执行 · 样本被拦截":"不符合预期 "+expectation;
+  return `<div id="verification">
+    <div><small>契约测试 · 合成场景</small>${tag(checks.filter(c=>c.passed).length+" / "+checks.length,ok?"green":"red")}</div>
+    <div><small>业务口径 · 独立预期</small>${tag(status,metric?.passed?"green":!metric||metric.observed==="BLOCKED"?"amber":"red")}</div>
+    <div><small>当前样本 · ${esc(mapping.column)}</small>${preview.result.status==="OK"?
+      tag(metric?.passed?"已核对":"待业务确认",metric?.passed?"green":"amber"):tag("不返回数字","red")}</div></div>`;
+}
+function noteInput(){
+  return `<label>修改意见（可选，最多 240 字）<textarea id="note" aria-label="修改意见" maxlength="240" rows="2" placeholder="说明需要复核的字段或条件。请勿填写凭据和业务明细。"></textarea></label>`;
+}
 function testsPanel() {
   const {cases,passed}=preview.suite;
   return `<section id="suite" class="review-box"><div class="flex wrap">
-    <h2>${icon("shield")}自动测试</h2>${tag(cases.filter(c=>c.passed).length+" / "+cases.length,passed?"green":"red")}
+    <h2>${icon("shield")}测试明细</h2>${tag(cases.filter(c=>c.passed).length+" / "+cases.length,passed?"green":"red")}
     <span class="spacer"></span>${btn("report","下载报告","bare link","down")}${btn("cases","展开测试")}</div>
     <p>${preview.result.status==="OK"?"":"当前样本试跑未通过，不能发布。"}9 个隔离场景使用独立合成数据。${expectation===""?"未填写业务预期值，未核验实际指标口径。":"另按填写的业务预期值核验当前样本。"}</p>
     <div id="cases" class="scroll" hidden><table><thead><tr><th>场景</th><th>期望状态与规则</th><th>实际状态与规则</th><th>阶段</th><th>结论</th></tr></thead>
@@ -93,7 +108,7 @@ function reviewHistory(name) {
   if(!rows.length)return "";
   return `<section class="panel"><h2>${icon("shield")}审核记录</h2>
     ${rows.map(r=>`<details class="decision-row"><summary>${r.decision==="approved"?tag("已批准"):tag("已退回","amber")}
-      ${code("v"+r.version)} ${esc(returnReasons[r.reason])} <small>${esc(r.happened)} UTC</small></summary>
+      ${code("v"+r.version)} ${esc(returnReasons[r.reason])} ${esc(r.note||"")} <small>${esc(r.happened)} UTC</small></summary>
       <p>${r.base_version?"基准 v"+esc(r.base_version):"首次发布"} · ${r.metric_checked?"已核验业务预期":"未填写业务预期"}
       ${r.breaking?" · 不兼容变更":""}</p>
       ${r.base_sha?`<p>基准 SHA-256 ${code(r.base_sha)}</p>`:""}<p>候选 SHA-256 ${code(r.sha256)}</p></details>`).join("")}</section>`;
@@ -119,8 +134,9 @@ function reviewDialog() {
     ${comparison(r)}
     ${r.changes.some(c=>c.key==="sql")?"":`<h3>查询 SQL</h3><pre>${esc(wizard.sql)}</pre>`}
     <p>唯一键 ${code(wizard.unique)} · 就绪状态 ${code(wizard.ready)} · 试跑 ${code(wizard.day+" / "+wizard.scope)}</p>
-    <div class="flex wrap">${tag(preview.suite.cases.length+" 项测试通过")}
+    <div class="flex wrap">${tag("契约测试通过")}
     ${expectation===""?tag("未核验业务预期","amber"):tag("符合业务预期 "+expectation)}
+    ${tag("当前样本通过")}
     <span class="spacer"></span>${btn("return","退回修改","bare danger")}</div>
     ${r.breaking?'<label class="confirm"><input type="checkbox" id="breaking">已核对不兼容变更和回滚限制</label>':""}
     <label class="confirm"><input id="reviewed" type="checkbox" aria-label="已审核当前版本">已审核当前版本、测试及变更，同意在本机激活。</label>`,"publish","确认发布");
@@ -146,12 +162,12 @@ async function reviewAction(a) {
     dialog.close();
     return modal("退回修改",`<p>保留当前表单与已发布版本，作废本次试跑凭证。修改后请重新试跑。</p>
       <label>退回原因<select id="reason" aria-label="退回原因"><option value="">请选择原因</option>
-      ${Object.entries(returnReasons).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>`,"reject","确认退回");
+      ${Object.entries(returnReasons).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>${noteInput()}`,"reject","确认退回");
   }
   if(a==="reject"){
     const reason=$("#reason").value;
     if(!reason){$("#reason").focus();return;}
-    await api("reject",{spec:wizard,proof:preview.proof,expected:expectedValue(),reason});
+    await api("reject",{spec:wizard,proof:preview.proof,expected:expectedValue(),reason,note:$("#note").value});
     dialog.close();
     backToEditor();
     toast("已退回 · "+returnReasons[reason]);

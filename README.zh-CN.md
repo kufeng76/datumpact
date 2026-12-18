@@ -6,6 +6,10 @@
 
 **已有业务 SQL？** [先判断能否接入](docs/sql-migration.zh-CN.md) · [估算工时和回收期](https://kufeng76.github.io/datumpact/assess.html?lang=zh) · [看订单 SQL 迁移](https://kufeng76.github.io/datumpact/?lang=zh#migration)
 
+**团队怎样核准一个数字？** [90 秒看 Studio](https://kufeng76.github.io/datumpact/?lang=zh#studio) · [用自己的工作区跟做](docs/studio-tour.zh-CN.md) · [下载 MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/studio.mp4)
+
+两张入库单，一张已通过。漏掉过滤条件，九项契约测试仍能通过。看独立预期如何发现错误，如何保留原接口修正 SQL，再交给同事审核。
+
 ## 今天真的没有延期项目吗？
 
 假设你给项目助手接了一条统计延期项目的 SQL。早上八点，快照表里还没有今天的记录，`COUNT(*)` 返回了 0。日报该写「没有延期项目」，还是「数据还没到」？
@@ -97,6 +101,12 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 
 只运行 `query.py` 会查询收费站示例 `sandbox.volume`。自动演练使用独立的临时工作区。
 
+## 同一个指标，谁能改、谁能查？
+
+[入库单演练](docs/studio-tour.zh-CN.md)用同一个 `stock.receipts` 走完开发、退回重提、审核和消费授权。业务方改为统计全部登记单据后，审核人可对照两版 SQL。原请求在控制台、REST、MCP 依次得到 **1 → 2 → 1**，最后一次由运维回滚。支持管理员单人试用，辅助默认离线。演练只用本机合成数据。
+
+![审核人在发布前核对口径、SQL 和验证结果](docs/media/studio-diff.png)
+
 ## 深入了解
 
 [命令与排错](docs/commands.zh-CN.md) · [SQL 制作向导](docs/05-M3.md) · [REST 与 MCP](docs/04-M2.md) · [产品定位](docs/01-product.md) · [路线图](docs/03-roadmap.md)
@@ -106,32 +116,11 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 <details>
 <summary>本地开发预览 · Studio、接入示例与工程指令</summary>
 
-**让每一次数据调用，都有契约、有依据、可验证。**
-
-[GitHub](https://github.com/kufeng76/datumpact)　|　[English](README.md)　|　[首轮 Codex 任务](CODEX-START.md)　|　[实施清单](docs/issues.md)　|　[当前状态](docs/STATUS.md)
-
-同一条 SQL 查到 0，可能是当天确实没有延期项目，也可能是项目快照还没传完。数契把业务定义、查询、权限和对账依据一起交付，让应用与 AI 助手能判断这个数字是否可用。
-
 数契是企业现有数据基础设施与 AI Agent、业务应用之间的开源可信数据产品服务层。[长期产品战略规约](docs/PRODUCT_STRATEGY.md)说明产品边界与演进原则。**DatumPact Spec（DPS）** 定义产品包，**DatumPact Runtime（DPR）** 执行授权和质量检查，**DatumPact Studio** 提供产品制作、审核与运营工具。
 
-**v0.1.0a3 · M4 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)　[工程架构与模块边界](docs/09-Architecture.md)
+**v0.1.0a3 · Studio 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)　[工程架构与模块边界](docs/09-Architecture.md)
 
-## 先看一次可信查询
-
-在 macOS 或 Linux 上准备 Python 3.11+ 和 uv，从源码根目录运行。首次同步需要依赖缓存或包索引。演示使用合成数据，不需要模型、容器或客户网络。
-
-```sh
-uv sync --locked --no-dev
-PYTHONPATH=src .venv/bin/python -m dpr demo
-```
-
-先比较第二、三行。D06 经对账确认是 **0**，D04 缺少清单，**无法确认数量**。只有成功查询才带 `data`。
-
-| 场景 | 应看到的结果 |
-|---|---|
-| D01 / D06 | `OK`，分别为 2 和 0 个延期项目 |
-| D04 / D03 | `NOT_READY` 缺清单 / `CHECK_FAILED` 对账失败，两者都不能报零 |
-| S001 / S009 | `OK` 返回 3 车次 / `FORBIDDEN` 拒绝越权查询 |
+## 选择接入方式
 
 | 接下来想做什么 | 入口 |
 |---|---|

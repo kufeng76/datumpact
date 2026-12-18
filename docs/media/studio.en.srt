@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:04,185
+Start in Studio. How many receipts passed inspection?
+
+2
+00:00:04,185 --> 00:00:09,597
+The existing SQL counts every row. It omits the status filter.
+
+3
+00:00:09,597 --> 00:00:15,122
+Nine checks pass, yet two is wrong. The business rule is still unchecked.
+
+4
+00:00:15,122 --> 00:00:20,176
+The independent reference says one approved receipt. Both rows must arrive.
+
+5
+00:00:20,176 --> 00:00:25,278
+The mismatch now blocks release. Inspect the predicate.
+
+6
+00:00:25,278 --> 00:00:32,628
+Review the offline suggestion. Keep the original request and result names.
+
+7
+00:00:32,628 --> 00:00:38,593
+Same evidence, verified count of one. Submit it for review.
+
+8
+00:00:38,593 --> 00:00:44,193
+The reviewer checks the SQL and evidence status before approving.
+
+9
+00:00:44,193 --> 00:00:49,845
+A reader granted S001 sees one. Both API clients confirm it.
+
+10
+00:00:49,845 --> 00:00:56,712
+A new requirement now includes pending receipts. Trial 1.1.0 with a new reference.
+
+11
+00:00:56,712 --> 00:01:04,198
+Compare both definitions. Notify clients before changing meaning.
+
+12
+00:01:04,198 --> 00:01:09,420
+After approval, the same request returns two on all three paths.
+
+13
+00:01:09,420 --> 00:01:15,184
+Operations can inspect the deployment history and restore a compatible version.
+
+14
+00:01:15,184 --> 00:01:20,018
+The previous definition is active again. The reader sees one.
+
+15
+00:01:20,018 --> 00:01:30,000
+Replay the same request after each decision. Keep approvals and rollback visible.

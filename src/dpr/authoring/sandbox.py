@@ -3,7 +3,7 @@ import csv
 from io import StringIO
 
 from .builder import PROFILES, sample
-from .inputs import inspect_sql
+from .inputs import check_text, inspect_sql
 from dpr.demo import EXAMPLES, EXAMPLES_BY_NAME
 from dpr.contracts import PackageError, check
 
@@ -18,7 +18,7 @@ def starter(profile):
                     day="2026-12-16", scope="S001", ready="PUBLISHED")
     if profile == "custom":
         return dict(profile="station", name="", version="1.0.0", purpose="", sql="", ddl="",
-                    csv="", manifest="", unique="", ready="PUBLISHED", day="2026-12-16",
+                    csv="", manifest="", unique="", ready="READY", day="2026-12-16",
                     scope="S001", confirmed=False)
     return sample(profile) | {"confirmed": False}
 
@@ -57,3 +57,21 @@ def remap(*, sql, ddl, rows, manifest, original, target, profile):
         raise PackageError("请检查 CSV 引号和列数") from exc
     check(found, "范围", "两份 CSV 的范围列均未找到这个编码")
     return dict(csv=facts, manifest=batches, scope=target)
+
+
+def states(sql, ddl, manifest):
+    """Read-only wizard hints. The normal trial still validates all evidence."""
+    check_text(manifest, "清单", 512000)
+    _, _, _, day, scope = inspect_sql(sql, ddl)
+    reader = csv.reader(StringIO(manifest.lstrip("\ufeff"), newline=""), strict=True)
+    rows = []
+    try:
+        if next(reader, None) != [day[0], scope[0], "state", "expected_rows"]:
+            return dict(rows=[])
+        for row in reader:
+            if len(row) != 4 or len(rows) >= 5000:
+                return dict(rows=[])
+            rows.append([reader.line_num, *row[:3]])
+    except csv.Error:
+        return dict(rows=[])
+    return dict(rows=rows)

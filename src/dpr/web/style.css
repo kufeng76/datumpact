@@ -389,3 +389,14 @@ nav:not(:empty){min-height:52px}
 .mapping label{flex:1;min-width:140px}
 #preflight-error{background:#fff4ef;color:#9c2f1b;border-color:#fdc9bc;line-height:1.7;overflow-wrap:anywhere}
 #preflight{color:#147151}
+
+/* Trial evidence and review handoff */
+.notice{margin:14px 0;border:1px solid #bedfda;border-radius:10px;padding:12px 15px;line-height:1.65;background:#eefaf6;color:#116354;overflow-wrap:anywhere}
+.notice.warn{background:#fff8e9;border-color:#f1d69a;color:#835316}
+#verification{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+#verification>div{display:grid;justify-items:start;gap:9px;background:#f5f8fc;border:1px solid var(--border);padding:14px;border-radius:10px}
+#verification small,.feedback{overflow-wrap:anywhere;max-width:100%}
+#note{min-height:76px;height:84px;resize:vertical}
+.feedback{margin:6px 0;color:#604412;white-space:pre-wrap}
+.team-event div .link{display:block;margin-top:6px}
+@media(max-width:760px){#verification{grid-template-columns:1fr;gap:6px}#verification>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}}

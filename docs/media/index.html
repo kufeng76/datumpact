@@ -26,7 +26,7 @@ time{color:#95dfeb;font:16px monospace}p,footer{color:#b7c8e1;font-size:16px}foo
 <p id="caption"></p></div>
 <nav aria-label="Chapters / 章节"></nav>
 </section>
-<footer><a id="start"></a><div class="links"><a href="tour.mp4" download>Demo MP4</a><a href="agent.mp4" download>Agent MP4</a><a href="migration.mp4" download>SQL MP4</a><a href="versions.mp4" download>Versions MP4</a><a id="srt-en" href="tour.en.srt" download>EN SRT</a><a id="srt-zh-CN" href="tour.zh-CN.srt" download>中文 SRT</a></div></footer>
+<footer><a id="start"></a><div class="links"><a href="tour.mp4" download>Demo MP4</a><a href="agent.mp4" download>Agent MP4</a><a href="migration.mp4" download>SQL MP4</a><a href="versions.mp4" download>Versions MP4</a><a href="studio.mp4" download>Studio MP4</a><a id="srt-en" href="tour.en.srt" download>EN SRT</a><a id="srt-zh-CN" href="tour.zh-CN.srt" download>中文 SRT</a></div></footer>
 </main>
 <script>
 const zh=new URLSearchParams(location.search).get("lang")==="zh"
@@ -44,7 +44,8 @@ const chapters=[
  ["clients",123,"REST and MCP","接入 REST 和 MCP"],
  ["agent",0,"AI agent in action","真实 Agent 问答"],
  ["migration",0,"Migrate order SQL","迁移订单 SQL"],
- ["versions",0,"Upgrade and roll back","升级与回滚"]
+ ["versions",0,"Upgrade and roll back","升级与回滚"],
+ ["studio",0,"Studio · SQL to review","Studio · 从 SQL 到审核"]
 ]
 let current=""
 // A stalled byte-range request can leave a chapter seeking indefinitely.
@@ -92,6 +93,7 @@ function choose(i,autoplay){
    current=file
    video.src=file+".mp4"
    const copy={
+     studio:[tr("Who checks the count?","谁来确认这次统计？"),tr("Catch a missing filter, review the fix and replay the same request after rollback.","用独立预期发现漏掉的条件，辅助修正后交给同事审核。发布与回滚后，用原请求复查。")],
      tour:[tr("Can you safely report zero overdue projects?","今天真的没有延期项目吗？"),tr("Compare raw SQL with a verified result, then publish a product for two clients.","用合成数据比较原始 SQL 和核验结果，再从一条 SQL 制作产品，交给两个客户端复用。")],
      agent:[tr("Can the agent report a total?","两个部门可以合计报零吗？"),tr("A local Qwen agent uses four MCP calls. D06 has zero overdue projects. D04 is pending, so the combined total is unknown.","本机 Qwen 模型通过 MCP 检索产品、读取说明、分别查询两个部门。D06 确认零项，D04 暂缺，不能合计。")],
      migration:[tr("What changes in my order query?","接入已有订单 SQL，要改哪些地方？"),tr("Replace two literals, reconcile four orders and publish a paid count of three. Synthetic SQLite trial.","将两个固定值改为参数。四条合成订单对账通过，三笔已支付。使用本机 SQLite 沙箱。")],
@@ -104,7 +106,7 @@ function choose(i,autoplay){
      link.hidden=file==="agent"
      if(!link.hidden)link.href=file+"."+code+".srt"
    }
-   const guide=file==="migration"?"sql-migration":file==="versions"?"version-reuse":"quickstart"
+   const guide=file==="studio"?"studio-tour":file==="migration"?"sql-migration":file==="versions"?"version-reuse":"quickstart"
    find("#start").href="https://github.com/kufeng76/datumpact/blob/main/docs/"+guide+tr("",".zh-CN")+".md"
    find("#start").textContent=guide==="quickstart"?tr("Try it locally in five minutes ↗","5 分钟本机体验 ↗"):tr("Follow the guide ↗","按指南复现 ↗")
  }
@@ -123,7 +125,7 @@ function highlight(i){
 chapters.forEach(([id,t,en,cn],i)=>{
  const b=document.createElement("button"), time=document.createElement("time")
  b.dataset.time=t
- time.textContent=i>=4?["MCP","SQL","v1.1"][i-4]:new Date(t*1000).toISOString().slice(14,19)
+ time.textContent=i>=4?["MCP","SQL","v1.1","1:30"][i-4]:new Date(t*1000).toISOString().slice(14,19)
  b.append(time,tr(en,cn))
  b.onclick=()=>choose(i,true)
  find("nav").append(b)

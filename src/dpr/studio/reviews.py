@@ -20,9 +20,11 @@ def initialize(catalog):
             base_version TEXT, base_sha TEXT, decision TEXT NOT NULL, reason TEXT,
             breaking INTEGER NOT NULL, metric_checked INTEGER NOT NULL, happened TEXT DEFAULT CURRENT_TIMESTAMP)""")
         columns = {r["name"] for r in db.execute("PRAGMA table_info(studio_reviews)")}
-        for field in ("author", "reviewer"):
+        for field in ("author", "reviewer", "note", "draft_id"):
             if field not in columns:
                 db.execute(f"ALTER TABLE studio_reviews ADD COLUMN {field} TEXT")
+        if "draft_revision" not in columns:
+            db.execute("ALTER TABLE studio_reviews ADD COLUMN draft_revision INTEGER")
 
 
 @dataclass
@@ -107,11 +109,14 @@ def authorize_review(db, secret, spec, expected, product, proof):
     return review
 
 
-def record(db, name, review, expected, reason=None, author="admin", reviewer="admin"):
+def record(db, name, review, expected, reason=None, author="admin", reviewer="admin", note="", draft=None):
+    draft = draft or {}
     base = review["base"] or {}
     target = review["target"]
     db.execute("""INSERT INTO studio_reviews
-        (name, version, sha256, base_version, base_sha, decision, reason, breaking, metric_checked, author, reviewer)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (name, version, sha256, base_version, base_sha, decision, reason, breaking, metric_checked,
+         author, reviewer, note, draft_id, draft_revision)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                (name, target["version"], target["sha256"], base.get("version"), base.get("sha256"),
-                "returned" if reason else "approved", reason, review["breaking"], expected is not None, author, reviewer))
+                "returned" if reason else "approved", reason, review["breaking"], expected is not None,
+                author, reviewer, note, draft.get("id"), draft.get("revision")))

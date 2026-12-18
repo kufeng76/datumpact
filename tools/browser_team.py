@@ -1,4 +1,6 @@
 """Independent Chromium sessions for local role assignment and handoff."""
+from pathlib import Path
+
 from playwright.sync_api import expect
 
 
@@ -59,6 +61,8 @@ def exercise_team(browser, url, home, shots):
     expect(consumer.get_by_label("查询范围").locator("option")).to_have_count(1)
     expect(consumer.locator("#products button")).to_have_count(1)
     expect(consumer.get_by_role("button", name="版本管理")).to_have_count(0)
+    expect(consumer.locator("main")).to_contain_text("部门编码")
+
     def submit():
         click(dev, "新建数据产品")
         click(dev, "项目延期数")
@@ -75,14 +79,33 @@ def exercise_team(browser, url, home, shots):
     submit()
     click(reviewer, "刷新列表")
     click(reviewer, "审核候选")
+    expect(reviewer.locator("dialog")).to_contain_text("未核验业务预期")
     click(reviewer, "退回修改")
     reviewer.get_by_label("退回原因").select_option("semantics")
+    reviewer.get_by_label("修改意见").fill("补充独立预期值")
     click(reviewer, "确认退回")
     click(dev, "刷新列表")
     expect(dev.locator("main")).to_contain_text("口径待核实")
-    submit()
+    expect(dev.locator("main")).to_contain_text("补充独立预期值")
+    click(dev, "打开退回草稿")
+    expect(dev.locator("#name")).to_have_value("team.overdue")
+    click(dev, "解析 SQL")
+    expect(dev.locator("#csv")).to_have_value("")
+    expect(dev.locator("#manifest")).to_have_value("")
+    sample = Path(__file__).resolve().parents[1] / "examples/wizard/project"
+    dev.locator("#csv").fill((sample / "rows.csv").read_text())
+    dev.locator("#manifest").fill((sample / "manifest.csv").read_text())
+    click(dev, "确认字段映射")
+    expect(dev.locator("#expected")).to_have_value("")
+    dev.locator("#expected").fill("2")
+    dev.get_by_label("口径与依据已确认").check()
+    click(dev, "验证并试跑")
+    click(dev, "提交审核")
+    click(dev, "确认提审")
     click(reviewer, "刷新列表")
     click(reviewer, "审核候选")
+    for status in ("契约测试 9 项通过", "已核验业务预期", "当前样本通过"):
+        expect(reviewer.locator("dialog")).to_contain_text(status)
     capture(reviewer, "team-review")
     expect(reviewer.get_by_role("button", name="确认发布")).to_be_disabled()
     reviewer.get_by_label("已审核当前版本").check()

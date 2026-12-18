@@ -2,7 +2,7 @@
 
 [首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](https://kufeng76.github.io/datumpact/?lang=zh) · [中文字幕](media/tour.zh-CN.srt)
 
-已有业务 SQL？[判断接入成本](sql-migration.zh-CN.md) · [让两个客户端复验升级和回滚](version-reuse.zh-CN.md)
+已有业务 SQL？[判断接入成本](sql-migration.zh-CN.md) · [让两个客户端复验升级和回滚](version-reuse.zh-CN.md) · [Studio 辅助修正与团队审核](studio-tour.zh-CN.md)
 
 **视频章节**　00:00 日报问题 · 00:25 零值与故障 · 01:06 从 SQL 制作 · 02:03 两种协议接入
 
@@ -71,7 +71,7 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 
 1. 点击「新建数据产品」→「收费站通行量」。保留默认 `sandbox.volume`。查看[单表查询](../examples/station-volume/query.sql)和[表结构](../examples/wizard/station/schema.sql)，点「解析 SQL」。
 2. 对照[样本](../examples/wizard/station/rows.csv)与[独立清单](../examples/wizard/station/manifest.csv)。文件中有 4 条事件，S001 应到 3 条，另外 1 条属于 S002。保留预填值，点「确认字段映射」。
-3. 检查唯一键、就绪状态、日期和站点，确认口径后点「验证并试跑」。预期 3 车次。可以导出五文件草案。
+3. 检查唯一键、就绪状态、日期和站点。按本例独立预期填 `3`，确认口径后点「验证并试跑」。预期 3 车次。可以导出五文件草案。
 4. 想复现视频里的接入操作，在本机核对这个合成示例，点「审核发布」，勾选已审核后「确认发布」。此操作会在当前工作区保存该版本。已发布同名同版本时直接使用现有演示版本或换全新试用目录。
 
 ## 选做 B · 通过 REST 和 MCP 验证

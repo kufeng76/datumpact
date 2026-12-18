@@ -129,6 +129,7 @@ def exercise(page, url, home, start, shots):
 
     def publish():
         click("审核发布")
+        expect(page.locator("dialog")).to_contain_text("当前样本通过")
         page.get_by_label("已审核当前版本").check()
         click("确认发布")
         expect(page.locator("main h1")).to_contain_text("收费站通行车次")
@@ -174,6 +175,8 @@ def exercise(page, url, home, start, shots):
     previous_tab.get_by_role("button", name="运行查询").click()
     expect(previous_tab.locator("#toast")).to_contain_text("版本已变化")
     expect(previous_tab.locator("#metric")).to_have_count(0)
+    previous_tab.get_by_role("button", name="刷新并重查").click()
+    expect(previous_tab.locator("#metric")).to_have_text("2")
     previous_tab.close()
     click("回滚版本")
     click("确认回滚")
@@ -214,8 +217,12 @@ def exercise(page, url, home, start, shots):
     page.locator("#original").fill("BR021")
     click("映射到沙箱")
     expect(page.locator("#csv")).to_have_value((orders / "rows.csv").read_text())
+    expect(page.locator("#name")).to_have_value("sandbox.order_count")
+    page.locator("#name").fill("orders.order_count")
     capture("map")
     click("确认字段映射")
+    expect(page.locator("#state-hint")).to_contain_text("PUBLISHED")
+    page.locator("#ready").fill("PUBLISHED")
     page.locator("#unique").fill("order_id")
     page.get_by_label("口径与依据已确认").check()
     click("验证并试跑")
@@ -270,7 +277,8 @@ def main():
                     page = context.new_page()
                     page.set_default_timeout(6000)
                     exercise(page, url, home, start, args.screens)
-                    from browser_studio import exercise_model, exercise_studio
+                    from browser_studio import exercise_model, exercise_studio, exercise_intake
+                    exercise_intake(context, url, home)
                     exercise_studio(context.new_page(), url, home, args.screens)
                     from browser_review import exercise_review
                     exercise_review(context.new_page(), url, home, args.screens)

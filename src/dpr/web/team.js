@@ -93,10 +93,12 @@ async function issueKey(i){
     <pre id="issued-key">${esc(issued.key)}</pre><div class="actions">${btn("team-copy","复制密钥","","copy")}${btn("team-done","已保存密钥","primary")}</div>`;
   dialog.showModal();
 }
+let decisionsById=new Map();
 async function showQueue(){
   const {pending,decisions}=await api("queue");
   teamHome("queue","审核协作");
   const mine=isRole("developer");
+  decisionsById=new Map(decisions.map(d=>[d.seq,d]));
   main.innerHTML=`<div class="flex wrap"><h1>${mine?"我的提审":"审核协作"}</h1><span class="spacer"></span>${btn("team-queue","刷新列表","","refresh")}</div>
     <p>${mine?"每个产品可保留一个待审版本。":"请核对提交人、口径、质量检查和版本差异。"}待审内容仅在本次服务运行期间保留，重启后需重新试跑并提审。</p>
     <section class="panel"><h2>待审核 ${tag(pending.length,"amber")}</h2>
@@ -105,7 +107,9 @@ async function showQueue(){
       ${mine?btn("team-withdraw-"+p.id,"撤回提审"):btn("team-review-"+p.id,"审核候选","primary","shield")}</div>`).join("")||"<p>暂无待审版本</p>"}</section>
     <section class="panel"><h2>审核记录 <small>最近 100 条</small></h2>
     ${decisions.map(d=>`<div class="team-event"><div>${d.decision==="approved"?tag("已批准"):tag("已退回","amber")} ${esc(d.name)} · v${esc(d.version)}
-      ${esc(returnReasons[d.reason])}</div><small>${esc(d.author||"历史记录")} → ${esc(d.reviewer||"未记录")}</small>
+      ${esc(returnReasons[d.reason])}
+      ${d.note?`<p class="feedback">${esc(d.note)}</p>`:""}
+      ${mine&&d.draft_id&&d.decision==="returned"?btn("team-draft-"+d.seq,"打开退回草稿","bare link"):""}</div><small>${esc(d.author||"历史记录")} → ${esc(d.reviewer||"未记录")}</small>
       <small>${esc(d.happened)} UTC</small></div>`).join("")||"<p>暂无审核记录</p>"}</section>`;
 }
 async function inspectCandidate(id){
@@ -114,8 +118,9 @@ async function inspectCandidate(id){
   modal("审核候选",`<p>${esc(r.author)} 提交 · ${esc(r.name)}<br>${esc(r.purpose)}</p>
     ${comparison(r.review)}
     <h3>候选 SQL</h3><pre>${esc(r.sql)}</pre>
-    <p>${r.profile==="project"?"部门范围":"站点范围"} · 唯一键 ${code(r.unique)} · 就绪状态 ${code(r.ready)}</p>
-    <div class="flex wrap">${tag(r.tests+" 项测试通过")}${r.metric_checked?tag("已核验业务预期"):tag("未核验业务预期","amber")}
+    <p>${r.profile==="project"?"部门范围":"模拟范围 S001–S007"} · 唯一键 ${code(r.unique)} · 就绪状态 ${code(r.ready)}</p>
+    <div class="flex wrap">${tag("契约测试 "+(r.tests-Number(r.metric_checked))+" 项通过")}${r.metric_checked?tag("已核验业务预期"):tag("未核验业务预期","amber")}
+    ${tag("当前样本通过")}
     <span class="spacer"></span>${btn("team-return","退回修改","bare danger")}</div>
     ${r.review.breaking?'<label class="confirm"><input type="checkbox" id="breaking">已核对不兼容变更和回滚限制</label>':""}
     <label class="confirm"><input type="checkbox" id="reviewed" aria-label="已审核当前版本">已审核当前版本、测试及变更，同意在本机激活。</label>`,"team-approve","确认发布");
@@ -123,6 +128,13 @@ async function inspectCandidate(id){
 }
 async function teamAction(a){
   const index=Number(a.split("-").at(-1));
+  if(a.startsWith("team-draft-")){
+    const d=decisionsById.get(index);
+    const {spec,...ref}=await api("open",{id:d.draft_id});
+    if(ref.revision!==d.draft_revision||spec.name!==d.name||spec.version!==d.version)
+      return modal("草稿已更新","<p>此记录对应的草稿已被修改，请在 Studio 工作台核对最新定义。</p>");
+    return enterEditor(spec,ref,null,[returnReasons[d.reason],d.note].filter(Boolean).join(" · "));
+  }
   if(a==="team-members")return showMembers();
   if(a==="team-queue")return showQueue();
   if(a==="team-logout")return signOut();
@@ -148,7 +160,7 @@ async function teamAction(a){
   if(a==="team-send"){
     const spec={...wizard,csv:"",manifest:"",confirmed:false};
     draftRef=await api("save",{spec,...draftRef});
-    await api("submit",{spec:wizard,proof:preview.proof,expected:expectedValue()});
+    await api("submit",{spec:wizard,proof:preview.proof,expected:expectedValue(),draft:draftRef});
     dialog.close();return showQueue();
   }
   if(a.startsWith("team-withdraw-")){
@@ -159,12 +171,12 @@ async function teamAction(a){
   if(a==="team-return"){
     dialog.close();
     modal("退回修改",`<label>退回原因<select id="reason"><option value="">请选择原因</option>
-      ${Object.entries(returnReasons).map(([k,v])=>optionFor(k,v)).join("")}</select></label>`,"team-reject","确认退回");
+      ${Object.entries(returnReasons).map(([k,v])=>optionFor(k,v)).join("")}</select></label>${noteInput()}`,"team-reject","确认退回");
     dialog.querySelector(".primary").disabled=true;
     return;
   }
   if(a==="team-approve"||a==="team-reject"){
-    const body=a==="team-approve"?{reviewed:$("#reviewed").checked,accept_breaking:!!$("#breaking")?.checked}:{reason:$("#reason").value};
+    const body=a==="team-approve"?{reviewed:$("#reviewed").checked,accept_breaking:!!$("#breaking")?.checked}:{reason:$("#reason").value,note:$("#note").value};
     await api("decide",{id:reviewId,...body});
     dialog.close();return showQueue();
   }

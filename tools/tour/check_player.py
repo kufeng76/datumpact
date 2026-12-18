@@ -22,8 +22,8 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.click("#play")
         page.wait_for_function("document.querySelector('video').currentTime > 0.3", timeout=60000)
-        files = ["tour.mp4"] * 4 + ["agent.mp4", "migration.mp4", "versions.mp4"]
-        for index in [2, 3, 1, 0, 4, 5, 6]:
+        files = ["tour.mp4"] * 4 + ["agent.mp4", "migration.mp4", "versions.mp4", "studio.mp4"]
+        for index in [2, 3, 1, 0, 4, 5, 6, 7]:
             button = page.locator("nav button").nth(index)
             start = int(button.get_attribute("data-time"))
             button.click()
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
                 clip_name = files[index].split(".")[0]
                 for track in ("en", "zh-CN"):
                     assert page.locator(f"#srt-{track}").evaluate("a=>a.getAttribute('href')", timeout=2000) == f"{clip_name}.{track}.srt"
-                guide = "sql-migration" if index == 5 else "version-reuse"
+                guide = {5: "sql-migration", 6: "version-reuse", 7: "studio-tour"}[index]
                 assert page.locator("#start").get_attribute("href").endswith(
                     guide + (".zh-CN" if lang == "zh" else "") + ".md")
         # Opening a different chapter in the same tab changes only the fragment.
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
                 v.currentTime >= t && v.currentTime < t+4
             }""", arg=expected, timeout=6000)
         assert not errors, errors
-        print("PASS", width, lang, "playback and seven chapter buttons")
+        print("PASS", width, lang, "playback and eight chapter buttons")
         page.close()
     # Hold the range request open. Serve the full file only on a recovery fetch.
     page = browser.new_page()

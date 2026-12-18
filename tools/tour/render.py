@@ -8,7 +8,7 @@ import argparse
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("clip", choices=["tour", "migration", "versions"], default="tour", nargs="?")
+parser.add_argument("clip", choices=["tour", "migration", "versions", "studio"], default="tour", nargs="?")
 clip = parser.parse_args().clip
 work = Path("var/tour")
 if clip != "tour":
@@ -20,7 +20,7 @@ cues, elapsed = json.loads((work / "timeline.json").read_text())
 duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                           "-of", "csv=p=0", video]))
 # Chromium can pad the final still frame while closing the capture.
-low, high = {"tour": (160, 200), "migration": (120, 180), "versions": (90, 120)}[clip]
+low, high = {"tour": (160, 200), "migration": (120, 180), "versions": (90, 120), "studio": (85, 102)}[clip]
 assert low <= elapsed <= high and duration >= elapsed - 0.5, (duration, elapsed)
 chapters = ["The question", "Verify a zero", "From SQL", "REST + MCP"]
 labels = ["提出问题", "验证零值", "制作产品", "接入应用"]
@@ -30,6 +30,9 @@ if clip == "migration":
 elif clip == "versions":
     chapters = ["Paid orders", "New rule", "Activate", "Rollback"]
     labels = ["原有口径", "排除退款", "启用新版", "回滚验证"]
+elif clip == "studio":
+    chapters = ["The rule", "Repair SQL", "Review", "Reuse"]
+    labels = ["核对口径", "辅助修正", "团队审核", "复用与回滚"]
 times = [0] + [c[0] for c in cues[1:]] + [round(min(duration, elapsed), 3)]
 
 

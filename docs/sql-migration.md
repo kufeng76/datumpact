@@ -57,9 +57,9 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 **Choose a route.** For prefilled orders choose **新建数据产品 → 订单统计示例** and click **解析 SQL**, then review step 3. To start with your own query, follow these steps.
 
 1. Choose **新建数据产品 → 从已有 SQL 开始** (start with SQL). Keep grants S001–S007 and version 1.0.0. Leave the ID and definition blank. Enter the [query](../examples/wizard/orders/v1.sql) and [DDL](../examples/wizard/orders/schema.sql). Select **解析 SQL** (preflight). This uses the runtime scope and read-only checks against empty declarations. No rows, credentials or database connection required. Try replacing `status` with `UPPER(status)` and look for the unsupported function and line number. Restore the original query. For mixed-case values agree on upstream normalization and check the meaning first.
-2. Review the suggested ID and definition. Set them to `orders.valid_count` and “Paid orders including refunds”. Use a date before 2026-12-17 in Shanghai. Preflight checks only the SQL and table definition.
+2. Both SQL entry points suggest `sandbox.order_count`. Set them to `orders.valid_count` and “Paid orders including refunds”. Use a date before 2026-12-17 in Shanghai. Preflight checks only the SQL and table definition.
 3. Enter [rows.csv](../examples/wizard/orders/rows.csv) first, then [manifest.csv](../examples/wizard/orders/manifest.csv). Changing DDL clears both. Changing rows clears the manifest. Choose **确认字段映射** (confirm mapping). The date uses DATE, the store uses TEXT and CSV headers follow DDL order. See [wizard limits](05-M3.md) in Chinese.
-4. Set the unique key to `order_id`, ready state to `PUBLISHED`, date to `2026-12-16` and store to `S001`. Check **口径与依据已确认** and click **验证并试跑** (validate and try). Expect **3**. O004 is unpaid and O003 was paid then refunded.
+4. Set the unique key to `order_id`, check the manifest line and change the custom default `READY` to this upstream contract’s `PUBLISHED`. Leave the manifest intact. Enter `3` as the independent business reference. Set the date to `2026-12-16` and store to `S001`. Check **口径与依据已确认** and click **验证并试跑** (validate and try). Expect **3**. O004 is unpaid and O003 was paid then refunded.
 5. Optionally export the draft. Review the query and mapping, click **审核发布**, check **已审核当前版本** and click **确认发布** (publish locally). Open **接入示例** for REST and MCP examples. Continue with [upgrade and rollback](version-reuse.md). Stop with Ctrl+C. Registered versions cannot be overwritten. Use a fresh `--workspace` path to repeat.
 
 ![The wizard flags UPPER on line 5 before sample data is needed](media/preflight-error.png)
@@ -93,3 +93,5 @@ These figures are assumptions. A script’s runtime cannot predict engineering e
 **Year-one thresholds.** Six changes per year require at least three clients to save time. Four clients require at least five changes. With four clients and six changes, the first five setup rows break even at 36 hours. Vary one input at a time.
 
 When the query is unsupported, evidence is missing or a lab connector is required, review the gaps first. Open a hypothetical scenario and estimate each additional setup task before comparing hours. Exclude duplicate work from the first five rows. Payback stays hidden while gaps remain.
+
+To test a missing filter, [repair the receipts query and submit it for review](studio-tour.md).

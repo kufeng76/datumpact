@@ -9,8 +9,8 @@ from threading import RLock
 
 from dpr.assistant import Ollama, assist
 from dpr.authoring.builder import archive_files, build, propose
-from dpr.authoring.sandbox import remap, starter
-from dpr.authoring.inputs import inspect_sql
+from dpr.authoring.sandbox import remap, starter, states
+from dpr.authoring.inputs import adapt_query, inspect_sql, check_text
 from dpr.contracts import check
 from dpr.demo import EXAMPLES_BY_NAME, bundled, deploy_demo
 from dpr.runtime import Host, Service, execute
@@ -129,12 +129,13 @@ class Workspace:
                     report["proof"] = reviews.signature(db, self.secret, spec, expected, review)
         return report
 
-    def reject(self, spec, proof, reason, expected=None, *, author="admin", reviewer="admin"):
+    def reject(self, spec, proof, reason, expected=None, note="", *, author="admin", reviewer="admin", draft=None):
+        check_text(note, "修改意见", 240)
         check(isinstance(reason, str) and reason in reviews.REASONS, "审核", "请选择退回原因")
         product = build(spec, active=True)
         with Host(self.home).catalog.connect(True) as db:
             review = reviews.authorize_review(db, self.secret, spec, expected, product, proof)
-            reviews.record(db, product.plan.name, review, expected, reason, author, reviewer)
+            reviews.record(db, product.plan.name, review, expected, reason, author, reviewer, note.strip(), draft)
         return dict(status="OK")
 
     def publish(self, spec, proof, reviewed, expected=None, accept_breaking=False, *,
@@ -222,7 +223,8 @@ class Workspace:
                 return starter(**body)
             if action == "remap":
                 return remap(**body)
-            handlers = {"monitor": self.monitor.report, "monitor-ack": self.monitor.acknowledge,
+            handlers = {"states": states, "adapt": adapt_query,
+                        "monitor": self.monitor.report, "monitor-ack": self.monitor.acknowledge,
                         "monitor-health": self.monitor_health, "compare": self.compare, "reject": self.reject,
                         "propose": propose, "drafts": self.drafts.list, "open": self.drafts.open,
                         "save": self.drafts.save, "discard": self.drafts.discard,

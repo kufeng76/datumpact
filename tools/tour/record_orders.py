@@ -72,8 +72,8 @@ async def capture(mode, quick):
 
             async def publish(i):
                 await click("审核发布")
-                await cue(8, 3, "Review the SQL and the batch key before activating this local version.",
-                          "核对 SQL、唯一键和清单状态，审核后才在本机启用。")
+                await cue(8, 3, "Check the definition, SQL and independent expectation before activating.",
+                          "核对指标定义、SQL 和独立业务预期，再审核启用。")
                 await p.get_by_label("已审核当前版本").check()
                 await click("确认发布")
                 await expect(p.locator("#product-version")).to_have_text("v" + STEPS[i][1])
@@ -112,13 +112,15 @@ async def capture(mode, quick):
                           "独立清单应到四条，包含未支付订单。")
                 await click("确认字段映射")
                 await p.locator("#unique").fill("order_id")
-                await cue(10, 2, "Review order_id, PUBLISHED, the business date and the authorized scope.",
-                          "核对唯一键 order_id、就绪状态、日期和授权范围。")
+                await p.locator("#ready").fill("PUBLISHED")
+                await p.locator("#expected").fill("3" if mode == "migration" else "2")
+                await cue(10, 2, "Set PUBLISHED to match the upstream contract. Enter the verified baseline of three.",
+                          "核实上游约定后填写 PUBLISHED，再填业务方核定的预期值 3。")
                 await p.get_by_label("口径与依据已确认").check()
                 await click("验证并试跑")
                 await expect(p.locator("#metric")).to_have_text("3")
-                await cue(11, 3, "Four rows reconcile. Three meet the PAID condition. Export the draft if needed.",
-                          "核对四条记录，三条符合支付条件。可导出五文件草案。")
+                await cue(11, 3, "Four rows reconcile. Three paid orders match the reference. Nine probes also pass.",
+                          "四条对账通过，三笔支付符合独立预期。另有九项契约测试通过。")
                 await publish(0)
                 await cue(9, 3, "The local console now queries version 1.0.0.", "工作台已切换到本机发布的 1.0.0。")
                 await click("接入示例")
@@ -161,6 +163,8 @@ async def capture(mode, quick):
                           "继续使用相同的四笔订单和独立清单。")
                 await click("确认字段映射")
                 await p.locator("#unique").fill("order_id")
+                await p.locator("#ready").fill("PUBLISHED")
+                await p.locator("#expected").fill("3" if mode == "migration" else "2")
                 await p.get_by_label("口径与依据已确认").check()
                 await click("验证并试跑")
                 await expect(p.locator("#metric")).to_have_text("2")

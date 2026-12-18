@@ -1,43 +1,43 @@
 1
-00:00:00,000 --> 00:00:11,825
+00:00:00,000 --> 00:00:11,884
 Three paid orders. Version 1.0.0 includes a refunded order.
 
 2
-00:00:11,825 --> 00:00:20,254
+00:00:11,884 --> 00:00:20,322
 The business now excludes refunds. Keep the request and output fields.
 
 3
-00:00:20,254 --> 00:00:28,273
+00:00:20,322 --> 00:00:28,329
 Create version 1.1.0 with a revised definition.
 
 4
-00:00:28,273 --> 00:00:38,700
+00:00:28,329 --> 00:00:38,818
 Add one predicate to the reviewed query. Clients keep their original code.
 
 5
-00:00:38,700 --> 00:00:46,702
+00:00:38,818 --> 00:00:46,825
 Use the same four input records and independent manifest.
 
 6
-00:00:46,702 --> 00:00:55,107
+00:00:46,825 --> 00:00:55,231
 Draft returns two. The active version still returns three.
 
 7
-00:00:55,107 --> 00:01:03,787
-Review the SQL and the batch key before activating this local version.
+00:00:55,231 --> 00:01:04,042
+Check the definition, SQL and independent expectation before activating.
 
 8
-00:01:03,787 --> 00:01:15,623
+00:01:04,042 --> 00:01:15,877
 Query again. REST, MCP and the console now return two.
 
 9
-00:01:15,623 --> 00:01:25,686
+00:01:15,877 --> 00:01:25,943
 Review the previous version before rolling back.
 
 10
-00:01:25,686 --> 00:01:36,687
+00:01:25,943 --> 00:01:36,944
 The same requests return three again. The MCP session stayed open.
 
 11
-00:01:36,687 --> 00:01:43,688
+00:01:36,944 --> 00:01:43,920
 If the meaning changes, notify every consumer before release.

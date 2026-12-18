@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use the same SQL defaults and manifest diagnostics in Studio and the wizard. Preserve parameter and output names during assisted repairs. Show contract tests, business references and sample results separately.
+- Add review notes, reopen the author’s returned draft and retry stale queries on the active version. Follow the [Studio walkthrough](docs/studio-tour.md) in English or [Chinese](docs/studio-tour.zh-CN.md).
 - Suggest missing product fields on the direct SQL path, and show the identifier and purpose before sample entry. Clarify MCP search, readiness and retry behavior for agents. Include a tested OpenCode walkthrough.
 - Add isolated `mcp --demo` and `serve --demo` hosts for the two synthetic products. MCP tools now return structured JSON alongside the existing text response.
 - Separate contracts, connectors, runtime, authoring, assistant, Studio, API and CLI modules. Keep existing commands and legacy Python imports. Share one read session interface for execution and source probes.

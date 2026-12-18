@@ -17,7 +17,7 @@ class AccessDenied(Exception):
 
 
 PERMISSIONS = {
-    "developer": {"drafts", "save", "discard", "open", "sample", "remap", "inspect", "assist", "propose",
+    "developer": {"drafts", "save", "discard", "open", "sample", "remap", "states", "adapt", "inspect", "assist", "propose",
                   "draft-zip", "preview", "export", "submit", "withdraw", "queue"},
     "reviewer": {"queue", "candidate", "decide"},
     "operator": {"monitor", "monitor-ack", "monitor-health", "disable", "rollback"},
@@ -141,7 +141,14 @@ class Team:
             report["proof"] = self._sign(actor, report["proof"])
         return report
 
-    def submit(self, actor, spec, proof, expected=None):
+    def submit(self, actor, spec, proof, expected=None, draft=None):
+        if draft is not None:
+            check(type(draft) is dict and set(draft) == {"id", "revision"} and
+                  type(draft["id"]) is str and type(draft["revision"]) is int, "提审", "请重新保存草稿")
+            saved = self.ws.drafts.open(draft["id"], owner=actor["name"])
+            check(saved["revision"] == draft["revision"] and
+                  saved["spec"] == spec | dict(csv="", manifest="", confirmed=False),
+                  "提审", "草稿已变化，请重新核对")
         # Rebuild the private handoff from verified input. Never give the reviewer
         # the author's fixture, a reusable proof or an editable release request.
         report = self.ws.preview(spec, expected)
@@ -150,7 +157,7 @@ class Team:
         check(len(self.pending) < 64 and not any(p["author"] == actor["name"] and p["spec"]["name"] == spec["name"]
               for p in self.pending.values()), "提审", "请先处理或撤回待审版本")
         id = secrets.token_hex(16)
-        self.pending[id] = dict(author=actor["name"], spec=spec, expected=expected, proof=report["proof"],
+        self.pending[id] = dict(author=actor["name"], draft=draft, spec=spec, expected=expected, proof=report["proof"],
                                 review=report["review"], tests=len(report["suite"]["cases"]),
                                 submitted=datetime.now(timezone.utc).isoformat())
         return dict(id=id)
@@ -163,7 +170,12 @@ class Team:
         with self.catalog.connect() as db:
             rows = db.execute("SELECT * FROM studio_reviews WHERE ? OR author=? ORDER BY seq DESC LIMIT 100",
                               (not own, actor["name"]))
-            return dict(pending=pending, decisions=[dict(r) for r in rows])
+            decisions = [dict(r) for r in rows]
+            if not own:
+                for decision in decisions:
+                    decision.pop("draft_id", None)
+                    decision.pop("draft_revision", None)
+            return dict(pending=pending, decisions=decisions)
 
     def _get(self, id):
         check(type(id) is str and id in self.pending, "审核", "提审已失效，请刷新列表")
@@ -180,16 +192,17 @@ class Team:
         del self.pending[id]
         return dict(status="OK")
 
-    def decide(self, actor, id, reviewed=False, reason=None, accept_breaking=False):
+    def decide(self, actor, id, reviewed=False, reason=None, accept_breaking=False, note=""):
         p = self._get(id)
         check(actor["name"] != p["author"], "审核", "不能审核自己的提交")
         args = dict(spec=p["spec"], proof=p["proof"], expected=p["expected"],
                     author=p["author"], reviewer=actor["name"])
         if reason is None:
+            check(note == "", "审核", "修改意见仅用于退回")
             result = self.ws.publish(**args, reviewed=reviewed, accept_breaking=accept_breaking)
         else:
             check(reviewed is False and accept_breaking is False, "审核", "不能同时批准和退回")
-            result = self.ws.reject(**args, reason=reason)
+            result = self.ws.reject(**args, reason=reason, note=note, draft=p["draft"])
         del self.pending[id]
         return result
 

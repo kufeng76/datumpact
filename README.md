@@ -6,6 +6,10 @@
 
 **Already have SQL?** [Check compatibility](docs/sql-migration.md) · [Estimate effort and payback](https://kufeng76.github.io/datumpact/assess.html?lang=en) · [Watch the order query migration](https://kufeng76.github.io/datumpact/?lang=en#migration)
 
+**Who checks the count?** [Watch Studio in 90 seconds](https://kufeng76.github.io/datumpact/?lang=en#studio) · [Try it in your workspace](docs/studio-tour.md) · [Download MP4](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/studio.mp4)
+
+Two receipts, only one approved. A missing filter passes nine contract checks. See an independent reference catch it, fix the SQL without changing the client interface and hand it to a reviewer.
+
 ## Can your agent safely report zero overdue projects?
 
 At 8 AM the project snapshot is empty. Your SQL returns `COUNT(*) = 0`. Did the team finish everything on time, or has the daily upload yet to arrive?
@@ -97,6 +101,12 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 
 Running `query.py` alone checks only the station example `sandbox.volume`. The automated rehearsal uses a separate disposable workspace.
 
+## Who can change the metric and who can query it?
+
+[Try the receipts workflow](docs/studio-tour.md) with one `stock.receipts` product. Return a draft, resubmit it, approve it and grant read access. When the business decides to include pending receipts, compare the SQL before publishing. Replay the original request in the console, REST and MCP to see **1 → 2 → 1** across publication, upgrade and rollback. You can also try it solo as administrator. Assistance works offline. All data is synthetic.
+
+![A reviewer comparing the definition, SQL and verification results](docs/media/studio-diff.png)
+
 ## Go deeper
 
 [Commands and troubleshooting](docs/commands.md) · [SQL wizard (中文)](docs/05-M3.md) · [REST and MCP (中文)](docs/04-M2.md) · [Roadmap](docs/03-roadmap.md)
@@ -106,26 +116,11 @@ Running `query.py` alone checks only the station example `sandbox.volume`. The a
 <details>
 <summary>Local development preview · Studio, integrations and commands</summary>
 
-**Trusted Data Products for Applications and AI Agents.**
-
-[GitHub](https://github.com/kufeng76/datumpact) · [中文说明](README.zh-CN.md) · [Contributor guide](CONTRIBUTING.md) · [Roadmap](docs/03-roadmap.md)
-
-When a query returns zero, did nothing happen, or is the data still arriving? DatumPact pairs reviewed SQL with a business definition, access scope, and independent evidence of batch completeness. The goal is for applications and AI agents to get the same answer under the same conditions.
-
 DatumPact is an open-source service layer that delivers trusted data products from existing enterprise data systems to AI agents and business applications. See the [product strategy (Chinese)](docs/PRODUCT_STRATEGY.md). **DatumPact Spec (DPS)** defines the product package. **DatumPact Runtime (DPR)** enforces access and quality checks. **DatumPact Studio** supports authoring, review and operations.
 
-**v0.1.0a3 · M4 source preview** · [Open the console guide](docs/05-M3.md) · [Verification record](docs/STATUS.md) · [Module guide (Chinese)](docs/09-Architecture.md)
+**v0.1.0a3 · Studio source preview** · [Open the console guide](docs/05-M3.md) · [Verification record](docs/STATUS.md) · [Module guide (Chinese)](docs/09-Architecture.md)
 
-## Try a verified query
-
-From the checkout on macOS or Linux, use Python 3.11+ and uv. The first sync needs a package index or a populated cache. The synthetic demo runs without a model, containers or a customer network.
-
-```sh
-uv sync --locked --no-dev
-PYTHONPATH=src .venv/bin/python -m dpr demo
-```
-
-Compare the six `scenario` and `status` pairs. D01 has two overdue projects. D06 is a **verified zero**. D04 lacks a manifest and D03 fails reconciliation. Neither returns a number. Station S001 has three passes and S009 is forbidden. Only successful queries include `data`.
+## Choose an integration
 
 - **Build from SQL** with `PYTHONPATH=src .venv/bin/python -m dpr console`. Follow the [receipts example](docs/07-Studio.md) to turn scoped SQLite COUNT SQL and DDL into a draft. Two rows should arrive and one should match.
 - **Connect an MCP client** using the stdio configuration below. Replace both absolute paths. The demo creates a temporary identity. No token or manual setup is needed.

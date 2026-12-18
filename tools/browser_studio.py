@@ -217,3 +217,63 @@ def exercise_model(page, url, home, shots):
     expect(page.locator("#suite")).to_contain_text("10 / 10")
     assert not errors, errors
     print("PASS M5.3 Ollama · independent mismatch, explicit SQL correction, unchanged evidence, verified retry")
+
+
+def exercise_intake(context, url, home):
+    for route in [("新建数据产品",), ("Studio 工作台", "从 SQL 创建")]:
+        p = context.new_page()
+        p.set_default_timeout(5000)
+
+        def click(*names):
+            for label in names:
+                p.get_by_role("button", name=label, exact=True).click()
+                expect(p.locator("body")).not_to_have_attribute("aria-busy", "true")
+
+        p.goto(url)
+        p.get_by_label("控制台密钥").fill((home / "console.key").read_text())
+        click("进入控制台", *route)
+        p.locator("#sql").fill(SQL.split(" AND phase")[0])
+        p.locator("#ddl").fill(DDL)
+        click("自然语言辅助")
+        p.locator("#request").fill("按 received_on 和 warehouse 统计 phase 为 OK 的记录数")
+        click("生成建议")
+        expect(p.locator("dialog")).to_contain_text("保留原接口")
+        click("取消")
+        expect(p.locator("#sql")).to_have_value(SQL.split(" AND phase")[0])
+        click("解析 SQL")
+        expect(p.locator("#name")).to_have_value("sandbox.accepted")
+        p.locator("#csv").fill("received_on,warehouse,receipt_id,phase\n2026-12-16,S001,1,OK\n2026-12-16,S001,2,HOLD")
+        evidence = "received_on,warehouse,state,expected_rows\n2026-12-16,S001,READY,2"
+        p.locator("#manifest").fill(evidence)
+        click("确认字段映射")
+        for field, value in (("day", "2026-12-16"), ("scope", "S001"), ("ready", "READY")):
+            expect(p.locator("#"+field)).to_have_value(value)
+        p.locator("#ready").fill("WAIT")
+        expect(p.locator("#state-hint")).to_contain_text("第 2 行")
+        expect(p.locator("#state-hint")).to_contain_text("READY")
+        expect(p.locator("#state-hint")).to_contain_text("WAIT")
+        p.locator("#ready").fill("READY")
+        p.get_by_label("口径与依据已确认").check()
+        click("验证并试跑")
+        expect(p.locator("#metric")).to_have_text("2")
+        expect(p.locator("#verification")).to_contain_text("未核验")
+        click("上一步")
+        p.locator("#expected").fill("1")
+        p.get_by_label("口径与依据已确认").check()
+        click("验证并试跑", "辅助修正 SQL")
+        p.locator("#request").fill("按 received_on 和 warehouse 统计 phase 为 OK 的记录数")
+        click("生成建议")
+        expect(p.locator("dialog")).to_contain_text("保留原接口")
+        click("采用建议")
+        sql = p.locator("#sql").input_value()
+        assert all(t in sql for t in ("AS accepted", ":site", ":biz_day", "phase = 'OK'"))
+        click("解析 SQL")
+        expect(p.locator("#manifest")).to_have_value(evidence)
+        click("确认字段映射")
+        expect(p.locator("#expected")).to_have_value("1")
+        p.get_by_label("口径与依据已确认").check()
+        click("验证并试跑")
+        expect(p.locator("#metric")).to_have_text("1")
+        expect(p.locator("#verification")).to_contain_text("符合预期")
+        p.close()
+    print("PASS both SQL routes, evidence hints, independent business check and compatible repair")

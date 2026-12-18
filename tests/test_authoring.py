@@ -54,3 +54,27 @@ class Authoring(unittest.TestCase):
                         dict(unique="warehouse"), dict(sql=SQL + " " * 8200)]:
             with self.subTest(changes=list(changes)), self.assertRaises(PackageError):
                 self.propose(**changes)
+
+
+class StudioIntake(unittest.TestCase):
+    def test_repair_keeps_names_and_quoted_literals(self):
+        from dpr.authoring.inputs import adapt_query, inspect_sql
+        candidate = ("SELECT COUNT(*) AS total FROM receipts WHERE received_on = :day "
+                     "AND warehouse = :scope AND phase != ':day'")
+        adapted = adapt_query(SQL, candidate, DDL)
+        self.assertEqual(inspect_sql(adapted["sql"], DDL)[2:], inspect_sql(SQL, DDL)[2:])
+        self.assertIn("phase != ':day'", adapted["sql"])
+        self.assertEqual(adapted["output"], "accepted")
+        swapped = adapt_query(SQL.replace(":site", ":day").replace(":biz_day", ":scope"), candidate, DDL)
+        self.assertIn("received_on = :scope", swapped["sql"])
+        with self.assertRaises(PackageError):
+            adapt_query(SQL, candidate.replace("warehouse =", "phase ="), DDL)
+
+    def test_manifest_hint_preserves_source_line_and_does_not_infer_readiness(self):
+        from dpr.authoring.sandbox import states, starter
+        spec = starter("custom")
+        self.assertEqual((spec["day"], spec["scope"], spec["ready"]), ("2026-12-16", "S001", "READY"))
+        data = "received_on,warehouse,state,expected_rows\r\n2026-12-16,S001,WAIT,2\r\n"
+        self.assertEqual(states(SQL, DDL, data)["rows"], [[2, "2026-12-16", "S001", "WAIT"]])
+        self.assertFalse(states(SQL, DDL, data.replace("state", "missing"))["rows"])
+        self.assertFalse(states(SQL, DDL, "")["rows"])

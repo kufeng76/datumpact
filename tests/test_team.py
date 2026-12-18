@@ -134,6 +134,25 @@ class Team(unittest.TestCase):
         self.call("root", "publish", 400, spec=self.spec, proof=proof, reviewed=True)
         self.assertEqual(self.call(dev, "open", id=ref["id"])["revision"], 1)
 
+    def test_return_note_and_exact_private_revision(self):
+        dev = self.issue("author", "developer")
+        rev = self.issue("review", "reviewer")
+        ref = self.call(dev, "save", spec=self.spec)
+        proof = self.call(dev, "preview", spec=self.spec)["proof"]
+        reply = self.call(dev, "submit", spec=self.spec, proof=proof, draft=ref)
+        decision = dict(id=reply["id"], reason="tests")
+        self.call(rev, "decide", 400, **decision, note="x" * 241)
+        self.call(rev, "decide", **decision, note="请核对过滤条件")
+        row = self.call(dev, "queue")["decisions"][0]
+        self.assertEqual(row["note"], "请核对过滤条件")
+        self.assertEqual(row["draft_id"], ref["id"])
+        self.assertEqual(row["draft_revision"], ref["revision"])
+        self.assertNotIn("draft_id", self.call(rev, "queue")["decisions"][0])
+        other = self.issue("other", "developer")
+        self.call(other, "open", 400, id=ref["id"])
+        self.call(dev, "save", spec=self.spec, **ref)
+        self.call(dev, "submit", 400, spec=self.spec, proof=self.call(dev, "preview", spec=self.spec)["proof"], draft=ref)
+
     def test_handoff_return_retrial_approval_and_audit(self):
         dev = self.issue("author", "developer")
         rev = self.issue("review", "reviewer")

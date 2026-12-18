@@ -5,7 +5,7 @@ from io import StringIO
 import re
 
 from dpr.contracts import PackageError, check
-from dpr.contracts.sql import split_top, tokens
+from dpr.contracts.sql import TOKEN, split_top, tokens
 from .preflight import check_statement
 
 IDENT = r"[A-Za-z_][A-Za-z_0-9]{0,62}"
@@ -95,3 +95,26 @@ def parse_csv(text, columns, label):
         raise
     except (ValueError, csv.Error) as exc:
         raise PackageError(f"{label}: 日期或 CSV 格式错误") from exc
+
+
+def adapt_query(original, candidate, ddl):
+    """Keep the caller's names when repairing predicates on the same scope."""
+    _, _, output, day, scope = inspect_sql(original, ddl)
+    _, _, _, new_day, new_scope = inspect_sql(candidate, ddl)
+    check((day[0], scope[0]) == (new_day[0], new_scope[0]), "辅助修正",
+          "日期列或范围列已变化。请重新描述条件，或在新产品中单独验证。")
+    bindings = {":" + new_day[1]: ":" + day[1], ":" + new_scope[1]: ":" + scope[1]}
+    # Rewrite the alias following AS and complete parameter tokens in one pass.
+    # Comments, string literals and overlapping or swapped names stay unambiguous.
+    parts = []
+    alias = False
+    for token in TOKEN.finditer(candidate):
+        word = token[0]
+        if word.isspace() or word.startswith(("--", "/*")):
+            parts.append(word)
+            continue
+        parts.append(output if alias else bindings.get(word, word))
+        alias = word.lower() == "as"
+    sql = "".join(parts)
+    check(inspect_sql(sql, ddl)[2:] == (output, day, scope), "辅助修正", "无法保留原调用约定")
+    return dict(sql=sql, output=output, parameters=[day[1], scope[1]])

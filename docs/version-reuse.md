@@ -36,8 +36,10 @@ Expect nine `OK` responses and a final `PASS`. The script also compares request 
 +  AND refunded = 0
 ```
 
-3. Provide the same DDL, rows and manifest in that order. Confirm `order_id`, `PUBLISHED` and the original parameters. Trial returns 2 while consumers still see 3. Review the definition and publish. Query again and expect 2 on 1.1.0.
+3. Provide the same DDL, rows and manifest in that order. Confirm `order_id`, `PUBLISHED` and the original parameters. Enter `2` as the new independent reference. Trial returns 2 while consumers still see 3. Review the definition and publish. Query again and expect 2 on 1.1.0.
 4. Choose **版本管理** → **回滚版本** (roll back) → **确认回滚** (confirm). Return to **查询工作台**. Repeat the same requests and expect 3 on 1.0.0. The previous reviewed version must still pass binding and compatibility checks.
+
+If a stale page detects a version change, select **刷新并重查**. For separate reviewer and reader sessions, [try the Studio team walkthrough](studio-tour.md).
 
 ## Check the product in your running console
 
