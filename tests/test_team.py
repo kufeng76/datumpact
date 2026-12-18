@@ -68,6 +68,23 @@ class Team(unittest.TestCase):
         self.assertEqual([i["action"] for i in self.call("root", "members")["history"]],
                          ["revoke", "update", "create"])
 
+    def test_developer_can_map_samples_without_expanding_team_access(self):
+        developer = self.issue("alice", "developer")
+        spec = self.call(developer, "sample", profile="orders")
+        request = dict(sql=spec["sql"], ddl=spec["ddl"], profile=spec["profile"],
+                       rows=spec["csv"].replace("S001", "BR021"),
+                       manifest=spec["manifest"].replace("S001", "BR021"),
+                       original="BR021", target="S001")
+        result = self.call(developer, "remap", **request)
+        self.assertEqual(result["csv"], spec["csv"])
+        self.assertEqual(result["manifest"], spec["manifest"])
+        self.call(developer, "remap", 400, **(request | {"target": "BR999"}))
+        self.call(developer, "query", 403, name=PROJECT, parameters=PARAMS)
+        self.assertNotIn("workspace", self.call(developer, "catalog"))
+        for role in ("consumer", "operator", "reviewer"):
+            grants = dict(product=PROJECT, scope="D01") if role == "consumer" else {}
+            self.call(self.issue(role, role, **grants), "remap", 403, **request)
+
     def test_explicit_action_matrix_and_credential_separation(self):
         forbidden = dict(developer="publish reject decide disable rollback monitor monitor-ack query",
                          reviewer="submit publish reject preview save drafts assist query monitor rollback",

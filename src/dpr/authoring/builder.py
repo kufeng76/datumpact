@@ -13,12 +13,11 @@ import yaml
 from dpr.contracts import ERRORS, Plan, check, compile_package
 from dpr.demo import EXAMPLES, EXAMPLES_BY_NAME
 from dpr.runtime import execute
-from .inputs import BATCH, IDENT, check_text, inspect_sql, parse_csv
+from .inputs import BATCH, IDENT, TYPES, check_text, inspect_sql, parse_csv
 
 PROFILES = {"project": "project.overdue_count", "station": "traffic.station_daily_volume"}
 FIELDS = {"profile", "name", "version", "purpose", "unique", "day", "scope", "sql", "ddl",
           "csv", "manifest", "confirmed", "ready"}
-TYPES = {"DATE": "date", "TEXT": "string", "INTEGER": "integer"}
 SANDBOX_TODAY = date(2026, 12, 17)
 
 

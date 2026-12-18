@@ -8,7 +8,8 @@ import sqlite3
 from threading import RLock
 
 from dpr.assistant import Ollama, assist
-from dpr.authoring.builder import archive_files, build, propose, sample
+from dpr.authoring.builder import archive_files, build, propose
+from dpr.authoring.sandbox import remap, starter
 from dpr.authoring.inputs import inspect_sql
 from dpr.contracts import check
 from dpr.demo import EXAMPLES_BY_NAME, bundled, deploy_demo
@@ -93,7 +94,8 @@ class Workspace:
                                       tables=sorted(plan.tables), column=plan.column, sql=files["query.sql"],
                                       ready=plan.ready, rules=[r.name for r in plan.checks],
                                       schema=plan.validator.schema, minimum=plan.minimum)
-        return dict(products=list(products.values()), versions=host.catalog.list(), model=self.provider is not None,
+        workspace = str(self.home.relative_to(Path.cwd())) if self.home.is_relative_to(Path.cwd()) else str(self.home)
+        return dict(workspace=workspace, products=list(products.values()), versions=host.catalog.list(), model=self.provider is not None,
                     history=[dict(r) for r in history], decisions=[dict(r) for r in decisions])
 
     def query(self, name, parameters, scenario="normal"):
@@ -217,7 +219,9 @@ class Workspace:
             if action in ("rollback", "disable"):
                 return self.change(action, **body)
             if action == "sample":
-                return sample(**body) | {"confirmed": False}
+                return starter(**body)
+            if action == "remap":
+                return remap(**body)
             handlers = {"monitor": self.monitor.report, "monitor-ack": self.monitor.acknowledge,
                         "monitor-health": self.monitor_health, "compare": self.compare, "reject": self.reject,
                         "propose": propose, "drafts": self.drafts.list, "open": self.drafts.open,

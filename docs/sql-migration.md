@@ -54,11 +54,17 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
-1. In a fresh workspace select **新建数据产品** (new product) → **收费站通行量** (station traffic). Borrow the template’s simulated S001–S007 grants and treat S001 as a store. Real grants require a separate host binding.
-2. Enter `orders.valid_count`, `1.0.0` and “Paid orders including refunds”. Replace the query and DDL with `v1.sql` and `schema.sql` from the [orders folder](../examples/wizard/orders). Click **解析 SQL** (parse).
-3. Enter `rows.csv` first, then `manifest.csv`. Changing DDL clears both. Changing rows clears the manifest. Choose **确认字段映射** (confirm mapping). The date uses DATE, the store uses TEXT and CSV headers follow DDL order. See [wizard limits](05-M3.md) in Chinese.
+**Choose a route.** For prefilled orders choose **新建数据产品 → 订单统计示例** and click **解析 SQL**, then review step 3. To start with your own query, follow these steps.
+
+1. Choose **新建数据产品 → 从已有 SQL 开始** (start with SQL). Keep grants S001–S007 and version 1.0.0. Leave the ID and definition blank. Enter the [query](../examples/wizard/orders/v1.sql) and [DDL](../examples/wizard/orders/schema.sql). Select **解析 SQL** (preflight). This uses the runtime scope and read-only checks against empty declarations. No rows, credentials or database connection required. Try replacing `status` with `UPPER(status)` and look for the unsupported function and line number. Restore the original query. For mixed-case values agree on upstream normalization and check the meaning first.
+2. Review the suggested ID and definition. Set them to `orders.valid_count` and “Paid orders including refunds”. Use a date before 2026-12-17 in Shanghai. Preflight checks only the SQL and table definition.
+3. Enter [rows.csv](../examples/wizard/orders/rows.csv) first, then [manifest.csv](../examples/wizard/orders/manifest.csv). Changing DDL clears both. Changing rows clears the manifest. Choose **确认字段映射** (confirm mapping). The date uses DATE, the store uses TEXT and CSV headers follow DDL order. See [wizard limits](05-M3.md) in Chinese.
 4. Set the unique key to `order_id`, ready state to `PUBLISHED`, date to `2026-12-16` and store to `S001`. Check **口径与依据已确认** and click **验证并试跑** (validate and try). Expect **3**. O004 is unpaid and O003 was paid then refunded.
 5. Optionally export the draft. Review the query and mapping, click **审核发布**, check **已审核当前版本** and click **确认发布** (publish locally). Open **接入示例** for REST and MCP examples. Continue with [upgrade and rollback](version-reuse.md). Stop with Ctrl+C. Registered versions cannot be overwritten. Use a fresh `--workspace` path to repeat.
+
+![The wizard flags UPPER on line 5 before sample data is needed](media/preflight-error.png)
+
+**Use a custom synthetic scope.** At step 3 use BR021 instead of S001 in both CSVs. Enter the manifest last. Under **原样本编码** enter BR021, select S001 and click **映射到沙箱**. Verify the scope columns and trial scope. Existing targets are rejected. This edits only the form, preserves expected totals and grants, and cannot replace a missing manifest. Real grants require host configuration.
 
 **Try a failure.** Leave the manifest blank at step 3 and expect `NOT_READY` on trial. Change expected rows from 4 to 3 and expect `CHECK_FAILED`. Both omit `data`. Restore 4 and rerun before publishing. Upstream must guarantee that the manifest is independent. The wizard cannot establish its origin.
 
@@ -68,7 +74,11 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 
 | Illustrative hours | Current | DatumPact |
 |---|---:|---:|
-| One-time setup | 0 | 20 |
+| SQL adaptation | 0 | 4 |
+| DDL, key and contract | 0 | 4 |
+| Batch checks | 0 | 6 |
+| Permission binding | 0 | 4 |
+| Test and publish | 0 | 2 |
 | Connect one client | 0 | 2 |
 | Shared work per change | 0 | 2 |
 | Testing and edits per client per change | 3 | 0.5 |
@@ -79,3 +89,7 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 - Change only the current per-client effort from 3 hours to 2. The first year now costs **56 vs. 64 hours**. Introducing DatumPact adds 8 hours. Check whether a shared service you already run covers your needs.
 
 These figures are assumptions. A script’s runtime cannot predict engineering effort. Measure time by role for one real change and separately track delays and incomplete reports. The calculator assigns no price to reporting errors, infrastructure or approval delays.
+
+**Year-one thresholds.** Six changes per year require at least three clients to save time. Four clients require at least five changes. With four clients and six changes, the first five setup rows break even at 36 hours. Vary one input at a time.
+
+When the query is unsupported, evidence is missing or a lab connector is required, review the gaps first. Open a hypothetical scenario and estimate each additional setup task before comparing hours. Exclude duplicate work from the first five rows. Payback stays hidden while gaps remain.

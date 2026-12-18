@@ -33,7 +33,7 @@ const scenes = {normal:"正常批次",late:"模拟迟到",missing:"清单缺失"
 let key=location.hash.slice(1) || sessionStorage.getItem("dpr-key");
 history.replaceState(null,"","/");
 let catalog, product, tab=0, params, scenario, result, records=[], wizard, step, mapping, preview, busy=false;
-let toastTimer;
+let toastTimer, startChoice;
 const specs=new Map();
 function toast(text) {
   clearTimeout(toastTimer);
@@ -78,7 +78,9 @@ async function refresh(name) {
     main.innerHTML="<section class='panel'><h2>暂无可用产品</h2><p>请联系管理员核对部署与授权。</p></section>";
     return;
   }
-  await select(name||catalog.products[0].name);
+  const initial=catalog.products.find(p=>p.deployed&&p.builtin)
+    ||catalog.products.find(p=>p.deployed)||catalog.products[0];
+  await select(name||initial.name);
 }
 async function select(name) {
   resetEditor();
@@ -128,7 +130,7 @@ function workbench() {
   return `<div class="grid"><section class="panel inputs">
     <h2>${icon("settings")}查询参数</h2>
     <label>业务日期 <small>${esc(p.day)}</small><input type="date" id="day" max="2026-12-16" value="${esc(params[p.day])}"></label>
-    <label>${p.role==="project_reader"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
+    <label>${!p.builtin?"授权范围":p.role==="project_reader"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
     <select id="scope" aria-label="查询范围">${p.grants.map(g=>`<option ${scope===g?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
     ${p.builtin&&isRole("admin")?`<div class="line"></div><div class="flex"> <b>模拟场景</b> <span class="spacer"></span>${scenario!=="normal"?btn("restore","恢复正常","bare link","refresh"):tag("仅限沙箱","gray")}</div>
     <div class="scenarios">${Object.entries(scenes).map(([k,v])=>btn("scene-"+k,v,scenario===k?"chosen":"")).join("")}</div>`:isRole("consumer")?"<p>当前授权仅限此产品和范围。</p>":"<p>自建产品使用导入的样本与清单，不提供故障模拟。</p>"}
@@ -185,15 +187,25 @@ function versions() {
     ${reviewHistory(p.name)}
     <section class="panel"><h2>${icon("clock")}部署记录</h2>${changes.map(v=>`<p>${code(v.happened+" UTC")}　${({disable:"停用",rollback:"回滚",activate:"发布"})[v.action]}　${esc(v.version)}　${esc(v.actor||"")}</p>`).join("")}</section>`;
 }
+function shellArg(value) {
+  return "'" + String(value).replaceAll("'", "'\\''") + "'";
+}
 function integration() {
   const p=product;
   const body=JSON.stringify(params);
+  const home=catalog.workspace || "var/console";
+  const checkCommand=`.venv/bin/python tools/tour/query.py --product ${shellArg(p.name)} --params ${shellArg(body)} --version ${shellArg(p.version)} --field ${shellArg(p.column)} -- ${shellArg(home)} ${location.port}`;
+  const verifyBlock=p.deployed?`<section class="panel block"><div class="flex wrap">
+    <h2>${icon("shield")}验证当前产品 · REST + MCP</h2><span class="spacer"></span>${btn("copy","复制验证命令","bare link","copy")}</div>
+    <p>使用查询工作台的参数，只读核对当前产品、版本、输出字段和两个入口的结果。升级后请重新复制。可在 -- 前加 --expect 数字。</p>
+    <pre>${esc(checkCommand)}</pre></section>`:"";
   const auth='export DPR_TOKEN="$(cat var/console/consumer.key)"';
   const curl=`${auth}
 printf 'Authorization: Bearer %s\\n' "$DPR_TOKEN" | curl --noproxy '*' -sS -H @- \\
   -H 'Content-Type: application/json' -d '${body}' \\
   ${location.origin}/v1/products/${p.name}/query`;
-  return `<p>以下命令在仓库根目录执行，使用默认工作区。自定义目录请替换 var/console。请保管好消费令牌。</p>
+  return `<p>在仓库根目录执行。验证命令已选中当前工作区。下方单独接入示例使用默认目录，自定义目录请替换 var/console。请保管好消费令牌。</p>
+    ${verifyBlock}
     ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\nPYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp")}
     ${block("MCP · 调用工具",JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"query_product",arguments:{product_id:p.name,parameters:params}}},null,2))}`;
 }
@@ -203,34 +215,62 @@ function field(k,label,area=false,file=false) {
   const control=area?`<textarea spellcheck="false" id="${k}" aria-label="${label}">${value}</textarea>`:`<input id="${k}" value="${value}" aria-label="${label}">`;
   return `<div class="field"><div class="flex"><label for="${k}">${label}</label><span class="spacer"></span>${file?`<label class="upload">${icon("down")} 读取文件<input hidden type="file" accept=".csv,.sql,.txt" data-file="${k}"></label>`:""}</div>${control}</div>`;
 }
+function starts(){
+  const entry=startChoice==="blank"?{blank:"从 SQL 创建"}:{custom:"从已有 SQL 开始"};
+  const choices={...entry,orders:"订单统计示例",project:"项目延期数",station:"收费站通行量"};
+  return Object.entries(choices).map(([id,label])=>btn(id,label,id===startChoice?"chosen":"")).join("");
+}
+function mappingControls(){
+  const project=wizard.profile==="project";
+  const codes=Array.from({length:project?8:7},(_,i)=>(project?"D0":"S00")+(i+1));
+  return `<div class="mapping">
+    <b>沙箱范围 · ${esc(mapping.scope[0])}</b>
+    <p>允许 ${codes[0]}–${codes.at(-1)}，业务日在 2026-12-17 之前。若样本使用其他编码，可在两份 CSV 中同步替换范围列。仅改当前表单，不改文件、应到数或授权。</p>
+    <div class="flex wrap">
+    <label>原样本编码（可选）<input id="original" maxlength="512" placeholder="例如 BR021"></label>
+    <label>沙箱编码<select id="target">${codes.map(c=>`<option ${wizard.scope===c?"selected":""}>${c}</option>`).join("")}</select></label>
+    ${btn("remap","映射到沙箱","", "refresh")}</div></div>`;
+}
+function showProblem(error){
+  const box=$("#preflight-error");
+  box.textContent=error.message;
+  box.hidden=false;
+  box.scrollIntoView({block:"nearest"});
+}
 function drawWizard(){
   $("#crumb").innerHTML='数据产品 <span>/</span> <b>制作向导</b>';
   const steps=["定义指标","导入样本","确认口径","试跑预览"];
   let content="";
   if(step===0){
-    content=`<div class="flex wrap"><h2>选择起点</h2><span class="spacer"></span>${btn("blank","从 SQL 创建")}${btn("project","项目延期数")}${btn("station","收费站通行量")}</div>
-    <p>填写查询 SQL 和表结构 DDL 即可开始。解析时会为留空的标识、口径和唯一键提供建议。支持单表 SQLite COUNT(*)，用两个命名参数限定日期和范围。</p>
+    content=`<div class="flex wrap"><h2>选择起点</h2><span class="spacer"></span>${starts()}</div>
+    <p>单表 SQLite COUNT(*) · 日期与范围使用两个命名参数。先用 SQL 和 DDL 预检，无需上传样本。标识与口径留空可生成建议。切换起点会重置表单。</p>
     <div class="pair">${field("name","产品标识")}${field("version","产品版本")}</div>
     ${field("purpose","指标名称与口径")}
     <div class="pair">${field("sql","查询 SQL",true,true)}${field("ddl","表结构 DDL",true,true)}</div>
     <p>DDL 仅解析列定义。可用 DATE、TEXT、INTEGER 和 NOT NULL。</p>${assistantPanel()}${editorTools()}`;
   } else if(step===1){
-    content=`<h2>${icon("table")}确认字段映射</h2>
-    <p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}。如需修改标识或口径，请返回上一步。</p>
+    content=`<div class="flex wrap"><h2>${icon("table")}确认字段映射</h2>${tag("SQL 与 DDL")}</div>
+    <p id="preflight">预检通过 · 已识别单表计数、日期和范围。请确认唯一键、批次清单及授权。</p>
+    ${startChoice==="custom"?`<div class="pair">${field("name","产品标识")}${field("purpose","指标名称与口径")}</div>`:`<p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}。如需修改标识或口径，请返回上一步。</p>`}
     <div class="lineage"><div>事实表<b>${esc(mapping.table)}</b>${code(mapping.columns.join(", "))}</div>${icon("arrow")}<div>请求参数<b>${esc(mapping.day.join(" → :"))}</b>${code(mapping.scope.join(" → :"))}</div>${icon("arrow")}<div>输出指标<b>${esc(mapping.column)}</b>非负整数</div></div>
     <p>请只使用合成或脱敏 CSV，列名和顺序需与上方映射一致。更改样本会清空清单，请最后提供独立清单。</p>
     <div class="pair">${field("csv","样本数据 CSV",true,true)}${field("manifest","独立批次清单 CSV",true,true)}</div>
-    <p>清单表头为 ${code([mapping.day[0],mapping.scope[0],"state","expected_rows"].join(","))}。留空时返回未就绪，不从样本推算应到数量。</p>`;
+    <p>清单表头为 ${code([mapping.day[0],mapping.scope[0],"state","expected_rows"].join(","))}。留空时返回未就绪，不从样本推算应到数量。</p>
+    ${mappingControls()}`;
   } else if(step===2){
     content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${esc(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
     <div class="pair">${field("unique","唯一键")}${field("ready","清单就绪状态")}${field("day","试跑日期")}${field("scope","试跑范围")}</div>
-    <p>${wizard.profile==="project"?"部门 D01–D08":"站点 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
+    <p>${wizard.profile==="project"?"部门 D01–D08":"授权范围 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
     ${expectedInput()}
     <pre>${esc(wizard.sql)}</pre>
     <label class="confirm"><input type="checkbox" aria-label="口径与依据已确认" id="confirmed">我已确认统计口径、唯一键与清单来源，了解缺少独立清单时不能发布。</label>`;
   } else {
-    content=`<div class="flex wrap"><h2>${icon("box")}${esc(wizard.name)} · v${esc(wizard.version)}</h2><span class="spacer"></span>${tag("草案 · 校验通过","blue")}</div>
+    content=`<div class="flex wrap"><h2>${icon("box")}${esc(wizard.name)} · v${esc(wizard.version)}</h2><span class="spacer"></span>${tag("草案结构有效","blue")}${preview.proof?tag("试跑通过 · 待审核"):tag("试跑未通过 · 不可发布","amber")}</div>
     <div class="grid preview">${decision(preview.result,"条",mapping.column)}${evidence(preview.result)}</div>
+    ${preview.result.status==="FORBIDDEN"?'<p>请返回导入样本，将模拟范围映射到已授权的沙箱编码。正式授权由宿主管理。</p>':""}
+    ${preview.result.status==="NOT_READY"?'<p>请返回导入样本，核对独立清单中是否有对应日期、范围和就绪状态的记录。不要用样本推算应到数。</p>':""}
+    ${preview.result.rule==="reconcile"?'<p>请返回导入样本，按同一日期和范围核对独立清单的 expected_rows 与业务条件过滤前的全部样本行数。请排查缺行或重复行。</p>':""}
+    ${preview.result.rule==="uniqueRows"?'<p>请返回确认口径，检查唯一键选择和样本中的重复记录。</p>':""}
     ${diagnostics()}${testsPanel()}${reviewSummary()}
     <h3>DPS 文件预览</h3>${filePreview(preview.files)}
     <p>ZIP 只包含定义和查询。发布会将样本保存在本机的独立 SQLite 沙箱，并对最终候选版本重新试跑。</p>`;
@@ -239,7 +279,7 @@ function drawWizard(){
     <span class="spacer"></span><span id="duplicate" ${draftRef?"":"hidden"}>${btn("duplicate","另存为副本","bare link")}</span>
     ${btn("save","保存草稿","","folder")}${btn("cancel","退出向导","bare","no")}</div>
     <div class="steps">${steps.map((s,i)=>`<div class="${i<=step?"done":""}"><b>${i<step?icon("ok"):i+1}</b>${s}</div>`).join("")}</div>
-    <section class="panel wizard">${content}<div class="actions">
+    <section class="panel wizard">${content}<div hidden role="alert" id="preflight-error"></div><div class="actions">
     ${step?btn("back","上一步"):""}<span class="spacer"></span>
     ${step===3?btn("export","导出草案","","down")+(preview.proof?(isRole("developer")?btn("team-submit","提交审核","primary"):btn("review","审核发布","primary")):""):btn("next",["解析 SQL","确认字段映射","验证并试跑"][step],"primary","arrow")}</div></section>`;
 }
@@ -256,11 +296,12 @@ function modal(heading,content,action,caption) {
   dialog.showModal();
 }
 async function preset(profile) {
-  enterEditor(await api("sample",{profile}));
+  $("#toast").hidden=true;
+  enterEditor(await api("sample",{profile}),null,profile);
 }
 async function act(button) {
   const a=button.dataset.action;
-  if((button.dataset.product || ["team-members","team-queue","team-logout","monitor","studio","cancel","blank","new","project","station"].includes(a))&&!canLeave())return;
+  if((button.dataset.product || ["team-members","team-queue","team-logout","monitor","studio","cancel","blank","new","custom","orders","project","station"].includes(a))&&!canLeave())return;
   if(a?.startsWith("team-"))return teamAction(a);
   if(a==="monitor"||a?.startsWith("ops-"))return monitorAction(a);
   if(button.dataset.product) return select(button.dataset.product);
@@ -269,7 +310,7 @@ async function act(button) {
   }
   if(a==="login"){key=$("#secret").value.trim();return refresh();}
   if(a==="toggle") return document.body.classList.toggle("open");
-  if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「运行监控」查看正式调用与质量异常，按授权范围读取已有健康观测。</p><p>选择「Studio 工作台」可从 SQL 制作产品、管理草稿。可选本机模型仅接收需求与表结构。控制台的密钥与消费令牌分开管理。</p>`);
+  if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「运行监控」查看正式调用与质量异常，按授权范围读取已有健康观测。</p><p>选择「新建数据产品」可从已有 SQL 预检，或使用订单、项目和收费站示例。选择「Studio 工作台」可从 SQL 制作产品、管理草稿。可选本机模型仅接收需求与表结构。控制台的密钥与消费令牌分开管理。</p>`);
   if(a==="close"){candidate=null;return dialog.close();}
   if(a==="copyid"||a==="copy"){
     await navigator.clipboard.writeText(a==="copyid"?product.name:button.closest("section").querySelector("pre").textContent);
@@ -278,15 +319,38 @@ async function act(button) {
   if(a.startsWith("scene-")){scenario=a.slice(6);result=null;return render();}
   if(a==="restore"){scenario="normal";return query();}
   if(a==="run") return query();
-  if(a==="new"||a==="project"||a==="station")return preset(a==="station"?"station":"project");
+  if(["new","custom","orders","project","station"].includes(a))return preset(a==="new"?"custom":a);
+  if(a==="remap"){
+    saveForm();
+    try{
+      const mapped=await api("remap",{sql:wizard.sql,ddl:wizard.ddl,profile:wizard.profile,
+        rows:wizard.csv,manifest:wizard.manifest,original:$("#original").value,target:$("#target").value});
+      Object.assign(wizard,mapped);
+      markChanged();
+      render();
+      toast("已同步替换范围编码，请核对 CSV 与试跑范围");
+    }catch(e){showProblem(e);}
+    return;
+  }
   if(a==="cancel")return studio();
   if(["cases","report","fix","locate","rewrite"].includes(a))return testAction(a);
   if(a==="next"){
     saveForm();
     if(step===0){
-      if(!wizard.name||!wizard.purpose||!wizard.unique)await proposeDraft();
-      mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});
+      try{mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});}
+      catch(e){return showProblem(e);}
+      if(startChoice==="custom"){
+        const slug=(s,n)=>s.toLowerCase().replace(/^([^a-z])/,"m_$1").slice(0,n);
+        wizard.name ||= slug(mapping.table,31)+"."+slug(mapping.column,49);
+        wizard.purpose ||= mapping.table+" · "+mapping.column+" 按日与范围计数";
+        wizard.unique ||= mapping.columns.find(c=>c.endsWith("_id")&&c!==mapping.scope[0])||"";
+        markChanged();
+      }else if(!wizard.name||!wizard.purpose||!wizard.unique){
+        try{await proposeDraft();}catch(e){return showProblem(e);}
+      }
     }
+    if(step===1 && (!wizard.name.trim() || !wizard.purpose.trim()))
+      return showProblem(Error("请确认产品标识与统计口径。"));
     if(step===2)preview=await api("preview",{spec:wizard,expected:expectedValue()});
     step++;
     render();window.scrollTo(0,0);return;
@@ -306,6 +370,7 @@ async function act(button) {
     dialog.close();$("#filter").value="";await refresh(info.name);toast("产品已在本地发布");return;
   }
   if(a==="revise"){
+    startChoice="custom";
     const prior=specs.get(product.name+"@"+product.version);
     resetEditor();
     if(prior) wizard={...prior};
@@ -354,6 +419,8 @@ document.addEventListener("click", e=>{
   perform(()=>act(b));
 });
 function invalidateEvidence(id) {
+  if($("#preflight-error"))$("#preflight-error").hidden=true;
+  if(wizard&&id==="profile")wizard.scope=$("#profile").value==="project"?"D01":"S001";
   if(id==="expected"&&$("#confirmed"))$("#confirmed").checked=false;
   if(!wizard||!Object.hasOwn(wizard,id)||id==="confirmed")return;
   if(id!=="csv"&&id!=="manifest")markChanged();

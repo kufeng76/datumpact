@@ -84,7 +84,9 @@ uv run --offline --locked --no-dev python tools/demo_m2.py
 
 看到 `PASS M2 REST + MCP 6/6` 表示两种协议对六个内置场景的判断一致。该测试不涉及第三方模型。
 
-**查询刚发布的产品**。保持控制台运行，从另一个终端进入同一源码目录。
+**验证订单或自己的 SQL**　请使用「接入示例」中的「复制验证命令」。见[当前产品验证](version-reuse.zh-CN.md)。
+
+**仅验证收费站示例 sandbox.volume**　保持控制台运行，从另一个终端进入同一源码目录。
 
 ```sh
 .venv/bin/python tools/tour/query.py

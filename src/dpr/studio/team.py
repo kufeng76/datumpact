@@ -17,7 +17,7 @@ class AccessDenied(Exception):
 
 
 PERMISSIONS = {
-    "developer": {"drafts", "save", "discard", "open", "sample", "inspect", "assist", "propose",
+    "developer": {"drafts", "save", "discard", "open", "sample", "remap", "inspect", "assist", "propose",
                   "draft-zip", "preview", "export", "submit", "withdraw", "queue"},
     "reviewer": {"queue", "candidate", "decide"},
     "operator": {"monitor", "monitor-ack", "monitor-health", "disable", "rollback"},

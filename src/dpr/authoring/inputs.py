@@ -6,9 +6,11 @@ import re
 
 from dpr.contracts import PackageError, check
 from dpr.contracts.sql import split_top, tokens
+from .preflight import check_statement
 
 IDENT = r"[A-Za-z_][A-Za-z_0-9]{0,62}"
 BATCH = "dpr_manifest"
+TYPES = {"DATE": "date", "TEXT": "string", "INTEGER": "integer"}
 
 
 def check_text(value, field, limit):
@@ -46,6 +48,8 @@ def inspect_sql(sql, ddl):
         check(lower[:6] == ["select", "count", "(", "*", ")", "as"] and
               lower[7:10] == ["from", table, "where"] and re.fullmatch(IDENT, words[6]),
               "SQL", "仅支持 SQLite 的 SELECT COUNT(*) AS 指标 FROM 单表 WHERE 条件")
+        check("join" not in lower and "group" not in lower and lower.count("select") == 1,
+              "SQL", "暂不支持 JOIN、分组或子查询，请先评估上游预处理")
         keys = {}
         for term in split_top([w if w.startswith(":") else w.lower() for w in words[10:]], "and"):
             if len(term) == 3 and term[1] == "=" and term[2].startswith(":"):
@@ -56,10 +60,14 @@ def inspect_sql(sql, ddl):
         day, scope = keys["DATE"], keys["TEXT"]
         check(day[1] != scope[1] and not {day[0], scope[0]} & {"state", "expected_rows"},
               "SQL", "日期和范围须独立绑定，清单字段不可重名")
+        check_statement(sql, table, {c: TYPES[t] for c, (t, _) in cols.items()},
+                        words[6], day, scope, BATCH)
         return table, cols, words[6], day, scope
     except PackageError:
         raise
-    except (ValueError, IndexError, KeyError) as exc:
+    except ValueError as exc:
+        raise PackageError("SQL: 请使用单条 SELECT、配对括号和支持的字符。") from exc
+    except (IndexError, KeyError) as exc:
         raise PackageError("SQL: 仅支持 SQLite 命名参数，须分别绑定 DATE 业务日和 TEXT 范围") from exc
 
 

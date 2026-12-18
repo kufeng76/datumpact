@@ -16,7 +16,8 @@ function resetEditor(ref=null) {
   library=false;
   step=0;
 }
-function enterEditor(spec, ref=null) {
+function enterEditor(spec, ref=null, choice=null) {
+  startChoice=choice;
   resetEditor(ref);
   wizard=spec;
   document.body.classList.remove("open");
@@ -83,12 +84,12 @@ function entries() {
 }
 function blank() {
   enterEditor({profile:"station",name:"",version:"1.0.0",purpose:"",sql:"",ddl:"",unique:"",
-    scope:"",day:"",ready:"READY",csv:"",manifest:"",confirmed:false});
+    scope:"",day:"",ready:"READY",csv:"",manifest:"",confirmed:false},null,"blank");
 }
 function editorTools() {
   return `<div class="pair">
     <div class="field"><div class="flex"><label for="profile">沙箱授权类型</label></div>
-    <select id="profile"><option value="station" ${wizard.profile==="station"?"selected":""}>站点范围 · S001–S007</option>
+    <select id="profile"><option value="station" ${wizard.profile==="station"?"selected":""}>模拟范围 · S001–S007</option>
       <option value="project" ${wizard.profile==="project"?"selected":""}>部门范围 · D01–D08</option></select></div>
     ${field("unique","唯一键候选（可自动识别）")}</div>
     <div class="flex wrap generate"><small>如需先查看或下载五份定义文件，可生成草案。也可直接解析 SQL。</small><span class="spacer"></span>

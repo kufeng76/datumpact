@@ -61,6 +61,7 @@ def exercise_team(browser, url, home, shots):
     expect(consumer.get_by_role("button", name="版本管理")).to_have_count(0)
     def submit():
         click(dev, "新建数据产品")
+        click(dev, "项目延期数")
         dev.get_by_label("产品标识").fill("team.overdue")
         click(dev, "解析 SQL")
         click(dev, "确认字段映射")

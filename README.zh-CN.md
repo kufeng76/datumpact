@@ -61,6 +61,8 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 
 浏览器中选择 D06，点击「运行查询」，再选「清单缺失」并重跑。点击「恢复正常」再次核验。停止服务按 Ctrl+C。
 
+已有 SQL 时，点「新建数据产品」→「从已有 SQL 开始」。只填 SQL 和 DDL，点「解析 SQL」完成本机预检。也可点「订单统计示例」直接试跑。[核对范围、清单与工时](docs/sql-migration.zh-CN.md)。
+
 ## 从一条 SQL 到两个客户端
 
 ![定义指标，核验样本与清单，试跑并审核，再用 REST 和 MCP 查询](docs/media/workflow.zh-CN.svg)
@@ -86,6 +88,14 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 ```
 
 [查看 SQL 改动与手动复验步骤](docs/version-reuse.zh-CN.md) · [观看升级与回滚](https://kufeng76.github.io/datumpact/?lang=zh#versions)
+
+**验证自己发布的产品**　在「接入示例」点「复制验证命令」，保持控制台运行，从同一源码根目录执行。命令带当前产品、参数、版本、输出字段、工作区与端口。升级或回滚后重新复制。以下示例要求先在默认工作区发布[订单 1.0.0](docs/sql-migration.zh-CN.md)。
+
+```sh
+.venv/bin/python tools/tour/query.py --product orders.valid_count --params '{"order_date":"2026-12-16","store_id":"S001"}' --version 1.0.0 --field order_count --expect 3
+```
+
+只运行 `query.py` 会查询收费站示例 `sandbox.volume`。自动演练使用独立的临时工作区。
 
 ## 深入了解
 
@@ -131,7 +141,7 @@ PYTHONPATH=src .venv/bin/python -m dpr demo
 
 **让 Agent 查自己制作的产品**时，先[在 Studio 试跑并发布入库单](docs/07-Studio.md#从-sql-开始)，再按 [OpenCode 实测配置](docs/04-M2.md#opencode-接入实测)切换到同一工作区。两个 `--demo` 入口各用独立临时宿主，正常退出清理，仅提供内置合成产品。要核对两种协议的六项结果，参见[自动演示](#一次运行两种客户端)。
 
-## Studio 开发预览 · 尚未发布
+## Studio 源码预览
 
 从下方控制台进入 **Studio 工作台 → 从 SQL 创建**。输入受限 SQLite COUNT 查询与 DDL，可在提供样本前生成并下载五文件 DPS 草案。支持搜索、保存、重新打开、另存与删除草稿。样本行、清单行和审核状态不随草稿保存。[按入库单示例试用](docs/07-Studio.md)。
 

@@ -32,6 +32,7 @@ def exercise_review(page, url, home, shots):
     page.get_by_label("控制台密钥").fill((home / "console.key").read_text())
     click("进入控制台")
     click("新建数据产品")
+    click("项目延期数")
     page.get_by_label("产品标识").fill("studio.validation")
     click("解析 SQL")
     click("确认字段映射")

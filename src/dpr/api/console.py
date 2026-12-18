@@ -93,5 +93,7 @@ def serve(folder, port, auto_open):
             if auto_open:
                 webbrowser.open(origin + "/#" + key)
             uvicorn.Server(config).run(sockets=[sock])
+        except KeyboardInterrupt:
+            pass  # normal interactive shutdown
         finally:
             path.unlink(missing_ok=True)

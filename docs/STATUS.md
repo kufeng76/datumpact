@@ -1,5 +1,33 @@
 # DatumPact · 交付记录
 
+## 2026-12-18 · Studio、团队协作与 SQL 首次试用合并验收
+
+将工作区 115 个文件以 `fe48ac2` 独立提交，合入已发布的 `86a3e93`。保留[模块划分](09-Architecture.md)、[工作台](07-Studio.md)、[团队权限](08-Team.md)和[已有 SQL 试用](sql-migration.zh-CN.md)。预检及模拟编码映射迁入制作模块，保留原有导入。新开发者可以编辑合成样本，操作不会扩大查询授权。其他成员角色不能调用映射接口。
+
+| 验收 | 本机结果 |
+|---|---|
+| `uv sync --locked`、`uv run --locked python tools/ci.py` | 合并前基线 152 项通过。合并时重现 SQL 预检、正常中断和开发者样本入口的失败，迁入对应模块后通过 |
+| `uv run --locked python tools/ci.py --m1`、`uv run --offline --locked python tools/ci.py --m3` | 合并后 162 项通过，参考和正式内核各 24/24 与 6 项标准检查，库存变体 3/3，REST 与 MCP 6/6。Chromium 通过草稿、预检、编码映射、版本审核、运行监控和五会话协作。修复新增产品抢占默认入口与 Studio 字段摘要丢失 |
+| `DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked python tools/browser_m3.py --with-model` | 本机模型建议、缺清单拦截、显式修正、保留证据复验、审核上线和 REST 查询通过 |
+| 独立目录运行 `tools/tour/lifecycle.py`、`tools/tour/check.py`、`tools/tour/record_orders.py --quick` 及 Chrome 试用 | 三端 3 → 2 → 3，订单与自拟工单复制命令核验通过，双语资料与两段订单录制流程通过。Gitleaks 检查原始文件及合并差异均无告警 |
+
+本次为 GitHub 源码更新，沿用现有版本号。只使用本机合成数据，未运行可选 MySQL / Doris 容器实验，未连接客户环境。下一步按[独立试用任务卡](10-First-Trial.md)收集首次用户反馈。
+
+## 2026-12-18 · 已有业务 SQL 首次试用 P0 与 P1
+
+从公开主分支 `c4873ba` 的独立目录验证发布内容。中英文首页和[接入指南](sql-migration.zh-CN.md)补充两条入口、预检截图、成本分项与临界值。[版本演练](version-reuse.zh-CN.md)可直接复制当前产品的双协议核验命令。重新录制订单迁移、版本切换，更新动图和中英文字幕。没有增加依赖、扩大运行时 SQL 支持范围或变更软件版本。
+
+| 复验过程 | 实际结果 |
+|---|---|
+| 独立候选目录，空缓存 `uv sync --locked --no-dev`，macOS / Python 3.13.12 | 同步 6.27 秒。已安装 Git、uv、Python 和 Chrome。运行 `PYTHONPATH=src .venv/bin/python -m dpr demo`、`.venv/bin/python tools/tour/compare.py` 和 `uv run --locked --offline --no-dev python tools/demo_m2.py`，六种决策、五部门对照与 REST / MCP 6/6 通过 |
+| 通过 Chrome 操作新工作区的控制台并把复制的命令原样交给 zsh | D06 为 0，缺失清单时拒报，恢复后为 0。预填订单的清单留空为 NOT_READY，应到数改成 3 为 CHECK_FAILED，两者均不可发布。恢复后两端返回 3。排除退款草案为 2 时两端仍为 3。发布后旧命令提示版本不符并退出 1，新命令返回 2，回滚后原命令再次返回 3。Ctrl+C 正常退出 |
+| 从空白向导输入另一条合成工单 SQL、DDL，未提供样本 | 预检指出第 5 行的 UPPER。换用已规范化的字段，补齐样本和清单后 BR021 仍为 FORBIDDEN。显式映射至 S001 后两份 CSV 的范围列同步变化。发布后复制命令核验 `tickets.open_count`，REST 和 MCP 均为 1 |
+| `uv run --locked --no-dev python tools/tour/lifecycle.py` 与 `.venv/bin/python tools/tour/agent.py --model qwen3.8:27b` | 自动版本演练 1.45 秒，三端 3 → 2 → 3。可选本机模型通过 MCP 查询 D06 与 D04，正确说明 D06 为 0，D04 未就绪，无法合计 |
+| `uv sync --locked`、`uv run --locked python tools/ci.py`、`uv run --offline --locked python tools/ci.py --m3` | 基线通过。新增检查先失败再通过。最终 102 项测试通过，参考与正式内核各 24/24、6 项标准检查，库存 3/3，两协议 6/6，Chromium 通过 |
+| `tools/tour/check.py`、`tools/tour/check_player.py`、`tools/tour/check_assess.py` | 图文、字幕、四段视频、七个章节与播放恢复通过。英文桌面、中文手机宽度下切换条件、补工时、测算亏损和无解情形通过。示例首年 80 → 64 小时，缺清单时隐藏收益，假设再投入 16 小时则节省为 0 |
+
+试用为自动化模拟首次开发者流程，只用本机合成数据。工时为假设，运行耗时不能代表人工接入成本。未连接客户数据库，未验证企业实际授权或独立开发者的完成时间。下一步请有现成业务 SQL 的开发者用脱敏结构做试用，记录预检卡点与五类实际投入。
+
 ## 2026-12-18 · P2 已有 SQL 接入评估与版本复用
 
 从公开提交 `e4d2ec2` 的独立副本更新中英文首页、快速指南、[接入评估](sql-migration.zh-CN.md)和[版本演练](version-reuse.zh-CN.md)。新增合成订单、三组双语图、两段 1080p 无声录屏、四份字幕、21 秒动图和浏览器本地工时估算。未变更运行时代码、依赖或软件版本。
