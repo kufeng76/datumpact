@@ -32,3 +32,19 @@ class Distribution(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("uv build --wheel", workflow)
         self.assertIn("python tools/check_distribution.py", workflow)
+
+    def test_installed_into_an_unrelated_src_directory(self):
+        import runpy
+        import shutil
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "pyproject.toml").write_text('[project]\nname = "another-project"\n')
+            package = root / "src/dpr"
+            contracts = package / "contracts"
+            contracts.mkdir(parents=True)
+            module = shutil.copyfile(ROOT / "src/dpr/contracts/resources.py", contracts / "resources.py")
+            for name in ("schemas", "examples"):
+                (root / name).mkdir()
+            config = runpy.run_path(str(module))
+            self.assertFalse(config["SOURCE_CHECKOUT"])
+            self.assertEqual(config["RESOURCES"], package.resolve())

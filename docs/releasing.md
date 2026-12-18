@@ -23,6 +23,8 @@
 从干净、已审核的目标提交导出完整源码，保留 git 提交号。使用默认跟踪文件清单，不把本地工作区打入归档。以下示例在新的临时目录构建。
 
 ```sh
+(
+set -e
 out="$(mktemp -d)"
 git rev-parse HEAD
 git archive --format=tar.gz --prefix=datumpact-runtime-0.2.0a1/ HEAD > "$out/datumpact-runtime-0.2.0a1.tar.gz"
@@ -35,6 +37,8 @@ cp dist/*.whl "$out/"
 cd "$out"
 shasum -a 256 *.tar.gz *.whl > SHA256SUMS
 shasum -a 256 -c SHA256SUMS
+printf "Artifacts in %s\n" "$out"
+)
 ```
 
 复核元数据、固定 Schema 的摘要、许可、来源、Studio 静态文件和合成夹具清单。解包目录按上文运行 M1 至 M4 及 `tools/tour/` 的 compare、lifecycle、check、check_player 和 check_assess。记录真实数据库版本、限制和实际结果。只有合并目标提交的托管检查和本地验收均通过，才发布该提交。GitHub 预发布说明列出适用范围、备份、恢复、SHA-256 和安装方式。公开后在空目录匿名下载，再按摘要检查并跑安装包，复验后才更新首页直链。

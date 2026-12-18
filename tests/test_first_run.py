@@ -60,3 +60,11 @@ class FirstRun(unittest.TestCase):
                 guide = (ROOT / f"docs/{doc}{suffix}.md").read_text()
                 self.assertIn(f"datumpact_runtime-{version}-py3-none-any.whl", guide, doc)
                 self.assertIn("datumpact-runtime console", guide, doc)
+
+    def test_both_clients_must_return_integers_even_for_zero(self):
+        valid = dict(status="OK", data={"vehicle_count": 0})
+        for value in (False, 0.0):
+            invalid = dict(status="OK", data={"vehicle_count": value})
+            for pair in ((valid, invalid), (invalid, valid)):
+                with self.subTest(pair=pair), self.assertRaises(ValueError):
+                    query.verify(*pair)

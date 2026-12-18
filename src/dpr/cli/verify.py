@@ -26,10 +26,11 @@ def verify(rest, mcp, expected=None, *, product=None, version=None, field="vehic
         raise ValueError("Unexpected product. Check --product and the workspace.")
     if version is not None and rest.get("version") != version:
         raise ValueError(f"Expected version {version}. Refresh the product after an upgrade or rollback.")
-    data = rest.get("data")
-    if type(data) is not dict or set(data) != {field} or type(data[field]) is not int or data[field] < 0:
-        raise ValueError(f"Missing or invalid {field}.")
-    value = data[field]
+    for response in (rest, mcp):
+        data = response.get("data")
+        if type(data) is not dict or set(data) != {field} or type(data[field]) is not int or data[field] < 0:
+            raise ValueError(f"Missing or invalid {field}.")
+    value = rest["data"][field]
     if expected is not None and expected != value:
         raise ValueError(f"Both clients agree, but expected {expected} and received {value}. "
                          "Check the active SQL version.")
