@@ -79,6 +79,12 @@ video.onplay=()=>play.hidden=true
 video.onended=()=>play.hidden=false
 video.onerror=()=>{find("#caption").textContent=tr("Playback unavailable. Download an MP4 below.","无法播放，请从下方下载 MP4。")}
 play.onclick=()=>video.play()
-choose(Math.max(0,chapters.findIndex(c=>"#"+c[0]===location.hash)),false)
+function openChapter(){
+ video.pause()
+ play.hidden=false
+ choose(Math.max(0,chapters.findIndex(c=>"#"+c[0]===location.hash)),false)
+}
+window.addEventListener("hashchange",openChapter)
+openChapter()
 </script>
 </html>
