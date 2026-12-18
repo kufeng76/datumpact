@@ -3,14 +3,14 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
-from pathlib import Path
 import sqlite3
 
 from dpr.contracts import PackageError, check, compile_draft
 from dpr.contracts.loader import read
+from dpr.contracts.resources import RESOURCES
 from dpr.runtime import Host, execute
 
-EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
+EXAMPLES = RESOURCES / "examples"
 
 
 @dataclass(frozen=True)

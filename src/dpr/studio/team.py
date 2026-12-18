@@ -4,7 +4,9 @@ from hashlib import sha256
 import hmac
 import re
 import secrets
+import sys
 
+from dpr.contracts.resources import SOURCE_CHECKOUT
 from dpr.contracts import check
 from dpr.demo import EXAMPLES_BY_NAME
 from dpr.runtime import Host
@@ -109,7 +111,10 @@ class Team:
     def directory(self, actor):
         role = actor["role"]
         if role == "admin":
-            return self.ws.catalog() | dict(session=actor)
+            result = self.ws.catalog() | dict(session=actor)
+            if not SOURCE_CHECKOUT:
+                result["installed_python"] = sys.executable
+            return result
         result = dict(session=actor, products=[], versions=[], decisions=[], history=[],
                       model=role == "developer" and self.ws.provider is not None)
         if role == "operator":

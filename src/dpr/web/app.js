@@ -203,19 +203,22 @@ function integration() {
   const p=product;
   const body=JSON.stringify(params);
   const home=catalog.workspace || "var/console";
-  const checkCommand=`.venv/bin/python tools/tour/query.py --product ${shellArg(p.name)} --params ${shellArg(body)} --version ${shellArg(p.version)} --field ${shellArg(p.column)} -- ${shellArg(home)} ${location.port}`;
+  const python=catalog.installed_python ? shellArg(catalog.installed_python)+" -I" : "";
+  const verify=python ? python+" -m dpr.cli.verify" : ".venv/bin/python tools/tour/query.py";
+  const checkCommand=`${verify} --product ${shellArg(p.name)} --params ${shellArg(body)} --version ${shellArg(p.version)} --field ${shellArg(p.column)} -- ${shellArg(home)} ${location.port}`;
   const verifyBlock=p.deployed?`<section class="panel block"><div class="flex wrap">
     <h2>${icon("shield")}验证当前产品 · REST + MCP</h2><span class="spacer"></span>${btn("copy","复制验证命令","bare link","copy")}</div>
     <p>使用查询工作台的参数，只读核对当前产品、版本、输出字段和两个入口的结果。升级后请重新复制。可在 -- 前加 --expect 数字。</p>
     <pre>${esc(checkCommand)}</pre></section>`:"";
-  const auth='export DPR_TOKEN="$(cat var/console/consumer.key)"';
+  const auth=python ? `export DPR_TOKEN="$(cat ${shellArg(home+"/consumer.key")})"` : 'export DPR_TOKEN="$(cat var/console/consumer.key)"';
+  const mcp=python ? `${python} -m dpr --home ${shellArg(home)} mcp` : "PYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp";
   const curl=`${auth}
 printf 'Authorization: Bearer %s\\n' "$DPR_TOKEN" | curl --noproxy '*' -sS -H @- \\
-  -H 'Content-Type: application/json' -d '${body}' \\
+  -H 'Content-Type: application/json' -d ${shellArg(body)} \\
   ${location.origin}/v1/products/${p.name}/query`;
-  return `<p>在仓库根目录执行。验证命令已选中当前工作区。下方单独接入示例使用默认目录，自定义目录请替换 var/console。请保管好消费令牌。</p>
+  return `<p>${python?"保持控制台运行，在启动控制台的目录执行。":"在仓库根目录执行。验证命令已选中当前工作区。下方单独接入示例使用默认目录，自定义目录请替换 var/console。"}请保管好消费令牌。</p>
     ${verifyBlock}
-    ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\nPYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp")}
+    ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\n"+mcp)}
     ${block("MCP · 调用工具",JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"query_product",arguments:{product_id:p.name,parameters:params}}},null,2))}`;
 }
 

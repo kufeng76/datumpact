@@ -246,8 +246,8 @@ wheels = [
 
 [[package]]
 name = "datumpact-runtime"
-version = "0.1.0a3"
-source = { virtual = "." }
+version = "0.2.0a1"
+source = { editable = "." }
 dependencies = [
     { name = "jsonschema", extra = ["format"] },
     { name = "mcp" },

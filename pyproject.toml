@@ -1,9 +1,10 @@
 [project]
 name = "datumpact-runtime"
-version = "0.1.0a3"
+version = "0.2.0a1"
 description = "DatumPact Runtime | Execution engine for the DatumPact data product platform"
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "schemas/*-LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "PyYAML>=6,<7",
@@ -21,8 +22,42 @@ lab = [
     "pymysql[rsa]>=1.1.2,<2",
 ]
 
-[tool.uv]
-package = false
+[project.scripts]
+datumpact-runtime = "dpr.cli.main:main"
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dpr"]
+
+# Include only files read by the runtime. Keep test answers and training media out.
+[tool.hatch.build.targets.wheel.force-include]
+"examples/project-overdue/contracts/result.odcs.yaml" = "dpr/examples/project-overdue/contracts/result.odcs.yaml"
+"examples/project-overdue/contracts/source.odcs.yaml" = "dpr/examples/project-overdue/contracts/source.odcs.yaml"
+"examples/project-overdue/product.odps.yaml" = "dpr/examples/project-overdue/product.odps.yaml"
+"examples/project-overdue/query.sql" = "dpr/examples/project-overdue/query.sql"
+"examples/project-overdue/runtime.yaml" = "dpr/examples/project-overdue/runtime.yaml"
+"examples/project-overdue/tests/fixture.sql" = "dpr/examples/project-overdue/tests/fixture.sql"
+"examples/station-volume/contracts/result.odcs.yaml" = "dpr/examples/station-volume/contracts/result.odcs.yaml"
+"examples/station-volume/contracts/source.odcs.yaml" = "dpr/examples/station-volume/contracts/source.odcs.yaml"
+"examples/station-volume/product.odps.yaml" = "dpr/examples/station-volume/product.odps.yaml"
+"examples/station-volume/query.sql" = "dpr/examples/station-volume/query.sql"
+"examples/station-volume/runtime.yaml" = "dpr/examples/station-volume/runtime.yaml"
+"examples/station-volume/tests/fixture.sql" = "dpr/examples/station-volume/tests/fixture.sql"
+"examples/wizard/orders/manifest.csv" = "dpr/examples/wizard/orders/manifest.csv"
+"examples/wizard/orders/rows.csv" = "dpr/examples/wizard/orders/rows.csv"
+"examples/wizard/orders/schema.sql" = "dpr/examples/wizard/orders/schema.sql"
+"examples/wizard/orders/v1.sql" = "dpr/examples/wizard/orders/v1.sql"
+"examples/wizard/project/manifest.csv" = "dpr/examples/wizard/project/manifest.csv"
+"examples/wizard/project/rows.csv" = "dpr/examples/wizard/project/rows.csv"
+"examples/wizard/project/schema.sql" = "dpr/examples/wizard/project/schema.sql"
+"examples/wizard/station/manifest.csv" = "dpr/examples/wizard/station/manifest.csv"
+"examples/wizard/station/rows.csv" = "dpr/examples/wizard/station/rows.csv"
+"examples/wizard/station/schema.sql" = "dpr/examples/wizard/station/schema.sql"
+"schemas/odcs.json" = "dpr/schemas/odcs.json"
+"schemas/odps.json" = "dpr/schemas/odps.json"
 
 [dependency-groups]
 dev = [

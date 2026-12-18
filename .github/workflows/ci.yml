@@ -40,3 +40,7 @@ jobs:
         run: uv run --offline --locked playwright install chromium --only-shell
       - name: Require M3 console and wizard in a real browser
         run: uv run --offline --locked python tools/browser_m3.py
+      - name: Verify installed wheel outside the repository
+        run: |
+          uv build --wheel
+          uv run --offline --locked python tools/check_distribution.py
