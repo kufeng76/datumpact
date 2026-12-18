@@ -1,5 +1,19 @@
 # DatumPact · 交付记录
 
+## 2026-12-18 · 0.2.0a1 安装包与开源试用准备
+
+从 `92dd717` 的独立目录建立基线。公开命令沿用 `python -m dpr`，增加 `datumpact-runtime`。wheel 带固定 Schema、上游许可、合成产品和向导必需样本。控制台管理员可以用安装环境核验两个客户端。中英文首页和演示站增加试用与贡献入口。[首批任务](first-contributions.md)共 10 项，[试用观察表](10-Trial-Review.md)沿用原计时要求。
+
+| 验证环节 | 已取得的证据 |
+|---|---|
+| `uv sync --locked`，`uv run --locked python tools/ci.py` | 基线 165 项通过。原 wheel 缺少命令入口，原加载器未拒绝被改动的本地标准。补测试后复现并修正 |
+| `uv build --wheel`，`uv run --locked python tools/check_distribution.py` | 在源码外新环境中通过 9 项控制台及协议测试。用同名无效资源隔离检查，表格及 JSON 六个场景、页面资源、实际 HTTP 和 stdio MCP 均通过。额外通过本机 uvx 启动、含空格及单引号工作区、浏览器复制命令验证 0 → 未就绪 → 0 |
+| 初版候选 `d68d7ca`，显式 `--m1`、`--m2`、`--m3` 及 `uv run --offline --locked --extra lab python tools/ci.py --m4` | 170 项通过，参考和运行时各 24/24，库存变体 3/3，双协议 6/6，Chromium 桌面与移动视口通过。独立解包再验 M4，MySQL 8.0.45 InnoDB、Doris 2.1.9 本机 Docker 各 20 次合成查询均无意外失败 |
+| `tools/tour/` 下 compare、lifecycle、check、check_player 和 check_assess | 5 部门原始值对照，发布升级回滚三端 3 → 2 → 3，5 段视频、8 份字幕、2 张动图、桌面和窄屏各 8 章节及成本评估通过 |
+| 审查修正 `b08c350` | 重现安装到另一项目 src 目录时路径误判，改用源码专属标记。重现 MCP 布尔或浮点零被当成整数，改为双端严格核对。修复发布示例失败后继续执行。更新后的 `uv run --locked python tools/ci.py` 共 172 项通过 |
+
+本记录区分初版候选与修正提交。最终归档、托管检查和下载安装按[发布手册](releasing.md)另行复验。演练只用合成数据，未连接客户环境。独立新手试用与实际接入成本仍待采集。
+
 ## 2026-12-18 · 从已有 SQL 到 Studio 团队审核
 
 [中文实操](studio-tour.zh-CN.md)与[英文实操](studio-tour.md)共用一份合成入库单。两个 SQL 入口统一建议和清单状态提示。辅助修正保留输出别名与请求参数，涉及日期列或范围列变化时停止修正。试跑及审核分别展示契约测试、独立预期和当前样本。支持带意见退回、作者打开同一修订及消费端版本变化后重查。首页直接链接团队演练。更新控制台截图、零值演示、订单迁移、升级回滚和配套动图，增加 Studio 实录及中英文字幕。保留 Agent 实录。
