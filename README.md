@@ -4,9 +4,9 @@
 
 Share one reviewed SQL query across applications and AI agents. DatumPact checks permissions and reconciles the upstream batch on each request. REST and MCP return a verified count or a reason to withhold it.
 
-**[Watch the 3-minute demo](https://kufeng76.github.io/datumpact/?lang=en)　[Try it locally](docs/quickstart.md)　[Find a contribution](CONTRIBUTING.md)**
+**[Watch the 3-minute demo](https://kufeng76.github.io/datumpact/?lang=en)　[Try it locally](docs/quickstart.md)　[Find a contribution](docs/first-contributions.md)**
 
-[简体中文](README.zh-CN.md) · [Studio walkthrough](docs/studio-tour.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` local preview
+[简体中文](README.zh-CN.md) · [Studio walkthrough](docs/studio-tour.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` local preview
 
 ## Can your agent safely report zero overdue projects?
 
@@ -30,19 +30,18 @@ Here is what the same query returns on synthetic snapshots. **D03** looks plausi
 
 ## Try a real query
 
-Use [uv](https://docs.astral.sh/uv/), Python 3.11+ and Git on macOS or Linux. The first run needs a package index or cached dependencies. All examples use synthetic data. No model, API key, Docker or customer database is required.
+On macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/), run the first command in a fresh writable directory. The second opens Studio. First use downloads dependencies. The demo uses synthetic data and needs no model, API key or Docker.
 
 ```sh
-git clone https://github.com/kufeng76/datumpact.git
-cd datumpact
-uv sync --locked --no-dev
-.venv/bin/datumpact-runtime demo
-.venv/bin/datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
 ```
 
-Read the six decisions in the terminal. Only `OK` includes `data`. In the Chinese-language console, select D06, run the query, simulate a missing manifest and restore it. Watch the zero disappear and return. Press Ctrl+C to stop.
+[Download and checksums](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [Run from source](docs/quickstart.md) · [Trial feedback](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-[Wheel install and troubleshooting](docs/commands.md) · [Source walkthrough](docs/quickstart.md) · [Agent recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download demo](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+Studio uses `var/console`. Read the six decisions in the terminal. Only `OK` includes `data`. In the Chinese-language console, select D06, run the query, simulate a missing manifest and restore it. Watch the zero disappear and return. Press Ctrl+C to stop.
+
+[Wheel install and troubleshooting](docs/commands.md) · [Agent recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download demo](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
 
 ## When it fits
 

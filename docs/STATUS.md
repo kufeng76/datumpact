@@ -1,5 +1,20 @@
 # DatumPact · 交付记录
 
+## 2026-12-18 · [v0.2.0a1 已预发布](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)
+
+[PR #1](https://github.com/kufeng76/datumpact/pull/1) 合并到 `401bcdd` 后独立导出、解包和构建。该提交与审核后的 `5b4ff20` 文件树一致。CPU 架构为 Apple Silicon，本机 Python 3.13.12。版本为可信本机 Alpha，未发布到 PyPI，未连接客户环境。
+
+| 复验 | 实际结果 |
+|---|---|
+| `uv sync --locked`、`uv run --locked python tools/ci.py` 及显式 `--m1`、`--m2`、`--m3`、`--m4` | 修正后 172 项通过，参考及正式内核各 24/24 和 6 份 Schema 检查，库存 3/3，REST 与 MCP 6/6。浏览器通过 SQL 双入口、修复、审核、回滚、监控及五个独立会话。合并前后 [PR 检查](https://github.com/kufeng76/datumpact/actions/runs/50247474829) 和 [主分支检查](https://github.com/kufeng76/datumpact/actions/runs/50248056119) 均为 Ubuntu Python 3.11、3.12、3.13 和 macOS Python 3.12 四项全绿 |
+| 从合并提交的归档执行 `uv run --offline --locked --extra lab python tools/ci.py --m4` | 本机 Docker 合成实验，MySQL 8.0.45 InnoDB 一致快照、超时取消与回收通过，Doris 2.1.9 单语句对账和不安全授权拒绝通过。分别执行 20 次测量，意外失败均为 0，P95 为 36.96 ms 和 64.37 ms。该小样本不代表生产性能 |
+| `uv build --wheel`、`uv run --locked python tools/check_distribution.py`、`shasum -a 256 -c SHA256SUMS` | 273 个跟踪文件、103 个包内文件和许可逐项核验。Gitleaks 扫描无告警。候选与最终 wheel 完全一致。公开后匿名重新下载三个附件，摘要匹配。解包运行 `uv sync --locked --no-dev`、两种 Demo 命令、compare 和 lifecycle，三端 3 → 2 → 3 |
+| 双语首页的 `uvx --from` 公开地址与本地 wheel | 空缓存运行、六个决策和浏览器 D06 的 0 → 未就绪 → 0 通过。使用含空格与单引号的工作区复制命令，两个客户端均为 0。另验安装到其他项目 src 时忽略宿主的同名资源，包内缺 Schema 时拒绝查询 |
+| `tools/tour/agent.py --model qwen3.8:27b`、`tools/browser_m3.py --with-model` | 修正版候选归档用本机 Ollama 实测，Agent 区分 D06 与 D04 并拒绝合计，建议、独立预期、明确修复和重试通过。运行核心仍不需要模型 |
+| [Pages 发布](https://github.com/kufeng76/datumpact/actions/runs/50248835387)与[贡献入口](first-contributions.md) | 演示站只更新 index.html。公开 HTML 与本机一致。逐个比对 10 项公开任务的内容、状态和标签，6 项标为 good first issue。新增试用反馈模板 |
+
+下一步用[任务卡](10-First-Trial.md)和[观察表](10-Trial-Review.md)安排 3 位独立新手试用。自动化、模型演练及下载等待时间均不计作真实用户用时。
+
 ## 2026-12-18 · 0.2.0a1 安装包与开源试用准备
 
 从 `92dd717` 的独立目录建立基线。公开命令沿用 `python -m dpr`，增加 `datumpact-runtime`。wheel 带固定 Schema、上游许可、合成产品和向导必需样本。控制台管理员可以用安装环境核验两个客户端。中英文首页和演示站增加试用与贡献入口。[首批任务](first-contributions.md)共 10 项，[试用观察表](10-Trial-Review.md)沿用原计时要求。
