@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="332" viewBox="0 0 1080 332" font-family="system-ui, Arial, sans-serif">
+<title>在现有系统中部署数契</title>
+<rect width="1080" height="332" rx="20" fill="#101f39"/>
+<rect x="28" y="34" width="220" height="122" rx="12" fill="#1e3455"/>
+<text x="138" y="86" font-size="24" font-weight="650" text-anchor="middle" fill="white">业务应用</text>
+<text x="138" y="122" font-size="22" font-weight="500" text-anchor="middle" fill="#98cdff">REST</text>
+<path d="M258 95h47m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="28" y="174" width="220" height="122" rx="12" fill="#1e3455"/>
+<text x="138" y="226" font-size="24" font-weight="650" text-anchor="middle" fill="white">AI Agent</text>
+<text x="138" y="262" font-size="22" font-weight="500" text-anchor="middle" fill="#98cdff">MCP</text>
+<path d="M258 235h47m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="318" y="34" width="440" height="262" rx="12" fill="#204583"/>
+<text x="538" y="90" font-size="32" font-weight="700" text-anchor="middle" fill="white">DatumPact Runtime</text>
+<text x="538" y="150" font-size="22" font-weight="500" text-anchor="middle" fill="#d8eeff">验证调用权限</text>
+<text x="538" y="197" font-size="22" font-weight="500" text-anchor="middle" fill="#d8eeff">按清单核对批次</text>
+<text x="538" y="244" font-size="22" font-weight="500" text-anchor="middle" fill="#d8eeff">执行已审核 SQL 并验证输出</text>
+<path d="M770 165h46m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="828" y="34" width="224" height="262" rx="12" fill="#1e3455"/>
+<path d="M905 92v43a35 12 0 0 0 70 0V92M905 114a35 12 0 0 0 70 0" stroke="#70e6c3" stroke-width="3" fill="none"/><ellipse cx="940" cy="92" rx="35" ry="12" fill="none" stroke="#70e6c3" stroke-width="3"/>
+<text x="940" y="201" font-size="22" font-weight="650" text-anchor="middle" fill="white">只读数据源</text>
+<text x="940" y="244" font-size="21" font-weight="500" text-anchor="middle" fill="#70e6c3">演示使用 SQLite</text>
+</svg>

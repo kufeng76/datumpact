@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="222" viewBox="0 0 1080 222" font-family="system-ui, Arial, sans-serif">
+<title>From SQL to a product</title>
+<rect width="1080" height="222" rx="20" fill="#101f39"/>
+<rect x="28" y="28" width="222" height="166" rx="12" fill="#1e3455"/>
+<text x="139" y="71" font-size="22" font-weight="650" text-anchor="middle" fill="#70e6c3">01</text>
+<text x="139" y="119" font-size="27" font-weight="700" text-anchor="middle" fill="white">Define</text>
+<text x="139" y="159" font-size="21" font-weight="500" text-anchor="middle" fill="#c0d2ea">SQL and DDL</text>
+<path d="M244 116h37m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="293" y="28" width="222" height="166" rx="12" fill="#1e3455"/>
+<text x="404" y="71" font-size="22" font-weight="650" text-anchor="middle" fill="#70e6c3">02</text>
+<text x="404" y="119" font-size="27" font-weight="700" text-anchor="middle" fill="white">Reconcile</text>
+<text x="404" y="159" font-size="21" font-weight="500" text-anchor="middle" fill="#c0d2ea">Rows + manifest</text>
+<path d="M509 116h37m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="558" y="28" width="222" height="166" rx="12" fill="#1e3455"/>
+<text x="669" y="71" font-size="22" font-weight="650" text-anchor="middle" fill="#70e6c3">03</text>
+<text x="669" y="119" font-size="27" font-weight="700" text-anchor="middle" fill="white">Review</text>
+<text x="669" y="159" font-size="21" font-weight="500" text-anchor="middle" fill="#c0d2ea">Test and activate</text>
+<path d="M774 116h37m-10 -9l10 9 -10 9" stroke="#79aaff" stroke-width="3" fill="none"/>
+<rect x="823" y="28" width="222" height="166" rx="12" fill="#1e3455"/>
+<text x="934" y="71" font-size="22" font-weight="650" text-anchor="middle" fill="#70e6c3">04</text>
+<text x="934" y="119" font-size="27" font-weight="700" text-anchor="middle" fill="white">Query</text>
+<text x="934" y="159" font-size="21" font-weight="500" text-anchor="middle" fill="#c0d2ea">REST + MCP</text>
+</svg>

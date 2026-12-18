@@ -1,5 +1,14 @@
 # DatumPact Runtime · 交付记录
 
+## 2026-12-18 · 开发者首次体验与录屏
+
+以公开主分支 `be3cd0d` 为基础，在独立副本整理[中文](quickstart.zh-CN.md)与[英文](quickstart.md)试用路径、三组双语 SVG、25 秒动图、约 2 分 45 秒的 1080p 无声录屏及两份字幕。保留[原命令与操作说明](commands.zh-CN.md)。使用当前控制台的 SQL 向导，未改运行时代码、依赖或产品版本。
+
+- macOS、Python 3.13.12 本机执行 `uv sync --locked`、`uv run --locked python tools/ci.py`、`uv run --offline --locked python tools/ci.py --m3`。88 项测试通过，参考与正式内核各 24/24、标准文件各 6 份、库存变体 3/3。真实浏览器验证试跑、导出、审核发布、回滚与移动布局。
+- 新目录按 `uv sync --locked --no-dev`、`PYTHONPATH=src .venv/bin/python -m dpr demo`、`uv run --offline --locked --no-dev python tools/demo_m2.py` 复验。CLI 六项符合预期，REST 与 MCP 一致 6/6。独立浏览器驱动操作该目录的控制台，用默认模板发布 `sandbox.volume` 后运行 `.venv/bin/python tools/tour/query.py`，REST 200 和 MCP 均为 OK，S001 返回 3 车次。
+- 依照[录制说明](../tools/tour/README.md)生成并检查媒体。`.venv/bin/python tools/tour/check.py` 在缺少指南时首先失败，完成后通过链接、图示、媒体解码、字幕与六项结果检查。人工抽查了首帧、零值、异常、恢复、向导和客户端画面。
+- 以上均为合成数据。五分钟是依赖就绪后的体验目标，未计时独立新手。未验证客户环境、第三方模型或生产部署。下一步请首次接触项目的开发者独立解释 D06 与 D04 的区别，记录首个卡点与用时。
+
 ## M0 · 历史基线
 
 开发版本 `0.1.0.dev0`。原始两个产品包、两份 Bitol Schema、上游许可证及 `tools/check.py` 逐字节保留。新增开源协作材料、自动检查、库存变体与首轮任务书。`src/dpr` 仅有包入口。

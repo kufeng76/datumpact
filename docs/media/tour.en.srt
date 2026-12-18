@@ -1,0 +1,99 @@
+1
+00:00:00,000 --> 00:00:07,180
+Can the team report zero overdue projects?
+
+2
+00:00:07,180 --> 00:00:14,180
+Run the demo after uv sync --locked --no-dev. Here are six results, shortened.
+
+3
+00:00:14,180 --> 00:00:20,187
+D06 has a count. D04 has no manifest. S009 is outside our access scope.
+
+4
+00:00:20,187 --> 00:00:25,302
+Start the local console. All records in this tour are synthetic.
+
+5
+00:00:25,302 --> 00:00:30,532
+D01 · Two overdue projects passed all checks.
+
+6
+00:00:30,532 --> 00:00:36,829
+D06 · The batch reconciles. Zero is valid.
+
+7
+00:00:36,829 --> 00:00:41,396
+Same department. Remove the manifest and run again.
+
+8
+00:00:41,396 --> 00:00:46,024
+NOT_READY · Withhold the number.
+
+9
+00:00:46,024 --> 00:00:52,344
+Restore the batch. The verified zero returns.
+
+10
+00:00:52,344 --> 00:00:59,973
+D01 · Delivered rows differ from the manifest. Check the reconcile rule.
+
+11
+00:00:59,973 --> 00:01:06,253
+Only OK carries data. Keep the trace ID when investigating a failure.
+
+12
+00:01:06,253 --> 00:01:12,829
+Now build a daily traffic count from the station template.
+
+13
+00:01:12,829 --> 00:01:20,452
+This COUNT uses a station and a date. Review the SQL and table definition.
+
+14
+00:01:20,452 --> 00:01:27,012
+Check how the fields map to request parameters and vehicle_count.
+
+15
+00:01:27,012 --> 00:01:34,612
+The independent manifest expects three rows for S001. Never infer this from the sample.
+
+16
+00:01:34,612 --> 00:01:41,852
+Review the event key, ready state, date and station.
+
+17
+00:01:41,852 --> 00:01:49,462
+The trial returns three passages. Inspect the four checks and the draft files.
+
+18
+00:01:49,462 --> 00:01:56,274
+Review this synthetic version before activating it locally.
+
+19
+00:01:56,274 --> 00:02:02,878
+sandbox.volume is live in this local workspace.
+
+20
+00:02:02,878 --> 00:02:09,878
+Use the consumer credential for this workspace. Keep the admin key private.
+
+21
+00:02:09,878 --> 00:02:16,432
+REST posts to the product URL. MCP calls query_product with the same parameters.
+
+22
+00:02:16,432 --> 00:02:25,411
+Both clients get three passages from our new product. Shown with default paths.
+
+23
+00:02:25,411 --> 00:02:32,412
+A separate temporary host checks six built-in cases over both protocols.
+
+24
+00:02:32,412 --> 00:02:38,413
+Handle NOT_READY and CHECK_FAILED explicitly. Never fill in zero.
+
+25
+00:02:38,413 --> 00:02:45,414
+Try it yourself. Start with D06 and D04 in the quickstart.

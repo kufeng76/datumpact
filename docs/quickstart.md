@@ -1,0 +1,93 @@
+# Five-minute quickstart
+
+[Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](media/tour.mp4) · [English captions](media/tour.en.srt)
+
+**Video chapters**　00:00 Daily report · 00:25 Verify zero · 01:06 Build from SQL · 02:03 Query both protocols
+
+**Write one sentence for a daily report.** How many projects were overdue in D06 and D04 on December 16, 2026? Can you report zero for both departments combined?
+
+Aim to finish steps 1 and 2 in five minutes after setup. The SQL and client exercises are optional. All records are synthetic. You need no model, external account or Docker.
+
+## 1. Read two responses
+
+Use macOS or Linux with Git, Python 3.11+ and [uv](https://docs.astral.sh/uv/). Skip the first two lines if you are in the source root. The initial sync needs a package index or cached dependencies.
+
+```sh
+git clone https://github.com/kufeng76/datumpact.git
+cd datumpact
+uv sync --locked --no-dev
+PYTHONPATH=src .venv/bin/python -m dpr demo
+```
+
+Compare lines two and three of the six JSON results. Here are the relevant fields.
+
+```json
+{"scenario":"D06","status":"OK","data":{"overdue_count":0}}
+```
+
+```json
+{"scenario":"D04","status":"NOT_READY","stage":"manifest"}
+```
+
+**Report zero for D06. D04 is pending, so the combined total is unknown.** The [synthetic upstream manifest](../examples/project-overdue/tests/fixture.sql) marks D06 ready with zero expected rows. Zero arrived. D04 has no manifest. Check `status` before reading `data`, which appears only on `OK`.
+
+| Scope | Expected | Action |
+|---|---|---|
+| D01, D06 | `OK`, 2 and 0 | Report each verified count |
+| D04 | `NOT_READY` | Wait for the manifest |
+| D03 | `CHECK_FAILED`, rule `reconcile` | Keep the trace ID and check expected versus received rows |
+| S001, S009 | 3 passages, `FORBIDDEN` | S009 is outside the caller's scope. Withhold its count. |
+
+## 2. Make a number disappear
+
+```sh
+PYTHONPATH=src .venv/bin/python -m dpr console
+```
+
+Use a fresh checkout for the trial. Leave this terminal running. The Chinese console opens at `127.0.0.1:8787` by default.
+
+![Query parameters, simulation controls, decision and checks](images/console.png)
+
+1. Choose **部门延期项目** (Overdue projects). Keep 2026-12-16. D01 shows 2. Select D06 and click **运行查询** (Run). Inspect the zero and the checks beside it.
+2. Stay on D06. Select **清单缺失** (Missing manifest) and run again. Look for `NOT_READY` and a missing metric. Click **恢复正常** (Restore) to recheck and get zero again.
+3. Switch to D01, select **对账不符** (Count mismatch) and run again. Find `reconcile`. Restore to get 2. The simulation affects only the sandbox.
+
+If you have only a business table and no independent evidence of delivery, arrange for that evidence before relying on completeness checks.
+
+## Optional A · Turn SQL into a product
+
+![Station query and schema in the local wizard](media/wizard.png)
+
+1. Click **新建数据产品** (New product) → **收费站通行量** (Station traffic). Keep `sandbox.volume`. Compare the [query](../examples/station-volume/query.sql) with the [schema](../examples/wizard/station/schema.sql). Click **解析 SQL** (Parse SQL).
+2. Compare the [sample](../examples/wizard/station/rows.csv) with the [manifest](../examples/wizard/station/manifest.csv). Four events arrived. Three belong to S001 and one to S002. Keep the supplied values and click **确认字段映射** (Confirm mapping).
+3. Review the unique key, ready state, date and station. Tick the confirmation and click **验证并试跑** (Validate and run). Expect three passages. You can export a five-file draft.
+4. To follow the video, click **审核发布** (Review), review the synthetic example, check the confirmation and click **确认发布** (Publish locally). The workspace stores this version. If that version already exists, reuse the matching demo version or use a fresh trial directory.
+
+## Optional B · Verify REST and MCP
+
+**Try the built-in products without creating one.** Run this command from another terminal in the repository root. Two real clients query a temporary host that is cleaned up on exit.
+
+```sh
+uv run --offline --locked --no-dev python tools/demo_m2.py
+```
+
+Look for `PASS M2 REST + MCP 6/6`. The protocols agree on all six decisions. This exercise uses no third-party model.
+
+**Query the product you just published.** Keep the console running. From a second terminal in the same source directory, run the following command.
+
+```sh
+.venv/bin/python tools/tour/query.py
+```
+
+The [client example](../tools/tour/query.py) reads the workspace consumer token, then queries `sandbox.volume` via HTTP and MCP stdio. Both should return `OK` and `vehicle_count = 3`. If you changed the workspace or port, append the directory and port in that order.
+
+For your app, copy the REST command from **接入示例** (Integration). For your agent, configure a stdio client to launch `.venv/bin/python -m dpr --home var/console mcp` in the repository root with `PYTHONPATH=src`. Supply `DPR_TOKEN` from `var/console/consumer.key` through the process environment. After initialization, use `search_products`, inspect parameters with `describe_product`, then call `query_product`. Keep tokens, admin keys and launch links out of prompts.
+
+## Troubleshooting and cleanup
+
+- Missing `dpr` import? Check your directory, the sync result and `PYTHONPATH=src`. This preview runs from source.
+- Browser or port issue? Run `PYTHONPATH=src .venv/bin/python -m dpr console --no-open --port 0`. Open the printed local address and enter the contents of the file indicated by `key_file` locally.
+- Missing product? Check activation, directory and port. The automated walkthrough has a separate temporary host.
+- Stop the console with Ctrl+C. Close the tab and separate clients. Keep any drafts you need. Remove only disposable `var/console` and `.venv` directories created for this trial. The workspace contains credentials and published versions.
+
+[Local commands](commands.md) · [Wizard limits (中文)](05-M3.md) · [Protocol table (中文)](04-M2.md) · [Reproduce the video](../tools/tour/README.md)
