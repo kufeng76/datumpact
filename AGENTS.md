@@ -1,10 +1,14 @@
-# DatumPact Runtime · 工程协作约定
+# DatumPact · 工程协作约定
 
-工程名 datumpact-runtime，产品名 DatumPact Runtime（数契，DPR），Python 导入名 dpr。DPS 是产品包规范。向当前维护者使用中文说明进度和验证结果，公开命令变更同步中英文 README。
+工程和仓库名 datumpact，产品名 DatumPact（数契）。DatumPact Runtime（DPR）是运行引擎，Python 包名和 MCP 服务标识保留 datumpact-runtime，导入名 dpr。DatumPact Spec（DPS）是产品包规范，DatumPact Studio 是管理工作台。向当前维护者使用中文说明进度和验证结果，公开命令变更同步中英文 README。
 
 ## 读取顺序
 
 从 README.zh-CN.md 进入，依次读 docs/01-product.md、docs/02-M1.md、docs/03-roadmap.md。首次执行以 CODEX-START.md 的任务为准。任务分解见 docs/issues.md，贡献流程见 CONTRIBUTING.md。docs/reference 下保留了此前的规范和架构草案，若有范围差异，以本轮任务和里程碑验收标准为准。先检查实际代码和 git 状态，保留已有工作。
+
+## 产品决策依据
+
+架构设计、功能取舍和迭代排序先对照 [长期产品战略规约](docs/PRODUCT_STRATEGY.md) 和 [近期研发顺序](docs/03-roadmap.md#近期研发顺序)。数契定位为企业现有数据基础设施与 AI Agent、业务应用之间的可信数据产品服务层。优先消除开箱演示、从已有 SQL 制作和第三方 MCP / REST 接入的实际障碍，说明受益用户、可复现的缺口与验收办法。长期方向不等于本轮开发清单。改变定位、信任边界或开源承诺时，明确记录取舍并同步更新规约。
 
 ## 开发与验证
 

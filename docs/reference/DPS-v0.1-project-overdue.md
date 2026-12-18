@@ -79,7 +79,7 @@ MCP 的 query_product 工具接收下方 arguments。适配器取出 parameters 
 
 ### 4　复现与交付范围
 
-从 datumpact-runtime 根目录运行，使用 Python 3.11+ 和 uv。
+从 `datumpact` 仓库根目录运行，使用 Python 3.11+ 和 uv。
 
 ```bash
 uv sync --locked

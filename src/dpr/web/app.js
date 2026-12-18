@@ -2,6 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
 const paths = {
+  pulse:"M2 12h5l3-9 4 18 3-9h5",
   box:"m3 7 9-5 9 5v10l-9 5-9-5Z M3 7l9 5 9-5m-9 5v10M7 5l9 5",
   folder:"M3 6q0-2 2-2h5l3 3h6q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z M3 10h18",
   road:"M7 3 3 21m14-18 4 18M12 3v4m0 4v3m0 4v3",
@@ -43,20 +44,24 @@ function toast(text) {
 async function api(action, body={}) {
   const res=await fetch("/console/"+action,{method:"POST",headers:{"content-type":"application/json","X-DPR-Console":key},body:JSON.stringify(body)});
   if(res.status===403) {
+    if(catalog)signOut();
     sessionStorage.removeItem("dpr-key");
     $("#shell").hidden=true;
     $("#login").hidden=false;
   }
-  if(res.ok && action==="export") return res.blob();
+  if(res.ok && (action==="export"||action==="draft-zip")) return res.blob();
   const value=await res.json();
   if(!res.ok) throw Error(value.error || "操作失败");
   return value;
 }
 function sidebar() {
+  for(const page of ["members","queue"])$("#"+page).classList.toggle("selected",teamPage===page);
+  $("#monitor").classList.toggle("selected",!!monitoring);
+  $("#studio").classList.toggle("selected",library);
   const query=$("#filter").value.trim().toLowerCase();
   const items=catalog.products.filter(p=>(title(p)+p.name+p.description.purpose).toLowerCase().includes(query));
   $("#count").textContent=items.length;
-  $("#products").innerHTML=items.map(p=>`<button class="product ${!wizard&&p.name===product?.name?"selected":""}" data-product="${esc(p.name)}">
+  $("#products").innerHTML=items.map(p=>`<button class="product ${!teamPage&&!monitoring&&!library&&!wizard&&p.name===product?.name?"selected":""}" data-product="${esc(p.name)}">
     ${icon(symbol(p))}<span>${esc(title(p))}</span><i class="${p.deployed?"":"inactive"}"></i></button>`).join("")||'<p>没有匹配的产品</p>';
 }
 async function refresh(name) {
@@ -65,19 +70,28 @@ async function refresh(name) {
   $("#login").hidden=true;
   $("#shell").hidden=false;
   $("#secret").value="";
+  configureSession();
+  if(isRole("developer"))return studio();
+  if(isRole("reviewer"))return showQueue();
+  if(isRole("operator")&&!name)return monitorAction("monitor");
+  if(!catalog.products.length){
+    main.innerHTML="<section class='panel'><h2>暂无可用产品</h2><p>请联系管理员核对部署与授权。</p></section>";
+    return;
+  }
   await select(name||catalog.products[0].name);
 }
 async function select(name) {
+  resetEditor();
   wizard=null;
   product=catalog.products.find(p=>p.name===name);
   scenario="normal";
   params={...product.defaults};
   result=null;
-  tab=product.deployed?0:2;
+  tab=product.deployed&&!isRole("operator")?0:2;
   sidebar();
   document.body.classList.remove("open");
   render();
-  if(product.deployed) await query();
+  if(product.deployed&&!isRole("operator")) await query();
 }
 async function query() {
   result=null;
@@ -98,7 +112,7 @@ function render() {
   main.innerHTML=`<div class="producthead"><div class="mark ${symbol(p)}">${icon(symbol(p))}</div>
   <div class="heading"><div class="flex"><h1>${esc(title(p))}</h1>${p.deployed?tag("已发布"):tag("已停用","gray")}<code id="product-version">v${esc(p.version)}</code></div>
   <div class="mono">${esc(p.name)}<button data-action="copyid" class="bare" aria-label="复制产品标识">${icon("copy")}</button></div></div></div>
-  <div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>
+  ${isRole("admin")?`<div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>`:"<br>"}
   ${[workbench,contracts,versions,integration][tab]()}`;
   if(busy) {
     for(const button of main.querySelectorAll("button:not(.tabs button):enabled")) {
@@ -116,8 +130,8 @@ function workbench() {
     <label>业务日期 <small>${esc(p.day)}</small><input type="date" id="day" max="2026-12-16" value="${esc(params[p.day])}"></label>
     <label>${p.role==="project_reader"?"部门编码":"站点编码"} <small>${esc(p.scope)}</small>
     <select id="scope" aria-label="查询范围">${p.grants.map(g=>`<option ${scope===g?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
-    ${p.builtin?`<div class="line"></div><div class="flex"> <b>模拟场景</b> <span class="spacer"></span>${scenario!=="normal"?btn("restore","恢复正常","bare link","refresh"):tag("仅限沙箱","gray")}</div>
-    <div class="scenarios">${Object.entries(scenes).map(([k,v])=>btn("scene-"+k,v,scenario===k?"chosen":"")).join("")}</div>`:'<p>自建产品使用导入的样本与清单，不提供故障模拟。</p>'}
+    ${p.builtin&&isRole("admin")?`<div class="line"></div><div class="flex"> <b>模拟场景</b> <span class="spacer"></span>${scenario!=="normal"?btn("restore","恢复正常","bare link","refresh"):tag("仅限沙箱","gray")}</div>
+    <div class="scenarios">${Object.entries(scenes).map(([k,v])=>btn("scene-"+k,v,scenario===k?"chosen":"")).join("")}</div>`:isRole("consumer")?"<p>当前授权仅限此产品和范围。</p>":"<p>自建产品使用导入的样本与清单，不提供故障模拟。</p>"}
     ${btn("run","运行查询","primary wide","run")}
     </section><div class="stack">${decision(result,unit(p),p.column)}${evidence(result)}</div></div>
     ${recent()}`;
@@ -133,7 +147,7 @@ function decision(r,unit,column) {
       `<h2>${message}</h2><p>${r.status==="NOT_READY"?"请核对上游清单与发布状态，未就绪时不能判定为零。":r.rule?"请检查规则 "+esc(r.rule)+"，本次不返回指标。":"本次不返回指标，请核对授权和输入后重新运行。"}</p>`}
     <div class="timing">${icon("clock")}${esc(r.duration_ms)} ms</div></section>`;
 }
-const rules={manifest:"批次清单就绪",validProject:"项目字段完整性",uniqueProject:"项目唯一性",uniqueRows:"记录唯一性",distinctEvents:"通行事件唯一性",reconcile:"清单数量对账",reconcileEvents:"清单数量对账",singleRow:"输出契约",oneMetric:"输出契约"};
+const rules={suite:"隔离测试",metric:"业务预期值",manifest:"批次清单就绪",validProject:"项目字段完整性",uniqueProject:"项目唯一性",uniqueRows:"记录唯一性",distinctEvents:"通行事件唯一性",reconcile:"清单数量对账",reconcileEvents:"清单数量对账",singleRow:"输出契约",oneMetric:"输出契约"};
 function evidence(r) {
   const checks=r?.checks||[];
   return `<section class="panel evidence"><div class="flex"><h2>${icon("shield")}检查证据</h2>
@@ -162,12 +176,14 @@ function versions() {
   const p=product, rows=catalog.versions.filter(v=>v.name===p.name);
   const changes=catalog.history.filter(v=>v.name===p.name);
   return `<section class="panel"><div class="flex wrap"><h2>${icon("box")}版本管理</h2><span class="spacer"></span>
-    ${p.builtin?"":btn("revise","创建新版本","primary","add")}
+    ${p.builtin||!isRole("admin")?"":btn("revise","创建新版本","primary","add")}
     ${p.deployed?btn("disable","停用产品","danger"):""}
     ${!p.deployed||new Set(changes.filter(x=>x.version).map(x=>x.version)).size>1?btn("rollback","回滚版本"):""}</div>
+    ${isRole("admin")?compareSelector(rows):""}
     <div class="scroll"><table><thead><tr><th>版本</th><th>状态</th><th>SHA-256</th></tr></thead><tbody>
     ${rows.map(v=>`<tr><td>v${esc(v.version)}</td><td>${v.deployed?tag("已发布"):tag("未启用","gray")}</td><td>${code(v.sha256)}</td></tr>`).join("")}</tbody></table></div></section>
-    <section class="panel"><h2>${icon("clock")}部署记录</h2>${changes.map(v=>`<p>${code(v.happened+" UTC")}　${({disable:"停用",rollback:"回滚",activate:"发布"})[v.action]}　${esc(v.version)}</p>`).join("")}</section>`;
+    ${reviewHistory(p.name)}
+    <section class="panel"><h2>${icon("clock")}部署记录</h2>${changes.map(v=>`<p>${code(v.happened+" UTC")}　${({disable:"停用",rollback:"回滚",activate:"发布"})[v.action]}　${esc(v.version)}　${esc(v.actor||"")}</p>`).join("")}</section>`;
 }
 function integration() {
   const p=product;
@@ -192,14 +208,15 @@ function drawWizard(){
   const steps=["定义指标","导入样本","确认口径","试跑预览"];
   let content="";
   if(step===0){
-    content=`<div class="flex wrap"><h2>选择起点</h2><span class="spacer"></span>${btn("project","项目延期数",wizard.profile==="project"?"chosen":"")}${btn("station","收费站通行量",wizard.profile==="station"?"chosen":"")}</div>
-    <p>可直接编辑样例，或读取本机文件。支持单表 SQLite COUNT(*)，用两个命名参数限定日期和范围。</p>
+    content=`<div class="flex wrap"><h2>选择起点</h2><span class="spacer"></span>${btn("blank","从 SQL 创建")}${btn("project","项目延期数")}${btn("station","收费站通行量")}</div>
+    <p>填写查询 SQL 和表结构 DDL 即可开始。解析时会为留空的标识、口径和唯一键提供建议。支持单表 SQLite COUNT(*)，用两个命名参数限定日期和范围。</p>
     <div class="pair">${field("name","产品标识")}${field("version","产品版本")}</div>
     ${field("purpose","指标名称与口径")}
     <div class="pair">${field("sql","查询 SQL",true,true)}${field("ddl","表结构 DDL",true,true)}</div>
-    <p>DDL 仅解析列定义。可用 DATE、TEXT、INTEGER 和 NOT NULL。</p>`;
+    <p>DDL 仅解析列定义。可用 DATE、TEXT、INTEGER 和 NOT NULL。</p>${assistantPanel()}${editorTools()}`;
   } else if(step===1){
     content=`<h2>${icon("table")}确认字段映射</h2>
+    <p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}。如需修改标识或口径，请返回上一步。</p>
     <div class="lineage"><div>事实表<b>${esc(mapping.table)}</b>${code(mapping.columns.join(", "))}</div>${icon("arrow")}<div>请求参数<b>${esc(mapping.day.join(" → :"))}</b>${code(mapping.scope.join(" → :"))}</div>${icon("arrow")}<div>输出指标<b>${esc(mapping.column)}</b>非负整数</div></div>
     <p>请只使用合成或脱敏 CSV，列名和顺序需与上方映射一致。更改样本会清空清单，请最后提供独立清单。</p>
     <div class="pair">${field("csv","样本数据 CSV",true,true)}${field("manifest","独立批次清单 CSV",true,true)}</div>
@@ -208,21 +225,26 @@ function drawWizard(){
     content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${esc(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
     <div class="pair">${field("unique","唯一键")}${field("ready","清单就绪状态")}${field("day","试跑日期")}${field("scope","试跑范围")}</div>
     <p>${wizard.profile==="project"?"部门 D01–D08":"站点 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
+    ${expectedInput()}
     <pre>${esc(wizard.sql)}</pre>
     <label class="confirm"><input type="checkbox" aria-label="口径与依据已确认" id="confirmed">我已确认统计口径、唯一键与清单来源，了解缺少独立清单时不能发布。</label>`;
   } else {
     content=`<div class="flex wrap"><h2>${icon("box")}${esc(wizard.name)} · v${esc(wizard.version)}</h2><span class="spacer"></span>${tag("草案 · 校验通过","blue")}</div>
     <div class="grid preview">${decision(preview.result,"条",mapping.column)}${evidence(preview.result)}</div>
-    <h3>DPS 文件预览</h3>${Object.entries(preview.files).map(([name,text])=>`<details><summary>${esc(name)}</summary><pre>${esc(text)}</pre></details>`).join("")}
+    ${diagnostics()}${testsPanel()}${reviewSummary()}
+    <h3>DPS 文件预览</h3>${filePreview(preview.files)}
     <p>ZIP 只包含定义和查询。发布会将样本保存在本机的独立 SQLite 沙箱，并对最终候选版本重新试跑。</p>`;
   }
-  main.innerHTML=`<div class="flex"><h1>新建数据产品</h1><span class="spacer"></span>${btn("cancel","退出向导","bare","no")}</div>
+  main.innerHTML=`<div class="flex wrap editor-heading"><h1>${draftRef?"编辑草稿":"新建数据产品"}</h1><small id="saved">${dirty?"未保存":draftRef?"已保存 · r"+draftRef.revision:""}</small>
+    <span class="spacer"></span><span id="duplicate" ${draftRef?"":"hidden"}>${btn("duplicate","另存为副本","bare link")}</span>
+    ${btn("save","保存草稿","","folder")}${btn("cancel","退出向导","bare","no")}</div>
     <div class="steps">${steps.map((s,i)=>`<div class="${i<=step?"done":""}"><b>${i<step?icon("ok"):i+1}</b>${s}</div>`).join("")}</div>
     <section class="panel wizard">${content}<div class="actions">
     ${step?btn("back","上一步"):""}<span class="spacer"></span>
-    ${step===3?btn("export","导出草案","","down")+(preview.proof?btn("review","审核发布","primary"):""):btn("next",["解析 SQL","确认字段映射","验证并试跑"][step],"primary","arrow")}</div></section>`;
+    ${step===3?btn("export","导出草案","","down")+(preview.proof?(isRole("developer")?btn("team-submit","提交审核","primary"):btn("review","审核发布","primary")):""):btn("next",["解析 SQL","确认字段映射","验证并试跑"][step],"primary","arrow")}</div></section>`;
 }
 function saveForm() {
+  if($("#expected"))expectation=$("#expected").value.trim();
   for(const k of Object.keys(wizard)) {
     const el=document.getElementById(k);
     if(el&&!el.closest("dialog")) wizard[k]=k==="confirmed"?el.checked:el.value;
@@ -230,27 +252,25 @@ function saveForm() {
 }
 function modal(heading,content,action,caption) {
   dialog.innerHTML=`<h2>${esc(heading)}</h2>${content}<div class="actions">${btn("close",action?"取消":"知道了")}${action?btn(action,caption,"primary"):""}</div>`;
-  if(action==="publish")dialog.querySelector('[data-action="publish"]').disabled=true;
+  if(action==="publish"||action==="reject")dialog.querySelector("[data-action="+action+"]").disabled=true;
   dialog.showModal();
 }
 async function preset(profile) {
-  wizard=await api("sample",{profile});
-  wizard.confirmed=false;
-  step=0;
-  document.body.classList.remove("open");
-  sidebar();
-  render();
+  enterEditor(await api("sample",{profile}));
 }
 async function act(button) {
   const a=button.dataset.action;
+  if((button.dataset.product || ["team-members","team-queue","team-logout","monitor","studio","cancel","blank","new","project","station"].includes(a))&&!canLeave())return;
+  if(a?.startsWith("team-"))return teamAction(a);
+  if(a==="monitor"||a?.startsWith("ops-"))return monitorAction(a);
   if(button.dataset.product) return select(button.dataset.product);
   if(button.dataset.trace) {
     await navigator.clipboard.writeText(button.dataset.trace); return toast("已复制完整追踪 ID");
   }
   if(a==="login"){key=$("#secret").value.trim();return refresh();}
   if(a==="toggle") return document.body.classList.toggle("open");
-  if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「新建数据产品」可编辑两套样本。数据仅保存在本机。控制台的密钥与消费令牌分开管理。</p>`);
-  if(a==="close")return dialog.close();
+  if(a==="help")return modal("使用指南",`<p>从左侧选择产品，输入日期与授权范围后运行查询。只有 OK 才能引用数字，未就绪不能视为零。</p><p>内置示例支持迟到、缺失和对账异常。切换场景后运行查询，点击「恢复正常」回到当前范围的原始数据。</p><p>选择「运行监控」查看正式调用与质量异常，按授权范围读取已有健康观测。</p><p>选择「Studio 工作台」可从 SQL 制作产品、管理草稿。可选本机模型仅接收需求与表结构。控制台的密钥与消费令牌分开管理。</p>`);
+  if(a==="close"){candidate=null;return dialog.close();}
   if(a==="copyid"||a==="copy"){
     await navigator.clipboard.writeText(a==="copyid"?product.name:button.closest("section").querySelector("pre").textContent);
     return toast("已复制");
@@ -259,31 +279,35 @@ async function act(button) {
   if(a==="restore"){scenario="normal";return query();}
   if(a==="run") return query();
   if(a==="new"||a==="project"||a==="station")return preset(a==="station"?"station":"project");
-  if(a==="cancel")return select(product.name);
+  if(a==="cancel")return studio();
+  if(["cases","report","fix","locate","rewrite"].includes(a))return testAction(a);
   if(a==="next"){
     saveForm();
-    if(step===0)mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});
-    if(step===2)preview=await api("preview",{spec:wizard});
+    if(step===0){
+      if(!wizard.name||!wizard.purpose||!wizard.unique)await proposeDraft();
+      mapping=await api("inspect",{sql:wizard.sql,ddl:wizard.ddl});
+    }
+    if(step===2)preview=await api("preview",{spec:wizard,expected:expectedValue()});
     step++;
     render();window.scrollTo(0,0);return;
   }
   if(a==="back"){saveForm();step--;return render();}
-  if(a==="export"){
-    const blob=await api("export",{spec:wizard});
+  if(a==="export"||a==="draft-zip"){
+    const blob=await api(a,a==="export"?{spec:wizard}:proposalInput());
     const link=document.createElement("a");
     link.href=URL.createObjectURL(blob);link.download=wizard.name+"-"+wizard.version+".zip";link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);return;
   }
-  if(a==="review") return modal("审核发布",`<p>${esc(wizard.name)} · v${esc(wizard.version)}</p><pre>${esc(wizard.sql)}</pre><p>唯一键 ${code(wizard.unique)} · 清单 ${code(wizard.ready)} · 试跑范围 ${code(wizard.scope)}</p>
-    <label class="confirm"><input id="reviewed" type="checkbox" aria-label="已审核当前版本">已审核当前版本并同意在本地沙箱激活。已有同版本不可覆盖。</label>`,"publish","确认发布");
+  if(["review","compare","edit-review","view-diff","return","reject"].includes(a))return reviewAction(a);
   if(a==="publish"){
     if(!$("#reviewed").checked)return toast("请先审核当前版本");
-    const info=await api("publish",{spec:wizard,proof:preview.proof,reviewed:true});
+    const info=await api("publish",{spec:wizard,proof:preview.proof,reviewed:true,expected:expectedValue(),accept_breaking:$("#breaking")?.checked===true});
     specs.set(info.name+"@"+info.version,{...wizard});
     dialog.close();$("#filter").value="";await refresh(info.name);toast("产品已在本地发布");return;
   }
   if(a==="revise"){
     const prior=specs.get(product.name+"@"+product.version);
+    resetEditor();
     if(prior) wizard={...prior};
     else {
       wizard=await api("sample",{profile:product.role==="project_reader"?"project":"station"});
@@ -300,13 +324,17 @@ async function act(button) {
     await api(a.slice(8),{name:product.name,version:product.deployed?product.version:null});
     dialog.close();return refresh(product.name);
   }
+  return studioAction(a);
 }
 async function perform(task) {
   if(busy)return;
   busy=true;document.body.setAttribute("aria-busy","true");
+  const controls=main.querySelectorAll(".wizard input,.wizard textarea,.wizard select,.ops-tools select:enabled");
+  for(const el of controls)el.disabled=true;
   try {await task();}
   catch(e){if(dialog.open)dialog.close();toast(e.message);}
   finally{
+    for(const el of controls)el.disabled=false;
     for(const button of main.querySelectorAll("button[data-pending]")) {
       button.disabled=false;
       delete button.dataset.pending;
@@ -326,26 +354,38 @@ document.addEventListener("click", e=>{
   perform(()=>act(b));
 });
 function invalidateEvidence(id) {
-  if(!wizard)return;
-  if(id==="ddl"){wizard.csv="";wizard.manifest="";}
+  if(id==="expected"&&$("#confirmed"))$("#confirmed").checked=false;
+  if(!wizard||!Object.hasOwn(wizard,id)||id==="confirmed")return;
+  if(id!=="csv"&&id!=="manifest")markChanged();
+  if(id==="ddl"){wizard.csv="";wizard.manifest="";if($("#ddl").value!==wizard.ddl)$("#unique").value="";}
   if(id==="csv")$("#manifest").value="";
 }
 document.addEventListener("input",e=>invalidateEvidence(e.target.id));
 document.addEventListener("change",e=>{
   const el=e.target;
-  if(el.id==="reviewed")dialog.querySelector('[data-action="publish"]').disabled=!el.checked;
+  if(el.matches("#ops-product,#ops-version,#ops-hours"))return perform(changeMonitor);
+  if(el.id==="provider")providerHint();
+  if(el.id==="reviewed"||el.id==="breaking"){
+    dialog.querySelector(".actions .primary").disabled=!$("#reviewed").checked||$("#breaking")?.checked===false;
+  }
+  if(el.id==="reason")dialog.querySelector(".actions .primary").disabled=!el.value;
   if(el.dataset.file&&el.files[0])perform(async()=>{
     if(el.files[0].size>512000) throw Error("文件过大，请选择更小的样本");
     document.getElementById(el.dataset.file).value=await el.files[0].text();
     invalidateEvidence(el.dataset.file);
     el.value="";
   });
-  if(!wizard&&(el.id==="day"||el.id==="scope")){
+  if(!library&&!wizard&&(el.id==="day"||el.id==="scope")){
     params[product[el.id]]=el.value;result=null;render();
   }
 });
 $("#secret").onkeydown=e=>{if(e.key==="Enter")$('[data-action="login"]').click();};
 $("#filter").oninput=sidebar;
+$("#monitor").insertAdjacentHTML("afterbegin",icon("pulse"));
+$("#studio").insertAdjacentHTML("afterbegin",icon("table"));
+$("#queue").insertAdjacentHTML("afterbegin",icon("shield"));
+$("#members").insertAdjacentHTML("afterbegin",icon("settings"));
+dialog.addEventListener("cancel",e=>{if($("#issued-key"))e.preventDefault();});
 $("#toggle").innerHTML=icon("menu");
 $(".search").insertAdjacentHTML("afterbegin",icon("search"));
 $('[data-action="new"]').insertAdjacentHTML("afterbegin",icon("add"));

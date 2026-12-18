@@ -4,8 +4,8 @@ from datetime import date
 from pathlib import Path
 import sqlite3
 
-from .executor import execute
-from .loader import compile_draft
+from dpr.contracts import compile_draft
+from dpr.runtime import execute
 
 
 def build(folder: Path):

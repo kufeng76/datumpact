@@ -1,4 +1,4 @@
-# DatumPact Runtime · 交付记录
+# DatumPact · 交付记录
 
 ## 2026-12-18 · P2 已有 SQL 接入评估与版本复用
 
@@ -222,8 +222,331 @@ uv run --offline --locked --extra lab python tools/ci.py --m4
 
 独立评审复查后确认原五项在本机预览范围内关闭，运行 `tests.test_m4_review` 六项通过。主流程运行 `uv sync --locked --extra lab` 和 `uv run --offline --locked --extra lab python tools/ci.py --m4` 得到 88 项通过，参考与正式各 24/24，库存 3/3，REST 与 MCP 6/6，Chromium 全流程及两套真实引擎的合成数据集成通过。MySQL 取消 457.6 毫秒，服务端超时计数加一。两者读会话均归零，各 20 次顺序调用意外失败均为 0，MySQL 和 Doris 的 P95 分别为 38.41 和 76.80 毫秒。扫描量与上表一致。
 
-原 M4 记录是发布前的阶段结果。版本发布信息以 [GitHub 预览页](https://github.com/kufeng76/datumpact-runtime/releases/tag/v0.1.0a3) 为准。托管工作流覆盖单元测试和 M1 至 M3，Docker 集成由本机执行。慢速分包、并发 DDL、Doris 服务端取消与真实业务环境仍未验证。下一步只准备受控试点材料，不开放远程连接。
+原 M4 记录是发布前的阶段结果。版本发布信息以 [GitHub 预览页](https://github.com/kufeng76/datumpact/releases/tag/v0.1.0a3) 为准。托管工作流覆盖单元测试和 M1 至 M3，Docker 集成由本机执行。慢速分包、并发 DDL、Doris 服务端取消与真实业务环境仍未验证。下一步只准备受控试点材料，不开放远程连接。
 
 ### 发布候选的托管回归
 
-第一次推送的候选 1beb5e2 在 [Ubuntu Python 3.12 的浏览器任务](https://github.com/kufeng76/datumpact-runtime/actions/runs/50053388517/job/154305299919) 中等待“回滚版本”超时。用 Playwright 暂留发布后自动查询的响应，复现查询期间点击“版本管理”被丢弃。改为允许即时切换本地标签，保留操作串行保护，查询完成后继续显示所选页面。回归在真实查询返回前后分别断言回滚按钮可见，并沿用实际回滚和 REST 复查。本机连续三次通过，未延长超时、跳过原有流程或调整参考基线。最终托管结果见对应发布提交的 Actions。
+第一次推送的候选 1beb5e2 在 [Ubuntu Python 3.12 的浏览器任务](https://github.com/kufeng76/datumpact/actions/runs/50053388517/job/154305299919) 中等待“回滚版本”超时。用 Playwright 暂留发布后自动查询的响应，复现查询期间点击“版本管理”被丢弃。改为允许即时切换本地标签，保留操作串行保护，查询完成后继续显示所选页面。回归在真实查询返回前后分别断言回滚按钮可见，并沿用实际回滚和 REST 复查。本机连续三次通过，未延长超时、跳过原有流程或调整参考基线。最终托管结果见对应发布提交的 Actions。
+
+## 2026-12-17 · M5.1 → M6.1 → M5.2 本地开发验收
+
+基于 main 的 be3cd0d（v0.1.0a3），初始工作区干净。使用 Apple Silicon 本机、独立临时虚拟环境和合成数据，先执行 `uv sync --locked` 与 `uv run --locked python tools/ci.py`，88 项通过。未改锁文件、参考程序、原断言、样例、许可或远端。未提交或发布。参见 [Studio 指南](07-Studio.md) 和 [PR 草稿](PR-Studio.md)。
+
+| 交付 | 先复现与修复 | 最终覆盖 |
+|---|---|---|
+| M5.1 | 缺少通用构建接口，定制名称未带入预览，无样本 ZIP 接口初始返回 400 | 入库单变体自动提取参数、唯一键候选、编译五份 DPS、下载 draft，拒绝歧义、越权、额外参数、写入和范围绕过 |
+| M6.1 | 草稿操作初始为未知操作，浏览器找不到工作台。另复现更改清单状态后确认勾选保留，已清除过期确认 | 目录筛选、编辑、重开、删除、冲突拒绝、重启、消费端不可见、清除样本与确认、手机布局 |
+| M5.2 | 辅助接口及浏览器入口缺失 | 离线句式、可替换 Provider、固定回环 Ollama、结构化响应校验、异常拒绝、取消与采用、缺清单禁止发布 |
+
+### 最终复验
+
+项目根目录执行，使用已缓存的锁定依赖、Chromium 和 M4 镜像。不同 Python 版本分别设置独立的 UV_PROJECT_ENVIRONMENT。M3 命令已包含 Studio 和离线助手，M4 包含 M3。模型验收为额外显式步骤。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked --extra lab python tools/browser_m3.py --with-model
+```
+
+- CPython 3.11.14、3.12.12 分别运行 --m3，3.13.12 运行 --m1 和 --m4，均退出 0。最终 101 项测试通过，较起点新增 13 项。参考及正式各 24/24、各 6 份标准文件，库存 3/3，REST + MCP 6/6，原 Chromium 向导、版本回滚和 Studio 流程通过。Starlette 对当前锁定的 TestClient/httpx 组合发出弃用提示，未改依赖。
+- Browser 插件不可用，按仓库流程用 Playwright Chromium 访问 127.0.0.1 临时端口。1440×960 与 390×844 检查页面标题、目录、搜索与状态、编辑器、建议弹窗、按钮和换行。无空白页、错误遮罩、横向溢出或新流程控制台报错。原有视觉体系保留。无其他浏览器或真机结论。
+- 实际本机 Ollama qwen3.8:27b 根据合成需求建议按仓库统计 phase 为 OK 的入库单。浏览器确认建议后缺清单返回 NOT_READY，无发布按钮。提供两行样本和独立应到数 2，试跑通过，模拟人工审核激活后页面与 REST 均为 1。另用本机模型生成执行中且计划日期早于业务日的条件，项目样本试跑为 2。只说明这些输入通过，模型可能遗漏或误解其他业务条件。
+- 本机 Docker MySQL 8.0.45 和 Doris 2.1.9 输出 PASS M4 all。MySQL 服务端超时计数加一，457.9 ms 返回。两种引擎读会话归零，20 次顺序请求各 0 次意外失败，P95 分别 61.44 和 74.89 ms。检查无遗留本轮容器或网络。此项为原 M4 路径回归，Studio 新建产品仍只发布至 SQLite 沙箱。
+- 已执行 node --check 检查两个脚本，git diff --check 通过。没有运行托管 Actions、企业身份、生产负载或客户库验证。
+
+### 限制及下一步
+
+只支持单机受信管理员、受限单表 COUNT 与已有沙箱权限类型。草稿数据库含明文定义，不能存放秘密。模型默认关闭，仅配置本机可信推理服务，未接入云端。清单独立性与业务口径需人工确认。下一步可依据试用反馈排期 M5.3 测试辅助、M6.2 版本对比和业务审核，真实试点仍需授权。
+
+## 2026-12-17 · M5.3 自动测试与修复、M6.2 版本对比与审核
+
+本轮保留 main be3cd0d 上轮未提交的 Studio 差异。使用本机临时环境，先执行 `uv sync --locked`、`uv run --locked python tools/ci.py`，起点为 101 项测试通过。使用已有依赖缓存、Chromium、Docker 镜像和本机 Ollama。未更改原测试断言、参考基线、依赖、版本、许可或远程配置。仅限合成数据。详见 [操作指南](07-Studio.md) 与 [本地 PR 草稿](PR-Studio.md)。
+
+### 完成和复现
+
+| 阶段 | 先观察到的问题 | 修复与证据 |
+|---|---|---|
+| M5.3 | 试跑无场景报告、诊断或独立预期值。故障注入后仍获取审核凭证 | 根据编译计划生成 9 个隔离场景，复用执行器核对状态、阶段、规则和数据边界。另可填独立预期值，测试异常或业务不符均阻断。支持 JSON 报告、定位输入、显式修复日期格式及辅助重写 SQL |
+| M6.2 | 审核弹窗只有候选 SQL，不能对比旧版。输出变化无额外确认，停用后可切换授权属性 | 对比 8 类定义与前后摘要，拒绝身份属性切换及重版，接口变化需额外确认。支持按原因退回、作废旧凭证、重新试跑、审核与历史对比。批准记录、最终结果复核与部署在目录事务内完成 |
+| 复核 | 隔离测试全过时，报告缺少原样本失败状态。停用后损坏的部署引用可能被识别为首次发布 | 报告区分 trial 与用例结果，携带草案摘要。历史基准不存在或摘要不符时拒绝对比或审核。另验证回滚后基准、旧凭证与最终数字不符时的事务回退 |
+
+### 验收命令与结果
+
+每个 Python 版本使用独立的 UV_PROJECT_ENVIRONMENT。下列步骤在项目根目录运行，基础环境与 M4 环境的复现要求见 [M4 指南](06-M4.md)。浏览器命令可追加 `--screens` 和工作区外的截图目录。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked --extra lab python tools/browser_m3.py --with-model
+```
+
+- M5.3 首轮 --m3 为 106 项通过。最终 CPython 3.11.14、3.12.12 的 --m3 和 3.13.12 的 --m1、--m4 均退出 0，各 116 项通过，较起点新增 15 项。参考与正式各 24/24、6 份标准文件，库存 3/3，REST 与 MCP 6/6。保留既有 Starlette TestClient/httpx 弃用提示。三个 JS 文件通过 node --check，git diff --check 通过。
+- 当前环境无 Browser 插件，使用仓库 Playwright Chromium 访问临时 127.0.0.1 端口。验证 1440×960 桌面和 390×844 手机视口。页面标题、内容渲染、控制台、截图和交互均通过。自动测试覆盖日期修复、独立预期不符隐藏指标、重新核验 10/10、下载脱敏报告。版本 1.0.0 试跑为 2，1.1.0 更改口径后为 3。完成退回、修改、重新试跑、确认发布、查看决定和历史对比，另验证不兼容变更确认按钮。无新流程页面错误、横向页面溢出或异常遮罩。
+- 本机 qwen3.8:27b 真实浏览器验收退出 0。先回归 M5.2，再对入库单故意去掉过滤条件，独立预期 1 阻断发布。修复请求只带需求、DDL、提供方选项和沙箱类型。模型建议补回 phase 为 OK 的条件，显式采用后版本 1.0.1、清单、样本与预期保持，重新核对并试跑为 1，测试 10/10。未发布该修复候选。
+- Docker 实验输出 PASS M4 all。MySQL 8.0.45 超时 456.8 ms，服务端超时计数加一。MySQL 和 Doris 2.1.9 均回收全部读会话，20 次顺序请求各 0 次意外失败，P95 分别为 55.44 和 65.05 ms。无遗留实验容器或网络。这是原 M4 路径回归，不能推导生产容量或客户场景表现。
+
+### 边界和下一步
+
+只在本地受信单管理员 Studio 对受限 SQLite COUNT 产品启用。自动测试不证明业务定义正确，业务预期值、清单独立性与模型建议仍需人工核验。审核记录不提供企业身份分离或外部防篡改能力。未运行托管 Actions、其他浏览器、真实客户试点或生产部署。后续可独立评估 M6.3 运行监控和 M6.4 多角色协作。保留本地差异，未提交、推送或发布。
+
+## M6.3 · 运行监控与质量运营（2026-12-17，本地未发布）
+
+沿用 M5.1 至 M5.3、M6.1 至 M6.2 的本地开发目录。修改前锁定同步和默认 CI 通过，116 项测试，参考与正式各 24/24，库存 3/3。未改原参考程序、断言、依赖、锁文件或版本号。参见 [操作说明](07-Studio.md#m63--运行监控与质量运营) 和 [本地 PR 草稿](PR-Studio.md)。
+
+### 交付与复核
+
+| 范围 | 结果 |
+|---|---|
+| 监控概览 | 复用 events.sqlite。按产品、版本和 1 小时、24 小时、7 天窗口统计调用、成功率、平均及 P95 耗时、趋势与各状态分布。单次读取使用同一 SQLite 快照，翻页固定截止时间 |
+| 质量运营 | 批次未就绪、质量检查失败和输出异常按产品、版本、阶段、状态、规则聚合。支持查看记录、按追踪 ID 查找、逐条确认和复查待确认列表。独立记录首次确认时间，原追踪、质量判定和健康观测不变 |
+| 健康与授权 | 仅管理员可查看监控。读取观测复用消费端授权，按当前版本、来源绑定、日期和范围隔离，不访问业务库。来源绑定未经审核发生变化时返回 SOURCE_UNAVAILABLE，重新审核激活后新绑定无观测时返回 UNKNOWN |
+| 先失败后修复 | 初始接口返回未知操作，浏览器无监控入口。补测发现时间浮点换算将整 5 分钟边界放在前一段，改用 UTC 原始时间戳比较，相隔 1 微秒的测试通过。手机再次点当前菜单未收起侧栏，修复后新增回归通过 |
+
+### 验收命令与证据
+
+在仓库根目录使用独立 UV_PROJECT_ENVIRONMENT。基础环境先执行锁定同步。M4 依照[本地实验指南](06-M4.md)运行，模型路径额外使用本机已经安装的模型。浏览器命令可追加 `--screens` 和工作区外目录。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+PYTHONPATH=src uv run --locked python -m unittest tests.test_monitor
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked --extra lab python tools/browser_m3.py --with-model
+for script in src/dpr/web/*.js; do node --check "$script"; done
+git diff --check
+```
+
+- 新增 9 项独立测试通过，含旧事件库升级、空窗口、模拟排除、权限、脱敏、时间和版本边界、分页、分类、确认幂等性与重启。CPython 3.11.14、3.12.12 的 --m3 和 3.13.12 的 --m1、--m4 全部退出 0，各 125 项通过。参考与正式各 24/24、6 份标准文件，库存 3/3，双协议 6/6。保留 Starlette TestClient 使用 httpx 的既有弃用提示。四份 JS 语法检查及差异空白检查通过。
+- 使用仓库 Playwright 驱动 Chromium 访问临时回环端口，无专用 Browser 插件。桌面 1440×960、手机 390×844 通过，检查页面标题和地址、状态分布、按版本过滤、翻页、健康读取及切换范围清空旧显示、规则定位、追踪详情、确认和再次触发。无监控页面错误、外部请求或页面横向溢出。带截图的验收中，部门产品记录 20 次，成功 17 次，授权拒绝 1 次，质量异常 2 次。确认对账失败并再次调用后总数 21，质量异常 3，待确认 2。
+- 在一次性工作区另做合成数据量检查。用 100000 条追踪，每秒一条、每十条一次 OUTPUT_INVALID，耗时循环 0 至 99 毫秒。7 天窗口核对 90% 成功率、10000 条待确认、平均 49.5 毫秒、P95 为 94 毫秒、首屏 10 条。单次本机报表计算 192.9 毫秒，仅作正确性抽查。
+- 本机 qwen3.8:27b 的生成建议、缺清单阻断和修复复验通过。累计 M4 实验通过，MySQL 8.0.45 超时 457.5 毫秒且服务端超时计数增加 1。MySQL、Doris 2.1.9 各 20 次意外失败为 0，P95 分别为 37.37 和 64.22 毫秒，读会话归零，无遗留实验容器和网络。均为已有路径回归，M6.3 本身不依赖模型或容器。
+
+### 边界和下一步
+
+限可信本地单管理员、已有正式查询追踪和被动观测。没有后台探测、外部通知、自动修复、事件过期清理或跨用户责任分派。仅用合成数据，未做客户环境、生产容量、其他浏览器或托管 Actions 验证。下一步可独立评估 M6.4 多角色协作和确认权限。未提交、推送或发布。
+
+## M6.4 · 多角色协作与权限管理（2026-12-17，本地未发布）
+
+保留此前 M5.1 至 M6.3 的本地改动。开发前锁定同步和默认 CI 通过，125 项，参考及正式各 24/24，库存 3/3。未改原参考程序、断言、依赖、锁文件或版本号。使用步骤与权限表见[多角色指南](08-Team.md)，评审和回退注意事项见[本地 PR 草稿](PR-Studio.md)。
+
+### 交付与先失败后修复
+
+| 范围 | 复核结果 |
+|---|---|
+| 成员授权 | 首轮 8 项新测试因缺少成员操作而失败。新增独立随机密钥、服务端摘要校验、授权修订保护、角色变更时重签、撤销和变更记录。成员密钥不能调用 REST，原消费令牌不能管理控制台 |
+| 开发与审核 | 草稿按成员隔离，试跑凭证绑定提交人和授权修订。待审候选保存在服务内存，审核者只能查看定义和验证摘要、批准或退回。验证已撤回、过期基准、越权或重放均不能发布。两位审核者并发决定只有一次成功，批准和发布沿用同一事务 |
+| 消费与运维 | 消费查询限定单个产品和范围，并再次核对宿主授权。越权响应无 data。运维可监控、确认、停用及回滚，不能查询业务指标。复核发现旧记录缺少操作人，新增部署归属和首次确认人，验证重复确认不会覆盖 |
+| 兼容与界面 | 验证旧草稿和旧审核表升级、成员重启保留、待审重启清除。浏览器初始缺少成员入口。桌面和手机验收补充五个独立会话。手机页头一度截断名称，缩短小屏导航后新增宽度断言和完整 Chromium 回归均通过 |
+
+### 实测命令与结果
+
+各 Python 版本使用独立 UV_PROJECT_ENVIRONMENT。本地实验和模型回归使用已缓存的合成实验环境。浏览器命令可追加 `--screens` 和工作区外目录。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+PYTHONPATH=src uv run --locked python -m unittest tests.test_team tests.test_monitor tests.test_version_review
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked --extra lab python tools/browser_m3.py --with-model
+uv run --offline --locked --extra lab python tools/browser_m3.py
+for script in src/dpr/web/*.js; do node --check "$script"; done
+git diff --check
+```
+
+- 新增 11 项测试。权限、监控和审核专项合计 29 项通过。CPython 3.11.14、3.12.12 的 --m3 和 3.13.12 的 --m1、--m4 均退出 0，各 136 项通过。参考和正式各 24/24、6 份标准文件，库存 3/3，REST 与 MCP 6/6。保留已有 Starlette TestClient/httpx 弃用提示。五份 JS 语法、已跟踪和新增文件的空白检查通过。
+- 采用仓库 Playwright Chromium 访问临时回环端口。1440×960、390×844 验证五个独立上下文。管理员为四角色授权，消费成员只能选择 D06，实测指标为 0。开发提交 team.overdue，业务审核按口径退回、开发重新试跑提审、审核批准，运维刷新后看到版本操作。管理员撤销消费权限，原标签页再次查询收到预期的 403 并退回登录，运维主动退出。无意外页面错误、外部请求或横向溢出。
+- 本机 qwen3.8:27b 生成和修复两条回归路径通过。MySQL 8.0.45 超时 457.0 毫秒，服务端超时计数加一。MySQL 与 Doris 2.1.9 各 20 次顺序请求，意外失败均为 0，P95 分别为 38.50 和 61.11 毫秒，读会话归零。实验容器和网络已回收。均为既有路径回归，成员协作不依赖模型或 Docker。
+
+### 限制与下一步
+
+仅限可信本机和合成数据。管理员保留原有直接发布能力。成员密钥跨启动有效，可重签或撤销。待审内容随服务退出而清除，需要重新试跑。未做生产、客户、其他浏览器或托管 Actions 验证。下一步可按试点需要评估强制职责分离、企业身份接入和待审持久化。保留本地差异，未提交、推送或发布。
+
+## 第一阶段 · DatumPact 品牌与仓库统一（2026-12-18）
+
+项目和仓库名统一为 `datumpact`，产品品牌为 DatumPact（数契）。沿用 DatumPact Runtime（DPR）作为执行引擎名称，DatumPact Spec（DPS）和 DatumPact Studio 分别指产品包规范和工作台。见[本地 PR 草稿](PR-Brand.md)。
+
+- 更名前在原目录执行锁定同步和默认 CI，136 项通过。已记录原有分支、标签、发布和文件摘要。更名前的 136 个已跟踪和未忽略的新增文件，在目录迁移后、编辑品牌文案前逐一校验一致。保留原有 M5 和 M6 本地开发成果。
+- GitHub 原仓库已就地更名为 [kufeng76/datumpact](https://github.com/kufeng76/datumpact)，简介已更新。GitHub API 和连接器核对仓库 ID 均为 `1500480881`，可见性 public，默认分支 main，HEAD 仍为 `be3cd0d59db094580ea54f06346ed0e6b493f352`。前后 1 个分支、3 个标签的引用和 3 个 Release 的 ID、标签、标题及草稿状态相同。旧仓库地址仍可解析到同一仓库。
+- 本地工作树根目录改为 `datumpact`，origin 读写地址更新为 `https://github.com/kufeng76/datumpact.git`，上游仍为 origin/main。旧目录名保留为相对符号链接，兼容已有虚拟环境和沙箱的绝对路径。核对 2 份已有本机沙箱配置中的 4 条路径仍指向原文件，未改写绑定或凭据。
+- 双语 README、工程及贡献文档、运行说明、页面标题、仓库链接和 Python 项目元数据已更新。Python 分发名和 MCP 服务标识保留 `datumpact-runtime`，导入名 `dpr`，入口 `python -m dpr`。版本、锁文件、许可、运行行为和历史发布标题未变。
+- 新增品牌测试先复现仓库元数据缺失与旧控制台标题。原有四处浏览器标题断言的预期值随品牌改为“数契 · DatumPact”，仍对完整标题做精确匹配。原项目身份、参考程序和库存测试未修改。
+
+### 验收
+
+```sh
+git remote -v
+git ls-remote --symref origin HEAD
+git ls-remote --heads --tags origin
+gh api repos/kufeng76/datumpact
+uv sync --locked
+uv run --locked python -m unittest tests.test_brand tests.test_bootstrap
+uv run --locked python tools/ci.py
+uv run --locked python tools/ci.py --m1
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+git diff --check
+```
+
+在新目录以独立的 CPython 3.13.12 环境验证。专项 7 项通过。默认 CI、显式 --m1、累计 --m4 各 138 项通过，参考与正式各 24/24 和 6 份标准文件，库存 3/3。REST 与 MCP 6/6，Chromium 的 M3、Studio、M5.3、M6.2 至 M6.4 均通过。MySQL 和 Doris 的本地合成实验通过，各 20 次顺序请求无意外失败，读会话归零。无遗留实验容器或网络。JS 语法、本地文档链接和差异空白检查通过。
+
+### 边界和下一步
+
+本轮仅执行仓库原地更名和简介更新。代码与文档变更保留在本地，未提交、推送或发布，GitHub 首页 README 仍随当前远程提交显示。原 Codex 侧栏项目标签仍沿用旧目录名。发布前需单独评审本地差异。待迁移原路径引用并复验宿主绑定后，再评估移除本机兼容链接。未执行源码模块重构、托管 CI 或客户环境验证。
+
+## 第二阶段 · 工程模块化与旧目录清理（2026-12-18）
+
+### 实现与基线
+
+重构前从更名后的工作树执行锁定同步和默认 CI，138 项通过。前一阶段保留的兼容目录链接已在本轮移除。见[工程架构](09-Architecture.md)、[决策记录](decisions/0002-modules.md)和[本地 PR 草稿](PR-Modules.md)。
+
+- 拆出 `contracts`、`connectors`、`runtime`、`authoring`、`assistant`、`studio`、`api`、`cli` 子包。保留 `web`、`dpr.acceptance` 和合成示例入口。旧导入经显式导出指向相同实现。
+- 宿主继续核验授权与绑定。探测与执行使用同一个只读会话接口。连接器管理驱动、快照与资源释放。共享执行器保持清单、质量、输出、错误和超时策略。
+- 新增模块测试先复现旧布局缺少子包，随后验证依赖方向、独立加载环境、导入兼容与故障清理。逐项核对重构前源码定义的 144 个公开函数、类和常量，发现并补回 `dpr.assistant.FIELD`，已加入回归断言。原有测试、参考实现、库存变体、样例、Schema、依赖与工作流未改动。
+- 重构前在临时合成工作区保存草稿并查询两个产品，重构后重新打开，目录、草稿内容与修订号一致，查询仍返回 2 和 3。`python -m dpr --help` 输出逐字一致。
+
+### 本机路径迁移
+
+- 迁移前检测到 110 个启动或激活文件和两份历史演示配置引用旧绝对路径。修复 8 个虚拟环境的入口与相关 RECORD，清理带旧路径的解释器和字节码缓存。保留历史发布目录、归档、日志、分发名及 MCP 服务标识。
+- 只对两份本机内置演示配置执行一次性路径迁移。先证明 4 个新旧 SQLite 路径指向同一文件，内容与内置夹具一致。验证制品摘要、旧绑定和既有审批后，更新路径及 3 个已启用版本在 live 和 reviews 中对应的绑定摘要。未新增授权或审批，未更改审批状态、时间、凭据、数据文件、事件库或切换历史。原有健康观测保留在旧绑定下，新绑定首次正式调用前可显示 UNKNOWN。
+- 确认旧路径为指向新检出的相对链接后只移除了链接。旧名既非目录也非悬空链接。删除后复验 8 套激活、解释器与命令入口，复查 3 个版本的探测与真实本机 SQLite 读取、文件摘要和数据库完整性。Git 工作树与 Codex 项目路径均显示 `datumpact`。项目内除历史日志和归档外未检出旧绝对路径引用。
+
+### 验收命令
+
+各 Python 版本使用独立环境，依赖由锁文件和本机缓存提供。源码副本仅包含 Git 已跟踪和未忽略的新增文件。
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+PYTHONPATH=src uv run --locked python -m unittest tests.test_modules -v
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+DPR_OLLAMA_MODEL=qwen3.8:27b PYTHONPATH=src uv run --offline --locked python tools/browser_m3.py --with-model
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/ci.py --m4
+for script in src/dpr/web/*.js; do node --check "$script"; done
+git diff --check
+```
+
+| 本机检查 | 结果 |
+|---|---|
+| CPython 3.13.12 默认 CI、显式 M1、累计 M4 | 每轮 144 项通过，含 6 项模块专项。参考与正式各 24/24，标准文件检查各 6 项，库存 3/3 |
+| CPython 3.11.14 和 3.12.12 累计 M3 | 各 144 项通过，双协议 6/6，Chromium 覆盖 M3、Studio、M5.3、M6.2 至 M6.4 |
+| 本机 Ollama 与 Chromium | M5.2 提议、缺清单拒绝与审核发布，M5.3 独立预期不符、显式修正和重试通过 |
+| MySQL 8.0.45 与 Doris 2.1.9 | 本机容器与合成数据。快照或单扫描、读权限、超时及异常清理通过。两端各 20 次顺序请求无意外失败，读会话归零 |
+| 独立源码副本 | 补齐助手兼容导出后再次执行累计 M4。144 项、REST/MCP 6/6、Chromium 与双引擎均通过。MySQL 和 Doris 顺序请求 p95 分别为 37.54 ms、63.48 ms，无遗留实验容器或网络 |
+| 最终核对 | 3.11 与 3.12 各复验模块及助手 11 项，3.13 复验显式 M1。5 份 JS 语法、本地文档链接及差异空白检查通过 |
+
+### 边界与下一步
+
+本轮仅完成单仓库内的模块化。未独立发行子包、连接客户数据库、运行托管 CI 或进行生产压测。本机实验数据均为合成数据。测试客户端仍出现既有 Starlette 与 httpx 弃用提示，后续升级依赖时处理。建议先评审模块边界与兼容导出，再按实际接入需求确定连接器和 SDK 的公开接口。工作区保留本地差异，未提交、推送或发布。
+
+## 2026-12-18 · 产品战略与首次演示、接入
+
+[长期产品战略规约](PRODUCT_STRATEGY.md)已由 [AGENTS.md](../AGENTS.md) 引用。定位为企业现有数据基础设施与 AI Agent、业务应用之间的可信数据产品服务层。[近期研发顺序](03-roadmap.md#近期研发顺序)先解决首次演示和第三方消费，再由试点决定语义与分析能力投入。[本地 PR 草稿](PR-Strategy.md)列出评审和回退范围。
+
+**基线与缺口。** 当前工作区已有未提交的品牌、Studio 与模块化工作。在 macOS、CPython 3.13.12、uv 0.11.18 上先执行 `uv sync --locked` 和 `uv run --locked python tools/ci.py`，原有 144 项测试通过。已有自动比对脚本可演示六个决策，退出后不保留可供独立客户端连接的宿主。先新增 [客户端测试](../tests/test_demo_clients.py)，实测原命令拒绝 `--demo`，MCP 连接关闭、REST 未返回地址。
+
+**实现。** 双语 README 前置六场景与 SQL 制作路径。新增 `mcp --demo` 和 `serve --demo`，每个进程在全新临时目录中复用 Studio 内置合成产品的试跑、模拟审核与激活。禁止同时指定 `--home`。MCP 使用临时身份，REST 保留本机回环与 Bearer 校验。演示业务响应标记 Demo。MCP 新增 `structuredContent`，保留原 JSON 文本。未改授权与质量策略、依赖、样例、参考程序、旧测试断言或工作流。
+
+### 本机复验
+
+```sh
+PYTHONPATH=src uv run --offline --locked python -m unittest tests.test_demo_clients tests.test_transports tests.test_modules -v
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+git diff --check
+```
+
+| 验证 | 结果 |
+|---|---|
+| 客户端、原协议、模块边界 | 13 项通过。真实 stdio 会话检索、描述、查询、读观测，结构化与文本结果一致。HTTP 缺凭据 401、越权 403。检查临时目录清理和显式宿主互斥 |
+| 显式 M1 与累计 M3 | 各 147 项通过。参考和内核各 24/24、标准文件各 6、库存变体 3/3。双协议 6/6。Chromium 通过控制台、制作、审核、回滚、离线助手、监控和多角色回归 |
+| 独立源码副本 | 复制已跟踪及未忽略的新增源码，使用本机缓存执行 `uv sync --locked --no-dev`。按 README 执行 `PYTHONPATH=src .venv/bin/python -m dpr demo`，一次六场景约 0.82 秒，不含依赖安装。按[临时演示宿主指南](04-M2.md#临时演示宿主)在仓库外用 MCP SDK 读取配置，D06 确认零值，D04 未就绪。按文档执行 curl 得到 200 和 409 |
+| 从 SQL 到两个消费者 | 临时工作区用[入库单 SQL、DDL 和两份 CSV](07-Studio.md#从-sql-开始)经 Studio 工作区接口生成草案，独立预期为 1，模拟试跑、审核与发布。用工作区消费身份分别连接控制台 REST 和 MCP，版本一致。S001 返回 1，S002 未就绪，S009 越权，停用后不可见。失败均无 data |
+| 文档 | 本地链接和锚点检查通过，差异空白检查通过 |
+
+**边界与下一步。** 所有业务数据均为合成数据。协议 SDK 与 HTTP 客户端验证没有覆盖具体第三方 Agent 的实际选工具行为、权限委托或新手耗时。工作区消费身份与控制台成员授权分离。下一轮记录受信第三方客户端版本、首次成功与失败调用耗时及首次 SQL 制作阻碍。本轮未运行可选模型和 M4 容器实验，未访问客户环境、执行托管 CI、提交、推送或发布。保留已有 Starlette 测试客户端弃用提示。
+
+## 首次使用路径复测
+
+2026-12-18 · [本地 PR 草稿](PR-First-Run.md) · [近期研发顺序](03-roadmap.md#近期研发顺序)
+
+**测试边界。** macOS Apple Silicon，CPython 3.13.12，uv 0.11.18。每轮用当前已跟踪及未忽略新增文件准备独立源码副本，从空虚拟环境和空工作区开始。依赖使用本机缓存，Chromium 由测试端驱动，SQL、DDL 和 CSV 来自[入库单示例](07-Studio.md#从-sql-开始)。OpenCode 2.5.1 以独立配置目录和独立进程连接本机 Ollama 0.40.21 的 `qwen3.8:27b`，仅开放数契工具，未修改日常 Agent 配置。所有业务数据均为合成数据，审核为沙箱模拟。分段以墙钟计时，累计项不能相加。未测网络下载、模型安装或真人学习和审核用时。
+
+### 发现的问题与修复
+
+1. **演示。** 六行 JSON 容易把确认零值和无数据混在一起。保留机器可读输出，中文首页先对比第二、三行，给出六场景判读表。第一次缓存安装 0.045 秒，六场景 0.642 秒。首次尝试用 Playwright CLI 时本机缺少它默认查找的完整浏览器，改用已有 Chromium headless shell，连续计时沿用仓库的 Python Playwright。
+2. **已有 SQL。** 按旧说明先生成 DPS 草案再解析，可以在 0.706 秒内走到发布后的首次查询。只粘贴 SQL 与 DDL 并按主按钮“解析 SQL”，却跳过标识、口径和唯一键建议，直到最后试跑才报 `name` 无效。新增浏览器断言先复现缺少 `sandbox.accepted`。修复后两条入口共享已有建议逻辑，映射页显示实际标识和口径，保留手填内容。直接路径复测 0.418 秒试跑成功、0.705 秒发布并查到 1。日期、范围、清单、独立预期和确认仍由用户提供。
+3. **接入。** 通用 stdio 配置需转换为 OpenCode 的命令数组与 `environment`。`opencode mcp list --standalone` 在本次隔离环境中显示空列表，但真实会话加载了四个工具。补充[可复现配置、提问与工作区切换](04-M2.md#opencode-接入实测)。首次从准备源码到收到内置样例回答约 118.58 秒，按本机文件时间估算，含配置排查和首次加载，不含此前准备模型与试验脚本。
+4. **工具选择。** 原先 Agent 把部门编码和中英文词组拼在一起检索，匹配为空后多次换词，并重试未就绪查询。先用 MCP 客户端断言复现 `q` 缺少说明，再补充空参数列举、单个连续子串、按契约查询和未就绪不立即重试的说明。文本 JSON 保留可读中文，仍与结构化内容等价。授权过滤和查询代码未变。
+
+### 同题 Agent 实测
+
+在新会话直接询问“2026 年 12 月 16 日，D06 和 D04 分别有几个延期项目？不能确认的请说明原因。”未指定产品标识和工具序列。通过 OpenCode 的 JSON 事件核对每次工具名、参数、状态、失败无 `data` 和最终回答。时间覆盖启动客户端到命令退出，包含模型推理。
+
+| 轮次 | 耗时 | 检索次数（其中空结果） | 描述 | 查询 | 最终判断 |
+|---|---:|---:|---:|---:|---|
+| 优化前，模型首次加载 | 68.43 秒 | 6（4） | 1 | 3 | D06 为 0，D04 未就绪 |
+| 优化前，模型已加载 | 64.33 秒 | 5（2） | 1 | 3 | 同上，重复查询 D04 |
+| 优化后，模型已加载 | 31.14 秒 | 1（0） | 1 | 2 | 同上，无重复查询 |
+| 优化后，模型已加载 | 32.15 秒 | 1（0） | 1 | 2 | 同上，无重复查询 |
+
+这四次是同一机器、模型与问题的观察，不能推断通用加速比例。另用 OpenCode 连接 Studio 临时工作区，45.04 秒完成入库单三范围查询。随后用 REST 和 MCP SDK 复核相同产品版本、三个范围及停用后 `NOT_FOUND`，共 0.778 秒。三种失败均无数字。
+
+### 全新副本连续复测
+
+| 步骤 | 计时与验收 |
+|---|---|
+| 复制源码、按首页运行 `uv sync --locked --no-dev` 和 `PYTHONPATH=src .venv/bin/python -m dpr demo` | 累计 1.261 秒，其中安装 0.148 秒、六场景 1.035 秒 |
+| 启动 `console --no-open --port 0` 与空工作区，浏览器输入临时管理密钥 | 从启动控制台到 D01 为 2 用 0.640 秒，切 D06 为 0、模拟缺清单无数字、恢复后为 0 累计 0.917 秒 |
+| 从点击 Studio 到入库单查询 | 草案 0.198 秒，独立预期试跑累计 0.435 秒，模拟审核发布并查到 1 累计 0.723 秒。含浏览器初始化、关闭等开销，全程至此 3.702 秒 |
+| 读取指南中的 OpenCode 配置并换用刚发布的工作区，发送指南中的仓库问题 | Agent 命令 42.68 秒。一检索、一描述、三查询。正确引用 `stock.receipts` 1.0.0，S001 有 1 张、S002 未就绪、S009 无权限。**从准备源码到最终回答共 46.411 秒** |
+
+浏览器由脚本按可见标签粘贴与点击，模型已加载，连接配置按指南自动填入。该结果证明本机路径可走通，不能据此认定首次使用者的十分钟目标已经达成。下一步邀请未参与开发的使用者仅按首页独立体验，分别记录阅读与配置时间、首个卡点、求助次数和对零值的解释。暂不增加新平台或模型适配层。
+
+### 回归命令
+
+```sh
+uv sync --locked
+uv run --locked python tools/ci.py
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_demo_clients tests.test_transports -v
+PYTHONPATH=src .venv/bin/python tools/browser_m3.py
+uv run --locked python tools/ci.py --m1
+uv run --offline --locked python tools/ci.py --m3
+node --check src/dpr/web/app.js
+node --check src/dpr/web/studio.js
+git diff --check
+```
+
+采用[接入指南](04-M2.md#opencode-接入实测)中的配置，在独立试用目录执行 `opencode run --standalone --format json --model ollama/qwen3.8:27b "问题"`，分别替换为两个示例问题。真实模型验收独立于默认测试。保留当前工作区的既有差异，未连接客户环境、推送或发布。
+
+基线、显式 M1 和累计 M3 各通过 147 项，参考与内核各 24/24，库存变体 3/3。协议专项 7 项、双协议对照 6/6、Chromium 全套（含新增直接解析路径）、两份 JS 语法、文档链接和差异空白检查通过。未变更依赖，回归后用 `uv sync --offline --locked --extra lab` 恢复原有可选驱动。本轮未重复运行 M4 容器实验，仍有既有 Starlette 测试客户端弃用提示。
+
+## 2026-12-18 · 企业 API 与非结构化数据规划
+
+**本地 PR 草稿 · 明确上游数据源的扩展顺序与可信边界。** [长期战略](PRODUCT_STRATEGY.md#企业-api-与非结构化数据的可信边界)区分上游只读 API 与下游 REST、MCP，明确上游负责文档提取和检索，数契核验授权、版本与出处。[路线图](03-roadmap.md#数据源扩展路线)保留 P0 独立新手试用，列出 P1 企业只读 API、P2 已审核文档事实和带出处检索的评审条件与验收场景。
+
+**文档复核。** 用 `python3` 检查上述两份文档和本记录的本地链接、标题锚点和行尾空白，均通过。`git diff --check -- docs/03-roadmap.md docs/STATUS.md` 通过。战略文件在本机尚未跟踪，已直接读取检查。
+
+**范围与下一步。** 仅更新文档，未修改代码、DPS 格式、命令或依赖，未运行产品测试或接入企业系统。P1、P2 均未开发，验收场景仅供后续评审。下一项仍是记录独立试用者完成演示、SQL 制作与客户端接入的耗时和障碍。
+
+## 2026-12-18 · 十分钟独立试用材料
+
+**本地 PR 草稿 · 让新手从接入走到业务判断。** [参与者任务卡](10-First-Trial.md)包含指南、清单与答卷，[观察验收表](10-Trial-Review.md)单独保留标准答案、计时规则和观察记录。[路线图](03-roadmap.md#近期研发顺序)已链接两份材料。只发任务卡，主试用首选第三方 Agent 的 MCP 路线，REST 单独统计。安装准备和 SQL 制作分别计时。
+
+**技术预演。** 先执行 `uv sync --locked` 和 `uv run --locked python tools/ci.py`，147 项通过，参考及内核各 24/24、库存变体 3/3。另取独立源码副本，以缓存执行 `uv sync --locked --no-dev`，按任务卡运行 `PYTHONPATH=src .venv/bin/python -m dpr demo`，确认六行输出没有直接提供两道站点查询的答案。逐段执行任务卡的 REST 命令，成功检索、读取参数和查询两站，分别返回 HTTP 200 和 409。临时 OpenCode 2.5.1 配置采用接入指南中的演示启动参数，在本机用 Ollama 和 qwen3.8:27b 运行 `opencode run --standalone --format json --model ollama/qwen3.8:27b "任务卡中的完整问题"`，一次检索、一次描述、两次站点查询和最终解释符合预期。命令耗时 56.13 秒，仅代表本机 Agent 调用。两条路线均使用合成数据，未变更常用客户端配置、运行时代码、协议或依赖。
+
+**限制与下一步。** 尚未邀请或测量真实参与者，十分钟目标待验证。按观察表先做三次独立试用，保留失败和求助记录。没有足够证据前不根据自动化速度判断首次使用体验。未对外发送、提交或发布。

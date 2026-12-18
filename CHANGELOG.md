@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Suggest missing product fields on the direct SQL path, and show the identifier and purpose before sample entry. Clarify MCP search, readiness and retry behavior for agents. Include a tested OpenCode walkthrough.
+- Add isolated `mcp --demo` and `serve --demo` hosts for the two synthetic products. MCP tools now return structured JSON alongside the existing text response.
+- Separate contracts, connectors, runtime, authoring, assistant, Studio, API and CLI modules. Keep existing commands and legacy Python imports. Share one read session interface for execution and source probes.
+- Rename the project and repository to [DatumPact](https://github.com/kufeng76/datumpact) (数契). The execution engine remains DatumPact Runtime. The Python distribution, MCP server ID and `python -m dpr` command are unchanged.
+- Add individual local console keys, four roles, private drafts, a review queue, scoped consumer queries and attribution for release and quality actions.
+- Add a local runtime monitor for redacted query trends, success rate, latency, scoped health and per-trace quality acknowledgements.
+- Run nine generated scenarios and an optional independent metric check for Studio trials. Export a redacted report and explicitly review parameter or SQL fixes.
+- Compare candidates and historical versions, return for changes, require acknowledgement of interface changes and record approval atomically with activation.
+- Generate and download checked DPS drafts from scoped COUNT SQL and DDL, with explicit resolution of ambiguous record keys.
+- Add a local Studio directory and private, revision-checked draft editing without sample rows or trial approvals.
+- Add deterministic Chinese prompts and an opt-in loopback Ollama provider. Review structured suggestions before applying. Extend Chromium acceptance with Studio and an optional real-model path.
+
 ## 0.1.0a3 · M4 source preview
 
 ### Added

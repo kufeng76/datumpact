@@ -6,8 +6,9 @@ from hashlib import sha256
 from pathlib import Path
 import sqlite3
 
-from .executor import execute
-from .loader import PackageError, compile_draft, read
+from dpr.contracts import PackageError, check, compile_draft
+from dpr.contracts.loader import read
+from dpr.runtime import Host, execute
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 
@@ -94,3 +95,17 @@ def init_demo(home, token):
     config = dict(demo_today="2026-12-17", sources=sources, identities={sha256(token.encode()).hexdigest(): principal})
     (home / "host.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     return dict(status="INITIALIZED", mode="Demo", candidates=str(home / "candidates"))
+
+
+def deploy_demo(home, token):
+    """Simulate review only for the two bundled fixtures on a brand-new host."""
+    init_demo(home, token)
+    host = Host(home)
+    for name, example in EXAMPLES_BY_NAME.items():
+        sha = host.catalog.install(home / "candidates" / example.directory)["sha256"]
+        plan, _ = bundled(name)
+        result = host.trial(sha, {plan.day: "2026-12-16", plan.scope: example.scenarios[0]},
+                            example.principal)
+        check(result["status"] == "OK", "Demo", "fixture failed")
+        host.approve(sha)
+        host.activate(sha)

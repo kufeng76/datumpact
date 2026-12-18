@@ -1,9 +1,9 @@
-# DatumPact Runtime（数契）· Codex 首轮开发任务
+# DatumPact（数契）· Codex 首轮开发任务
 
-把解压后的 `datumpact-runtime` 作为 Codex 的工作目录。可以直接粘贴下方整段。若收到“执行 CODEX-START.md”的指令，就直接执行本任务。不要改造外层下载目录。
+把解压后的 `datumpact` 作为 Codex 的工作目录。可以直接粘贴下方整段。若收到“执行 CODEX-START.md”的指令，就直接执行本任务。不要改造外层下载目录。
 
 ```text
-启动 DatumPact Runtime（数契，DPR）V0.1 的 M1 开发。你是这个开源项目的实现贡献者。
+启动数契运行引擎 DatumPact Runtime（DPR）V0.1 的 M1 开发。你是这个开源项目的实现贡献者。
 目标是在本机用同一执行引擎运行两个不同领域的 DPS 草案，交付可以复现的 CLI。
 简述实施顺序后直接编码、运行、修复和复验，持续推进到 M1 验收完成。
 

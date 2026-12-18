@@ -185,7 +185,10 @@ def exercise(page, url, home, start, shots):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--screens", type=Path)
+    parser.add_argument("--with-model", action="store_true", help="Exercise the configured local Ollama model")
     args = parser.parse_args()
+    if args.with_model and not os.environ.get("DPR_OLLAMA_MODEL"):
+        parser.error("--with-model requires DPR_OLLAMA_MODEL")
     with TemporaryDirectory() as work:
         home = Path(work) / "console"
         start = monotonic()
@@ -207,6 +210,16 @@ def main():
                     page = context.new_page()
                     page.set_default_timeout(6000)
                     exercise(page, url, home, start, args.screens)
+                    from browser_studio import exercise_model, exercise_studio
+                    exercise_studio(context.new_page(), url, home, args.screens)
+                    from browser_review import exercise_review
+                    exercise_review(context.new_page(), url, home, args.screens)
+                    from browser_monitor import exercise_monitor
+                    exercise_monitor(context.new_page(), url, home, args.screens)
+                    from browser_team import exercise_team
+                    exercise_team(browser, url, home, args.screens)
+                    if args.with_model:
+                        exercise_model(context.new_page(), url, home, args.screens)
                     browser.close()
             finally:
                 server.terminate()

@@ -1,7 +1,7 @@
 [project]
 name = "datumpact-runtime"
 version = "0.1.0a3"
-description = "DatumPact Runtime | Contract-driven data products for applications and AI agents"
+description = "DatumPact Runtime | Execution engine for the DatumPact data product platform"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
@@ -12,6 +12,9 @@ dependencies = [
     "starlette>=0.48,<2",
     "uvicorn>=0.35,<1",
 ]
+
+[project.urls]
+Repository = "https://github.com/kufeng76/datumpact"
 
 [project.optional-dependencies]
 lab = [

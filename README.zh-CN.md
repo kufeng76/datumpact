@@ -92,3 +92,166 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 [命令与排错](docs/commands.zh-CN.md) · [SQL 制作向导](docs/05-M3.md) · [REST 与 MCP](docs/04-M2.md) · [产品定位](docs/01-product.md) · [路线图](docs/03-roadmap.md)
 
 [验收记录](docs/STATUS.md) · [参与贡献](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [版本记录](CHANGELOG.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+<details>
+<summary>本地开发预览 · Studio、接入示例与工程指令</summary>
+
+**让每一次数据调用，都有契约、有依据、可验证。**
+
+[GitHub](https://github.com/kufeng76/datumpact)　|　[English](README.md)　|　[首轮 Codex 任务](CODEX-START.md)　|　[实施清单](docs/issues.md)　|　[当前状态](docs/STATUS.md)
+
+同一条 SQL 查到 0，可能是当天确实没有延期项目，也可能是项目快照还没传完。数契把业务定义、查询、权限和对账依据一起交付，让应用与 AI 助手能判断这个数字是否可用。
+
+数契是企业现有数据基础设施与 AI Agent、业务应用之间的开源可信数据产品服务层。[长期产品战略规约](docs/PRODUCT_STRATEGY.md)说明产品边界与演进原则。**DatumPact Spec（DPS）** 定义产品包，**DatumPact Runtime（DPR）** 执行授权和质量检查，**DatumPact Studio** 提供产品制作、审核与运营工具。
+
+**v0.1.0a3 · M4 源码预览**　[控制台与 SQL 向导使用指南](docs/05-M3.md)　[验收记录](docs/STATUS.md)　[工程架构与模块边界](docs/09-Architecture.md)
+
+## 先看一次可信查询
+
+在 macOS 或 Linux 上准备 Python 3.11+ 和 uv，从源码根目录运行。首次同步需要依赖缓存或包索引。演示使用合成数据，不需要模型、容器或客户网络。
+
+```sh
+uv sync --locked --no-dev
+PYTHONPATH=src .venv/bin/python -m dpr demo
+```
+
+先比较第二、三行。D06 经对账确认是 **0**，D04 缺少清单，**无法确认数量**。只有成功查询才带 `data`。
+
+| 场景 | 应看到的结果 |
+|---|---|
+| D01 / D06 | `OK`，分别为 2 和 0 个延期项目 |
+| D04 / D03 | `NOT_READY` 缺清单 / `CHECK_FAILED` 对账失败，两者都不能报零 |
+| S001 / S009 | `OK` 返回 3 车次 / `FORBIDDEN` 拒绝越权查询 |
+
+| 接下来想做什么 | 入口 |
+|---|---|
+| 用已有 SQL 制作产品 | 运行 `PYTHONPATH=src .venv/bin/python -m dpr console`，按[入库单示例](docs/07-Studio.md)将受限 SQLite COUNT 查询和 DDL 转成草案。独立清单应到 2 条，符合条件的结果为 1 |
+| 接入自己的 Agent | 让 stdio 客户端启动 `PYTHONPATH=src .venv/bin/python -m dpr mcp --demo`，按[客户端配置与工具调用](docs/04-M2.md#临时演示宿主)检索、描述和查询，不需要预先建库或配置令牌 |
+| 接入 REST | 生成临时 `DPR_TOKEN` 后运行 `PYTHONPATH=src .venv/bin/python -m dpr serve --demo`，按[REST 示例](docs/04-M2.md#用-rest-复核)验证 200 和 409 |
+
+**让 Agent 查自己制作的产品**时，先[在 Studio 试跑并发布入库单](docs/07-Studio.md#从-sql-开始)，再按 [OpenCode 实测配置](docs/04-M2.md#opencode-接入实测)切换到同一工作区。两个 `--demo` 入口各用独立临时宿主，正常退出清理，仅提供内置合成产品。要核对两种协议的六项结果，参见[自动演示](#一次运行两种客户端)。
+
+## Studio 开发预览 · 尚未发布
+
+从下方控制台进入 **Studio 工作台 → 从 SQL 创建**。输入受限 SQLite COUNT 查询与 DDL，可在提供样本前生成并下载五文件 DPS 草案。支持搜索、保存、重新打开、另存与删除草稿。样本行、清单行和审核状态不随草稿保存。[按入库单示例试用](docs/07-Studio.md)。
+
+每次试跑自动执行九个隔离场景。可另填业务预期值，下载测试报告，定位异常并核对修复建议。发布前可查看口径、SQL、契约和权限差异，退回修改或确认发布。版本管理支持历史对比和审核记录。
+
+**运行监控** 按产品、版本和时间查看正式调用量、成功率、耗时与质量异常。可按规则和追踪 ID 定位问题，逐条确认已查看，并按授权范围读取最近健康观测。[用内置样例排查一次对账失败](docs/07-Studio.md#m63--运行监控与质量运营)。
+
+管理员可在 **成员与权限** 签发、轮换或撤销个人密钥。数据开发提交已试跑的候选，业务审核退回或确认发布，平台运维跟进异常和部署，数据消费限于指定产品及单个授权范围。[本机多角色演练与权限边界](docs/08-Team.md)。
+
+**自然语言辅助** 默认使用离线规则。要试用已安装且仅在本机推理的 Ollama 模型，可在同步依赖后执行下列命令。按需替换模型名。只使用合成需求与表结构。模型生成的建议须核对并明确采用，发布仍需独立清单、成功试跑和人工审核。
+
+```sh
+DPR_OLLAMA_MODEL=qwen3.8:27b PYTHONPATH=src .venv/bin/python -m dpr console
+```
+
+## 启动本机控制台
+
+在 macOS 或 Linux 上准备 Python 3.11+、uv 和浏览器。从源码根目录运行
+
+```sh
+uv sync --locked --no-dev
+PYTHONPATH=src .venv/bin/python -m dpr console
+```
+
+浏览器会打开 127.0.0.1:8787。选择部门延期项目或收费站日通行量，模拟批次迟到或清单缺失，查看实际执行的检查，再恢复正常。点击**新建数据产品**，按四步向导录入限定日期与范围的 SQLite COUNT 查询、表结构、样本 CSV 和独立批次清单。可导出 ZIP 草案，也可在试跑成功后审核并发布到本机。缺少清单不能发布。
+
+![工作台与检查证据](docs/images/console.png)
+
+使用 `console --no-open --port 0 --workspace var/console` 可手动访问终端输出的地址，在本机输入所示密钥文件的内容。管理密钥每次启动都会轮换，须与消费令牌分别保管。控制台工作区与 M2 宿主独立。按 Ctrl+C 停止，保存所需草案后，仅删除本次生成的工作区和项目虚拟环境即可卸载。
+
+验收 M1 至 M3、Studio 和离线助手需安装开发依赖和 Chromium，首次可能需要下载。
+
+```sh
+uv sync --locked
+uv run --locked playwright install chromium --only-shell
+uv run --offline --locked python tools/ci.py --m3
+```
+
+可选的本机模型浏览器验收另执行 `DPR_OLLAMA_MODEL=qwen3.8:27b uv run --offline --locked python tools/browser_m3.py --with-model`。
+
+## M4 · 可选的本机数据库集成
+
+本预览版增加 MySQL 8.0.45 InnoDB 与 Apache Doris 2.1.9 的可重建集成环境。请在受信本机 Docker 上按[集成与试点指南](docs/06-M4.md)操作。脚本仅创建临时合成库和随机账号，SQL 端口只绑定回环地址，首次可能下载较大镜像。默认控制台和 SQLite 内核不依赖 Docker 或 PyMySQL。
+
+数据库实验在 Apple Silicon 本机 Docker 上验证，Doris BE 固定为 ARM64 镜像。一次性小样本容器使用较低的映射数启动条件，请先阅读[环境设置与限制](docs/06-M4.md)。不要提供客户数据或凭据。
+
+```sh
+uv sync --locked --extra lab
+uv run --offline --locked --extra lab python tools/lab_m4.py mysql
+uv run --offline --locked --extra lab python tools/lab_m4.py doris
+uv run --locked --extra lab playwright install chromium --only-shell
+uv run --offline --locked --extra lab python tools/ci.py --m4
+```
+
+完整验收先执行 M1 至 M3，再验证 InnoDB 并发提交、服务端取消和会话回收，以及 Doris 单语句计数。Doris 仅支持把事件与独立清单存入同一张保留重复行的表。客户环境与生产部署仍待单独验证。
+
+## 一次运行两种客户端
+
+在仓库根目录使用 macOS 或 Linux、Python 3.11+ 和 uv。首次同步需要依赖缓存或包索引。
+
+```sh
+uv sync --locked
+uv run --offline --locked python tools/demo_m2.py
+uv run --offline --locked python tools/ci.py --m2
+```
+
+演示脚本生成一次性令牌，在临时宿主中导入两个合成候选包，模拟审核与激活，再使用真实 HTTP 和 MCP 客户端核对六个结果。看到 `PASS M2 REST + MCP 6/6` 表示两种协议结果一致。脚本退出时清理临时宿主，无需模型或客户网络。
+
+### 本机管理
+
+使用 `PYTHONPATH=src uv run --locked python -m dpr --help` 查看选项。默认宿主目录为 `var/dpr`，可在子命令前加 `--home PATH`。参见[可复制的操作步骤与协议对照表](docs/04-M2.md)。
+
+| 命令 | 用途 |
+|---|---|
+| `init-demo` | 在全新目录初始化模拟源，预先设置至少 24 个 ASCII 字符的随机 DPR_TOKEN |
+| `validate PATH`、`import PATH`、`list` | 校验和导入目录或 ZIP，列出不可覆盖的制品版本与摘要 |
+| `trial SHA --params JSON`、`approve SHA`、`activate SHA` | 按摘要试运行、审核和激活。产品与契约均为 active 才可上线 |
+| `disable NAME`、`rollback NAME` | 停用或恢复已审核的历史版本 |
+| `serve --port 8765`、`mcp` | 在 127.0.0.1 提供 Bearer 认证的 REST，或通过继承 DPR_TOKEN 的 MCP 标准输入输出服务调用 |
+| `trace TRACE_ID` | 查看正式查询的状态、耗时与失败规则，不保存原始数据行和指标值 |
+
+请保护宿主目录与凭据。预览版仅面向受信任的本机管理员、授权成员和已评审 SQL，尚未接入企业身份、外网部署或生产数据源。
+
+## 草案校验与原有 CLI 演示
+
+在仓库根目录使用 Python 3.11+ 和 uv。首次同步需要包索引或已有缓存。同步后可在 `uv run` 后加 `--offline` 离线运行。无需企业账号、模型、Docker 或客户数据。
+
+```sh
+uv sync --locked
+PYTHONPATH=src uv run --locked python -m dpr validate examples/project-overdue
+PYTHONPATH=src uv run --locked python -m dpr validate examples/station-volume
+PYTHONPATH=src uv run --locked python -m dpr demo
+PYTHONPATH=src uv run --locked python -m dpr demo project.overdue_count --params '{"day":"2026-12-16","dept":"D01"}'
+PYTHONPATH=src uv run --locked python -m dpr demo traffic.station_daily_volume --params '{"pass_date":"2026-12-16","station_id":"S001"}'
+uv run --locked python tools/ci.py --m1
+```
+
+`validate` 用本地固定版 ODPS、ODCS Schema 校验受信任目录并编译绑定，不执行夹具。`demo` 只在隔离内存库运行两份经过摘要核对的内置合成夹具。宿主指定模拟权限，并将上海日期固定为 2026-12-17。
+
+| 样例 | 可以检查什么 |
+|---|---|
+| [部门延期项目](examples/project-overdue/tests/cases.yaml) | D01 有 2 项，D06 确认零项，D04 缺清单，D03 对账不符 |
+| [收费站日通行量](examples/station-volume/tests/cases.yaml) | S001 为 3 车次，S002 确认零车次，S009 越权 |
+
+默认演示每行输出一条 JSON，六个场景包含预期的拒绝和异常。单产品调用成功退出 0，业务或源端错误退出 1，命令用法或产品包无效退出 2。只有 `OK` 带 `data`。排查时记录 `trace_id`，看 `stage` 与 `rule`。D04 先查上游是否发布清单，D03 再核对应到数与实到数。
+
+严格门禁分别检查 `TARGET trusted reference only` 和 `TARGET src/dpr`，两者均应为 24/24 和 6 份标准文件。另有临时库存产品 3/3、CLI 和 WAL 测试。详见[本机证据与限制](docs/STATUS.md)。
+
+SQL 仅支持共享业务日与范围键的一张事实表和一张独立清单表、范围内的标量检查、数量对账及单个非负整数指标。无法核验的查询形式会拒绝加载。宿主须提供独占的空闲连接。当前不提供不受信任包的导入沙箱。
+
+## 从哪里读起
+
+| 目的 | 入口 |
+|---|---|
+| 产品范围与两类试点 | [产品定位](docs/01-product.md) · [里程碑](docs/03-roadmap.md) |
+| 核心开发 | [M1 验收](docs/02-M1.md) · [首批任务](docs/issues.md) · [协作约定](AGENTS.md) |
+| 产品包与架构 | [DPS 示例](docs/reference/DPS-v0.1-project-overdue.md) · [运行机制](docs/reference/Data-Product-Runtime-v0.1.md) |
+| 参与贡献 | [贡献指南](CONTRIBUTING.md) · [治理规则](GOVERNANCE.md) · [安全报告](SECURITY.md) |
+| 维护与发布 | [后续提示词](docs/codex-prompts.md) · [发布检查](docs/releasing.md) · [变更记录](CHANGELOG.md) |
+
+项目与仓库名为 `datumpact`。Python 包名和 MCP 服务标识沿用 `datumpact-runtime`。开发目录 `src/dpr`，CLI 入口 `python -m dpr`。当前 uv 项目采用源码运行方式，不提供 `pip install datumpact-runtime` 或全局命令。仓库采用 [Apache-2.0](LICENSE)，内置标准文件保留[各自的上游许可](THIRD_PARTY_NOTICES.md)。
+
+</details>

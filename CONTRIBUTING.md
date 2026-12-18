@@ -1,4 +1,4 @@
-# Contributing to DatumPact Runtime · 贡献指南
+# Contributing to DatumPact · 贡献指南
 
 English and Chinese issues, reviews and documentation are welcome. Choose one change that another developer can reproduce. No Codex, GitHub account or cloud service is needed for local development.
 
@@ -13,7 +13,7 @@ uv sync --locked
 uv run --locked python tools/ci.py --m2
 ```
 
-A local checkout is sufficient. When working in Git, create a short-lived topic branch from the current main branch, such as `feat/dp-01-loader`. Start with a failing test, implement the smallest useful change and show the result. Prefer standard-library `unittest` under `tests/test_*.py`. Put implementation in `src/dpr/`. Use `uv lock` only when dependencies change and review the diff. Keep the fallback requirements aligned.
+A local checkout is sufficient. When working in Git, create a short-lived topic branch from the current main branch, such as `feat/dp-01-loader`. Start with a failing test, implement the smallest useful change and show the result. Prefer standard-library `unittest` under `tests/test_*.py`. Put implementation in the [owning package](docs/09-Architecture.md) under `src/dpr/`. Import from that package directly. Keep legacy re-exports at the top level for callers. Run `PYTHONPATH=src uv run --locked python -m unittest tests.test_modules` to check the dependency boundaries. Use `uv lock` only when dependencies change and review the diff. Keep the fallback requirements aligned.
 
 - `tools/check.py` is the trusted reference. Do not import it in the runtime. Never use expected counts to synthesize results.
 - `tools/ci.py` runs reference checks and test discovery. It adds strict checks when the acceptance adapter is present. `tools/ci.py --m1` always requires the real engine and the CLI. Missing implementation is a failure in strict mode. Use `--m2` to also run the two-domain HTTP and MCP walkthrough.
