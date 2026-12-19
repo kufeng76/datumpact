@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>DatumPact · SQL replay</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1120px;padding:0 24px 32px;background:#0b1426;color:#f4f8ff;font:16px/1.55 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #30415b;gap:24px}
+header strong{font-size:22px;margin-right:auto}
+a{color:#9bc9ff;text-underline-offset:5px}
+h1{font-size:clamp(27px,4vw,43px);line-height:1.2;letter-spacing:-.025em;text-wrap:balance;margin:14px 0}
+p{margin:8px 0;color:#bfd0e8}
+#label{margin-top:30px;color:#77decc;font:600 14px monospace}
+nav{margin:24px 0;gap:8px}
+button{cursor:pointer;border:1px solid #42577a;border-radius:8px;color:inherit;background:#15233d;padding:10px 15px;font:600 15px/1.5 system-ui}
+button:hover{background:#244475}
+button[aria-pressed=true]{background:#2455cd;border-color:#a8caff}
+:focus-visible{outline:3px solid #ffdc91;outline-offset:3px}
+#reset{margin-left:auto;border:0;background:none;text-decoration:underline;color:#bdd8ff}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{background:#14233c;padding:22px;border:1px solid #304561;border-radius:14px;min-width:0}
+h2{font-size:16px;color:#c7d9f3;margin:0 0 10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b162a;border-radius:8px;padding:16px;color:#dce9ff;font:14px/1.5 ui-monospace,monospace}
+#status,#raw{font:700 28px/1.5 ui-monospace,monospace;color:#ffd189}
+#status[data-ok=true],#answer b{color:#74ebcb}
+#answer{margin:18px 0 28px;padding:0 18px;border-left:3px solid #74ebcb}
+#answer p{color:#edf5ff}
+footer{justify-content:space-between}
+@media(max-width:760px){body{padding:0 16px 24px}section{grid-template-columns:1fr}article{padding:14px}header{gap:12px}pre{font-size:13px;padding:10px}button{padding:9px 11px}#reset{margin:0}#label{margin-top:18px}}
+</style>
+<header><strong>DatumPact</strong><a id="tour"></a><a id="language"></a></header>
+<p id="label"></p><h1></h1><p id="note"></p>
+<nav></nav>
+<main aria-live="polite">
+<section>
+<article><h2 id="comparison"></h2>
+<div class="row"><strong id="raw"></strong><span id="scope"></span></div>
+<p id="batch"></p><pre id="sql"></pre><p id="reason"></p></article>
+<article><h2 id="channel"></h2><strong id="status"></strong><p id="report"></p>
+<pre id="response"></pre></article>
+</section>
+<div id="answer"><b></b><p id="agent"></p></div>
+</main>
+<footer><a id="local"></a><a id="more"></a></footer>
+<script src="records.js"></script>
+<script>
+const zh=new URLSearchParams(location.search).get('lang')==='zh'
+const tr=(en,cn)=>zh?cn:en
+const $=s=>document.querySelector(s)
+const link=(id,label,url)=>{$(id).textContent=label;$(id).href=url}
+document.documentElement.lang=tr('en','zh-CN')
+document.title=tr('DatumPact · SQL replay','数契 · SQL 回放')
+link('#tour',tr('Video tour','演示视频'),'index.html?lang='+tr('en','zh'))
+link('#local',tr('Run these queries locally ↗','在本机复现查询 ↗'),'https://github.com/kufeng76/datumpact/blob/main/docs/quickstart'+tr('','.zh-CN')+'.md')
+link('#more',tr('Test your SQL fit','评估已有 SQL'),'assess.html?lang='+tr('en','zh'))
+$('#label').textContent=tr('SYNTHETIC REPLAY','合成数据回放')+'   /   2026-12-16'
+$('h1').textContent=tr('Can we report zero overdue projects across D06 and D04?','D06 与 D04 的延期项目合计，能填 0 吗？')
+$('#note').textContent=tr('Explore the recorded checks. No database or model runs in this page.','切换场景查看实测记录。页面不运行数据库或模型。')
+$('#comparison').textContent=tr('Raw SQL · comparison only','原始 SQL · 仅作对照')
+const replay=typeof recording==='undefined'?null:recording
+$('#sql').textContent=replay?.sql??''
+$('#answer b').textContent=tr('Example agent reply','Agent 示例答复')
+const zero=tr('D06 has a published empty batch.','D06 已发布空批次。')
+const pending=tr('D04 has no manifest. We cannot report a combined total.','D04 缺少清单，不能填两部门合计。')
+const wait=tr('Ask the upstream owner for an independent manifest for this department and day.','请上游负责人提供该部门当日的独立发布状态和应到行数。')
+const scenes={
+ D06:['D06',zero,tr('D06 has zero overdue projects. ','D06 确认延期 0 项。')+pending],
+ missing:[tr('D06 · Remove manifest','D06 · 模拟缺清单'),wait,tr('Both departments are pending. Withhold the total.','两部门都待确认，不能报合计。')],
+ restore:[tr('Restore D06','恢复 D06'),zero,tr('D06 is verified again at zero. ','D06 恢复后重新核验为 0 项。')+pending],
+ D04:['D04',wait,pending],
+ D03:[tr('D03 · Mismatch','D03 · 对账失败'),tr('One snapshot row is missing. Even a positive count can be incomplete.','少到一条快照，非零也可能漏报。'),tr('Withhold D03 until upstream reconciles the batch.','D03 暂缓报数，请上游核对缺失快照。')],
+ D01:['D01',tr('All rows arrived. Only overdue projects count.','全部到齐，只统计其中延期的项目。'),tr('D01 has two overdue projects.','D01 有 2 个延期项目。')]
+}
+function show(key){
+ if(!Object.hasOwn(scenes,key))key='D06'
+ const row=replay?.cases?.[key], result=row?.response
+ for(const b of document.querySelectorAll('[data-key]'))b.setAttribute('aria-pressed',String(key===b.dataset.key))
+ link('#language',tr('简体中文','English'),'?lang='+tr('zh','en')+'#'+key)
+ // The captions describe specific recorded outcomes. Never pair them with stale assets.
+ const outcome={D06:0,missing:'NOT_READY',restore:0,D04:'NOT_READY',D03:'CHECK_FAILED',D01:2}[key]
+ const valid=typeof outcome==='number'
+   ? result?.status==='OK' && result.data?.overdue_count===outcome && Object.keys(result.data).length===1
+   : result?.status===outcome && !Object.hasOwn(result,'data')
+ if(!valid || row.dept!==(key==='missing'||key==='restore'?'D06':key) ||
+    result.product!=='project.overdue_count' || result.version!=='1.0.0'){
+   for(const id of ['raw','scope','batch','reason','response','agent','report','channel'])$('#'+id).textContent=''
+   $('#status').textContent='UNAVAILABLE'
+   $('#status').dataset.ok='false'
+   $('#reason').textContent=tr('Replay files are missing or inconsistent. Reload the complete demo.','回放文件缺失或不一致，请重新加载完整演示。')
+   return
+ }
+ $('#raw').textContent=row.raw
+ $('#scope').textContent=row.dept
+ $('#batch').textContent=tr('Expected ','应到 ')+(row.expected??tr('unknown','未知'))+tr('  /  Received ','  /  实到 ')+row.received
+ $('#reason').textContent=scenes[key][1]
+ $('#channel').textContent=key==='missing'?tr('Studio sandbox only','仅 Studio 隔离沙箱'):tr('REST and MCP · matching fields','REST 与 MCP · 一致的业务字段')
+ $('#status').textContent=result.status
+ $('#status').dataset.ok=String(result.status==='OK')
+ $('#report').textContent=tr('Report · ','日报 · ')+(result.status==='OK'?'overdue_count = '+result.data.overdue_count:tr('Pending · no count','待确认，暂不报数'))
+ $('#response').textContent=JSON.stringify(result,['product','version','status','stage','rule','data','overdue_count'],2)
+ $('#agent').textContent=scenes[key][2]
+}
+for(const key of [...Object.keys(scenes),'reset']){
+ const b=document.createElement('button')
+ if(key==='reset'){b.id=key;b.textContent=tr('Reset','重置')}
+ else{b.dataset.key=key;b.textContent=scenes[key][0]}
+ b.onclick=()=>{const target=key==='reset'?'D06':key;history.replaceState(null,'','#'+target);show(target)}
+ $('nav').append(b)
+}
+window.onhashchange=()=>show(location.hash.slice(1))
+window.onhashchange()
+</script>
+</html>

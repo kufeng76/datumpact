@@ -19,7 +19,7 @@ time{color:#95dfeb;font:16px monospace}p,footer{color:#b7c8e1;font-size:16px}foo
 @media(max-width:900px){section{grid-template-columns:auto}nav button{min-height:44px;padding:11px 14px}#play{width:56px;height:56px;font-size:25px}header{padding:14px 0}h1{margin-top:18px}.links{gap:12px}}
 </style>
 <main>
-<header><strong>DatumPact　数契</strong><div class="links"><a id="trial"></a><a id="contribute" href="https://github.com/kufeng76/datumpact/blob/main/CONTRIBUTING.md"></a><a id="assess"></a><a id="language"></a><a href="https://github.com/kufeng76/datumpact">GitHub ↗</a></div></header>
+<header><strong>DatumPact　数契</strong><div class="links"><a id="replay"></a><a id="trial"></a><a id="contribute" href="https://github.com/kufeng76/datumpact/blob/main/CONTRIBUTING.md"></a><a id="assess"></a><a id="language"></a><a href="https://github.com/kufeng76/datumpact">GitHub ↗</a></div></header>
 <h1></h1>
 <section>
 <div><figure><video controls playsinline preload="metadata"></video><button id="play" aria-label="Play / 播放">▶</button></figure>
@@ -37,6 +37,8 @@ document.documentElement.lang=tr("en","zh-CN")
 lang.textContent=tr("简体中文","English")
 find("#assess").href="assess.html?lang="+tr("en","zh")
 find("#assess").textContent=tr("Estimate SQL effort","评估 SQL 接入")
+find("#replay").href="playground.html?lang="+tr("en","zh")
+find("#replay").textContent=tr("Try the replay","交互体验")
 find("#trial").href="https://github.com/kufeng76/datumpact/blob/main/docs/quickstart"+tr("",".zh-CN")+".md"
 find("#trial").textContent=tr("Try locally","本机试用")
 find("#contribute").textContent=tr("Contribute","认领任务")
@@ -97,7 +99,7 @@ function choose(i,autoplay){
    video.src=file+".mp4"
    const copy={
      studio:[tr("Who checks the count?","谁来确认这次统计？"),tr("Catch a missing filter, review the fix and replay the same request after rollback.","用独立预期发现漏掉的条件，辅助修正后交给同事审核。发布与回滚后，用原请求复查。")],
-     tour:[tr("Can you safely report zero overdue projects?","今天真的没有延期项目吗？"),tr("Compare raw SQL with a verified result, then publish a product for two clients.","用合成数据比较原始 SQL 和核验结果，再从一条 SQL 制作产品，交给两个客户端复用。")],
+     tour:[tr("One SQL metric for your app and your AI agent","同一条 SQL，让报表和 AI 助手按同一个口径报数"),tr("REST and MCP share the same checks. A missing manifest blocks the count. Local Alpha · synthetic SQLite data.","REST 和 MCP 共享权限与对账检查，缺少清单就暂缓报数。本机 Alpha · SQLite 合成样例。")],
      agent:[tr("Can the agent report a total?","两个部门可以合计报零吗？"),tr("A local Qwen agent uses four MCP calls. D06 has zero overdue projects. D04 is pending, so the combined total is unknown.","本机 Qwen 模型通过 MCP 检索产品、读取说明、分别查询两个部门。D06 确认零项，D04 暂缺，不能合计。")],
      migration:[tr("What changes in my order query?","接入已有订单 SQL，要改哪些地方？"),tr("Replace two literals, reconcile four orders and publish a paid count of three. Synthetic SQLite trial.","将两个固定值改为参数。四条合成订单对账通过，三笔已支付。使用本机 SQLite 沙箱。")],
      versions:[tr("One rule change, three fresh queries","一次口径变更，三个入口重新核验"),tr("Filter refunds, then roll back. The same REST and MCP clients query each active version.","排除退款后再回滚。相同的 REST 和 MCP 客户端重新查询各版，与控制台结果对照。")]
