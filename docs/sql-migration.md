@@ -1,5 +1,7 @@
 # Is my existing SQL worth migrating?
 
+[Try the station template](quickstart.md#optional-a--turn-sql-into-a-product) with SQL, DDL, rows, a separate manifest and an independent reference. JOIN requires reviewed upstream preparation. GROUP BY produces groups outside this single-count contract. SUM changes the unit and cannot be replaced by a count. Without a manifest, stop after SQL preflight or use the synthetic template.
+
 [Home](../README.md) · [简体中文](sql-migration.zh-CN.md) · [Estimate your effort](https://kufeng76.github.io/datumpact/assess.html?lang=en) · [Watch the 2:11 walkthrough](https://kufeng76.github.io/datumpact/?lang=en#migration) · [Captions](media/migration.en.srt)
 
 Your daily report, admin app and AI assistant all count paid orders by store. Next month, refunds must be excluded. How many places will you have to find, edit and test the query? **If each app keeps its own copy, try one frequently revised metric.** If you already have a shared service, or a single stable report, keeping it may cost less.

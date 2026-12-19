@@ -2,7 +2,7 @@
 name = "datumpact-runtime"
 version = "0.2.0a1"
 description = "DatumPact Runtime | Execution engine for the DatumPact data product platform"
-readme = "README.md"
+readme = "docs/runtime.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "schemas/*-LICENSE"]
 requires-python = ">=3.11"
@@ -28,6 +28,15 @@ datumpact-runtime = "dpr.cli.main:main"
 [build-system]
 requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
+
+# Local notes and trial workspaces may be ignored only by .git/info/exclude.
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src", "schemas", "examples", "docs", "tests", "tools", ".github",
+    "pyproject.toml", "requirements.txt", "uv.lock", ".gitignore", ".gitattributes", ".editorconfig",
+    "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "README.zh-CN.md", "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "GOVERNANCE.md", "SECURITY.md", "AGENTS.md", "CODEX-START.md",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dpr"]

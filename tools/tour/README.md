@@ -76,3 +76,23 @@ uv run --offline --locked python tools/tour/check_player.py
 Follow [the walkthrough](../../docs/studio-tour.md). The recording switches between server-issued member sessions on one screen. Key issuance happens off camera. It checks the reader, REST and MCP against the same product. The final panel summarizes those checks. Inspect the recording, both subtitle files and the four `studio-` stills (start, unchecked, repair, diff) before copying those stills to `docs/media`. A `--quick` run overwrites the raw take. Use a full take for rendering.
 
 [实操指南](../../docs/studio-tour.zh-CN.md)使用同一入库单产品。录像通过服务端签发的不同成员身份切换，签发过程不入镜。片尾汇总消费成员和两个协议的实测结果。另用 `tools/browser_m3.py --screens var/shots` 核对 workbench、preview、wizard、preflight-error 四张截图，前两张分别对应 `docs/images/console.png` 和 `docs/images/preview.png`，后两张放入 `docs/media`。
+
+## Rebuild the interactive replay
+
+Run in the source root after `uv sync --locked`. Regeneration uses a new local workspace. Normal scenes compare Studio, HTTP and MCP business fields. Only Studio injects a missing manifest into a separate in-memory D06 fixture. No model is involved.
+
+```sh
+.venv/bin/python tools/tour/replay.py
+.venv/bin/python -m unittest tests.test_replay
+site="$(mktemp -d)/site"
+.venv/bin/python tools/tour/replay.py --export "$site"
+.venv/bin/python -c 'import sys,uvicorn; from starlette.staticfiles import StaticFiles; uvicorn.run(StaticFiles(directory=sys.argv[1],html=True),host="127.0.0.1",port=8827)' "$site"
+```
+
+Open `http://127.0.0.1:8827/playground.html?lang=en`. Switch to Chinese with `?lang=zh`. In a second terminal run the checks below. Chrome with H.264 is needed for the existing player test. Use a server supporting HTTP byte ranges for chapter seeking. Ctrl+C stops preview. Export reruns the synthetic capture and stops before creating the directory if records.js differs. It includes only the public allowlist and an empty .nojekyll.
+
+```sh
+.venv/bin/python tools/tour/check_replay.py http://127.0.0.1:8827 var/replay-shots
+.venv/bin/python tools/tour/check_player.py --url http://127.0.0.1:8827/index.html
+.venv/bin/python tools/tour/check_english.py var/english-shots
+```

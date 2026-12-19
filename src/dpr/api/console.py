@@ -58,7 +58,7 @@ def application(workspace, key, origin):
         return FileResponse(ASSETS / (request.url.path.lstrip("/") or "index.html"))
 
     app = Starlette(routes=[Route("/console/{action}", endpoint, methods=["POST"]),
-                            *(Route(url, static) for url in ("/", "/app.js", "/studio.js", "/review.js", "/monitor.js", "/team.js", "/style.css", "/layers.svg")),
+                            *(Route(url, static) for url in ("/", "/app.js", "/i18n.js", "/studio.js", "/review.js", "/monitor.js", "/team.js", "/style.css", "/layers.svg")),
                             Mount("/", app=rest(workspace.service))])
 
     async def local_only(request, call_next):

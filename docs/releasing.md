@@ -48,3 +48,10 @@ printf "Artifacts in %s\n" "$out"
 ## 后续维护
 
 按需确认依赖升级，复核锁文件和上游公告。将真实试点问题最小化为合成回归案例。评估产品包复用时同时记录新增核心代码量、数据源要求、首次成功查询用时和异常解释能力。
+
+## PyPI 发行前检查（尚未上传）
+
+- [ ] 核对 [datumpact-runtime](https://pypi.org/project/datumpact-runtime/) 及连字符、点和下划线归一化后的名称、现有所有者和发布权限。2026-12-20 公开 JSON 查询为 404，不代表预留或可注册。名称冲突时暂停，继续使用现有 GitHub wheel。
+- [ ] 另定新版本并复查发布权、许可、锁文件、包内清单和 [wheel 展示文案](runtime.md) 的绝对链接。从审核提交导出到临时目录。用 `uv build --out-dir "$out"` 构建源码包和 wheel，检查解包无私有材料、可从源码包重新构建，记录摘要与提交。
+- [ ] 在干净 Git 检出目录可用 `uv run --locked python tools/check_distribution.py "$wheel" "$sdist"` 将源码包逐项对照跟踪文件清单，再验收安装包。在无 Git 元数据的归档中只选本次唯一 wheel 运行 `uv run --locked python tools/check_distribution.py "$wheel"`。另建虚拟环境安装，在仓库外运行双入口、控制台和 [独立客户端](clients.zh-CN.md)，复验矩阵与升级回退。检查项目描述、依赖、许可展示和发行说明。
+- [ ] 经独立授权才可配置发布身份或上传。发布后从新目录重新下载并核验摘要、版本与体验。异常时停发并公告受影响范围，获授权后撤回该版本的推荐入口或标为 yanked。恢复上一可用 wheel 链接与原工作区备份，修复版使用新版本号。

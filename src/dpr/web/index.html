@@ -7,6 +7,7 @@
 <title>数契 · DatumPact</title>
 <link rel="icon" href="/layers.svg">
 <link rel="stylesheet" href="/style.css">
+<script src="/i18n.js" defer></script>
 <script src="/review.js" defer></script>
 <script src="/studio.js" defer></script>
 <script src="/monitor.js" defer></script>
@@ -15,7 +16,7 @@
 </head>
 <body>
 <div id="login">
-  <section class="panel"><img src="/layers.svg" alt="" width="168"><h1>数契 · 本地控制台</h1>
+  <section class="panel"><button class="bare link language" type="button" translate="no">English</button><img src="/layers.svg" alt="" width="168"><h1>数契 · 本地控制台</h1>
   <p>输入个人成员密钥或管理员的 <code>console.key</code>。仅在本机使用。</p>
   <label>控制台密钥<input id="secret" type="password" autocomplete="off"></label>
   <button class="primary wide" data-action="login">进入控制台</button></section>
@@ -35,7 +36,7 @@
   </aside>
   <div class="content">
     <header><button id="toggle" data-action="toggle" aria-label="产品菜单"></button><div id="crumb"></div><span class="spacer"></span>
-    <span id="account"></span><button class="bare link" data-action="team-logout">退出登录</button><span class="connection"><i></i> SQLite 已连接</span><button class="help" data-action="help">使用指南</button></header>
+    <button class="bare link language" type="button" translate="no">English</button><span id="account"></span><button class="bare link" data-action="team-logout">退出登录</button><span class="connection"><i></i> SQLite 已连接</span><button class="help" data-action="help">使用指南</button></header>
     <main></main>
   </div>
 </div>

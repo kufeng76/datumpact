@@ -1,5 +1,7 @@
 # 已有业务 SQL，值得接入数契吗？
 
+[收费站模板](quickstart.zh-CN.md#选做-a--让已有-sql-变成一个产品)配有 SQL、DDL、样本、独立清单和业务预期。JOIN 需上游核对关联关系，GROUP BY 超出单值契约，SUM 与计数口径不同。缺清单时先预检或体验合成模板。
+
 [首页](../README.zh-CN.md) · [English](sql-migration.md) · [按你的工时估算](https://kufeng76.github.io/datumpact/assess.html?lang=zh) · [看 2 分 11 秒实录](https://kufeng76.github.io/datumpact/?lang=zh#migration) · [字幕](media/migration.zh-CN.srt)
 
 假设日报、管理后台和 AI 助手都要查门店支付订单数。下月开始排除退款，你要去几个地方找 SQL、改过滤条件、核对结果？**如果每个应用各存一份 SQL，先拿一个经常变更的指标试接。** 如果大家已经调用同一服务，或只有一份很少变化的报表，保留现有实现可能更省工。

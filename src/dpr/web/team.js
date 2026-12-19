@@ -108,14 +108,14 @@ async function showQueue(){
     <section class="panel"><h2>审核记录 <small>最近 100 条</small></h2>
     ${decisions.map(d=>`<div class="team-event"><div>${d.decision==="approved"?tag("已批准"):tag("已退回","amber")} ${esc(d.name)} · v${esc(d.version)}
       ${esc(returnReasons[d.reason])}
-      ${d.note?`<p class="feedback">${esc(d.note)}</p>`:""}
+      ${d.note?`<p class="feedback">${original(d.note)}</p>`:""}
       ${mine&&d.draft_id&&d.decision==="returned"?btn("team-draft-"+d.seq,"打开退回草稿","bare link"):""}</div><small>${esc(d.author||"历史记录")} → ${esc(d.reviewer||"未记录")}</small>
       <small>${esc(d.happened)} UTC</small></div>`).join("")||"<p>暂无审核记录</p>"}</section>`;
 }
 async function inspectCandidate(id){
   const r=await api("candidate",{id});
   reviewId=id;
-  modal("审核候选",`<p>${esc(r.author)} 提交 · ${esc(r.name)}<br>${esc(r.purpose)}</p>
+  modal("审核候选",`<p>${esc(r.author)} 提交 · ${esc(r.name)}<br>${original(r.purpose)}</p>
     ${comparison(r.review)}
     <h3>候选 SQL</h3><pre>${esc(r.sql)}</pre>
     <p>${r.profile==="project"?"部门范围":"模拟范围 S001–S007"} · 唯一键 ${code(r.unique)} · 就绪状态 ${code(r.ready)}</p>
@@ -133,7 +133,7 @@ async function teamAction(a){
     const {spec,...ref}=await api("open",{id:d.draft_id});
     if(ref.revision!==d.draft_revision||spec.name!==d.name||spec.version!==d.version)
       return modal("草稿已更新","<p>此记录对应的草稿已被修改，请在 Studio 工作台核对最新定义。</p>");
-    return enterEditor(spec,ref,null,[returnReasons[d.reason],d.note].filter(Boolean).join(" · "));
+    return enterEditor(spec,ref,null,{reason:returnReasons[d.reason],note:d.note});
   }
   if(a==="team-members")return showMembers();
   if(a==="team-queue")return showQueue();

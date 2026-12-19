@@ -56,7 +56,7 @@ header{height:64px;background:white;border-bottom:1px solid var(--border);paddin
 #toggle{display:none}
 #crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #crumb b{color:#273750;font-weight:500}
-#crumb span{margin:0 9px;color:#abb6c9}
+#crumb > span{margin:0 9px;color:#abb6c9}
 .connection{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .connection i{box-shadow:0 0 0 4px #eaf9f4}
 .help{font-weight:450;padding-left:21px;margin-left:12px;border-left:1px solid var(--border);border-radius:0}
@@ -369,7 +369,7 @@ nav:not(:empty){min-height:52px}
  header .help{font-size:0;gap:0}
  header .help .icon{width:18px}
  #crumb{min-width:0;font-size:0}
- #crumb span{display:none}
+ #crumb > span{display:none}
  #crumb b{font-size:12px}
  .role-grid{gap:9px;margin:14px 0}
  .role-grid .panel{padding:13px}
@@ -400,3 +400,20 @@ nav:not(:empty){min-height:52px}
 .feedback{margin:6px 0;color:#604412;white-space:pre-wrap}
 .team-event div .link{display:block;margin-top:6px}
 @media(max-width:760px){#verification{grid-template-columns:1fr;gap:6px}#verification>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}}
+
+#login .language{float:right;margin:0}
+.language{flex-shrink:0}
+:lang(en) .brand small{display:none}
+html[lang=en] .scenarios button{white-space:normal;line-height:1.3;height:auto;min-height:38px}
+html[lang=en] .tabs{overflow-x:auto}
+html[lang=en] .tabs button{flex:none}
+html[lang=en] .actions{flex-wrap:wrap}
+@media(max-width:710px){
+ html[lang=en] header #crumb{display:none}
+ html[lang=en] #account{max-width:42vw}
+ html[lang=en] .tabs{gap:10px;flex-wrap:wrap}
+ html[lang=en] .tabs button{font-size:12px;padding-inline:0}
+ header{gap:5px}
+ header .help{margin-left:0}
+ header .language{font-size:12px}
+}

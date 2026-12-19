@@ -108,7 +108,7 @@ function reviewHistory(name) {
   if(!rows.length)return "";
   return `<section class="panel"><h2>${icon("shield")}审核记录</h2>
     ${rows.map(r=>`<details class="decision-row"><summary>${r.decision==="approved"?tag("已批准"):tag("已退回","amber")}
-      ${code("v"+r.version)} ${esc(returnReasons[r.reason])} ${esc(r.note||"")} <small>${esc(r.happened)} UTC</small></summary>
+      ${code("v"+r.version)} ${esc(returnReasons[r.reason])} ${original(r.note)} <small>${esc(r.happened)} UTC</small></summary>
       <p>${r.base_version?"基准 v"+esc(r.base_version):"首次发布"} · ${r.metric_checked?"已核验业务预期":"未填写业务预期"}
       ${r.breaking?" · 不兼容变更":""}</p>
       ${r.base_sha?`<p>基准 SHA-256 ${code(r.base_sha)}</p>`:""}<p>候选 SHA-256 ${code(r.sha256)}</p></details>`).join("")}</section>`;
@@ -130,7 +130,7 @@ function comparison(r) {
 }
 function reviewDialog() {
   const r=preview.review;
-  modal("审核发布",`<p>${esc(wizard.name)} · ${esc(wizard.purpose)}</p>
+  modal("审核发布",`<p>${esc(wizard.name)} · ${original(wizard.purpose)}</p>
     ${comparison(r)}
     ${r.changes.some(c=>c.key==="sql")?"":`<h3>查询 SQL</h3><pre>${esc(wizard.sql)}</pre>`}
     <p>唯一键 ${code(wizard.unique)} · 就绪状态 ${code(wizard.ready)} · 试跑 ${code(wizard.day+" / "+wizard.scope)}</p>
