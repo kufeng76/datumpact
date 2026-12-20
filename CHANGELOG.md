@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Keep copied commands on the active Studio workspace. Withhold malformed query results and reject MCP tool errors in the two-client verifier.
+- Limit source package inputs and compare the archive with the tracked tree in CI.
+- Replay synthetic batch decisions in English and Chinese. Compare SQL, delivery evidence and the report a client can write.
+- Choose English in Studio without losing the draft. Get specific preflight guidance for JOIN, GROUP BY and SUM. No new SQL shapes or authorization modes.
+- Try [standalone REST and MCP clients](docs/clients.md), local Agent settings and the [English trial](docs/10-First-Trial.en.md). Use absolute links in the wheel description.
+
 ## 0.2.0a1 · Studio and installable Runtime preview
 
 - Install a GitHub Release wheel or run it with `uvx --from`. The `datumpact-runtime` command shares its implementation with `python -m dpr`. Package Studio assets, fixed standards, licenses and the required synthetic examples. Reject altered standards.

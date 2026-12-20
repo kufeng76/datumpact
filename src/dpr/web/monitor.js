@@ -13,7 +13,7 @@ const outcomes={
 };
 const opsTime=t=>new Date(t).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
 const opsTag=s=>tag(outcomes[s]?.[0]||s,outcomes[s]?.[1]||"gray");
-const optionFor=(value,label,current)=>`<option value="${esc(value)}" ${value===current?"selected":""}>${esc(label)}</option>`;
+const optionFor=(value,label,current,verbatim=false)=>`<option ${verbatim?'translate="no"':""} value="${esc(value)}" ${value===current?"selected":""}>${esc(label)}</option>`;
 const opsTarget=r=>`<div class="ops-target"><b>${esc(r.product)}</b><small>v${esc(r.version)}</small></div>`;
 
 async function loadMonitor(scope,filter={},page=1,until=null,focus=false) {
@@ -46,7 +46,7 @@ function drawMonitor(){
       <small>更新于 ${opsTime(v.until)}</small>${btn("ops-refresh","刷新","","refresh")}</div>
     <div class="ops-tools">
       <select aria-label="监控产品" id="ops-product"><option value="">全部产品</option>
-        ${catalog.products.map(p=>optionFor(p.name,title(p)+" · "+p.name,scope.product)).join("")}</select>
+        ${catalog.products.map(p=>optionFor(p.name,title(p)+" · "+p.name,scope.product,!p.builtin)).join("")}</select>
       <select aria-label="监控版本" id="ops-version" ${scope.product?"":"disabled"}><option value="">全部版本</option>
         ${versions.map(p=>optionFor(p.version,"v"+p.version+(p.deployed?" · 当前":""),scope.version)).join("")}</select>
       <select aria-label="时间范围" id="ops-hours">${[[1,"最近 1 小时"],[24,"最近 24 小时"],[168,"最近 7 天"]].map(([h,l])=>optionFor(h,l,scope.hours)).join("")}</select>

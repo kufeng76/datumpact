@@ -1,5 +1,48 @@
 # DatumPact · 交付记录
 
+## 2026-12-20 · 上线前独立复审（本地候选）
+
+复审基于 `4e72c3f` 的全部工作树差异，含新增文件和未进入分发清单的本地试用、传播草稿。保持战略、开源承诺、DPS、执行器、授权顺序、错误契约及公共入口。以下故障由合成试验复现，不代表已发生外泄或线上事故。
+
+| 风险 | 复现和修复 | 回归证据 |
+|---|---|---|
+| 源码包混入私有文件 | 本机 Git 排除的 `notes/` 附件出现在 Hatch 源码包。限定构建输入，并在干净检出上核对归档与 Git 跟踪清单。保留显式 `uv build --wheel`，独立执行 `uv build --sdist` | [打包检查](../tools/check_distribution.py)拒绝清单外条目、重复项与链接，检查 wheel 描述和安装资源 |
+| 可信交付 | 注入布尔值、负数、缺字段、产品或版本异常，Studio 清空旧指标。独立客户端不再原样打印失败载荷。双端校验拒绝工具错误和 HTTP 跳转，优先使用 MCP 结构化结果，文本回退拒绝重复键 | [客户端负例](../tests/test_external.py)与[英文浏览器检查](../tools/tour/check_english.py) |
+| 演示证据 | 修改静态记录后导出会被拒绝。重新采集核对后才创建目录。页面发现记录与场景结论不符时隐藏旧值和示例答复 | [回放测试](../tests/test_replay.py)及浏览器深链、键盘、中英切换、损坏载荷、375 和 1280 宽度 |
+| 接入与国际化 | 修复自定义工作区的复制命令仍使用默认目录，用带空格和单引号的路径实测。原默认命令逐行断言移到默认工作区。提示正式查询不继承模拟故障。修复未命名草稿的占位和英文检索，核对界面标签、原始口径及切换无请求 | 中文五会话、英文草稿与发布回滚、双语快速入门、离线演示入口 |
+
+**本机复验**　`uv sync --locked` 与基础检查 187 项通过。新增负例先复现后修复。首次合并构建步骤触发既有显式 wheel 命令断言，拆分后保留原基线。macOS arm64，Python 3.11.14 和 3.13.12 执行 `uv run --offline --locked python tools/ci.py --m1`，各 195 项通过。模块边界单跑 6 项通过。参考与正式各 24/24、Schema 各 6 项、变体 3/3。订单 3 → 2 → 3，入库单 1 → 2 → 1。试用卡 S002 为 HTTP 200 确认零，S005 为 HTTP 409 且无 data。静态站按白名单导出 18 项，本机 HTTP 回放、视频八个章节、卡顿恢复、SQL 评估与媒体检查通过。
+
+**完整候选**　独立副本 Python 3.12.12 执行 `uv run --offline --locked --extra lab python tools/ci.py --m4`，195 项、M2 六场景、M3 中文浏览器与 M4 通过。MySQL 8.0.45 InnoDB 和 Doris 2.1.9 使用本机一次性容器及合成数据。验证清单缺失、写入拒绝、越权、双协议及读会话回收。另验 MySQL 一致快照与超时、Doris 迟到和不安全授权拒绝。未接客户库，未遗留实验容器或网络。三个 Python 版本均独立执行 `tools/tour/check_english.py` 与 `tools/tour/check_replay.py`。
+
+**发行准备**　临时副本用 `uv build --wheel` 和 `uv build --sdist` 分别构建，执行 `uv run --offline --locked python tools/check_distribution.py dist/*.whl dist/*.tar.gz`，归档清单与候选副本一致，仓库外 9 项、双命令、静态资源和双协议通过。另从本机工作树执行 `uv build --out-dir "$out"`，用源码包重建 wheel。归档中 290 个文件与本轮候选一致，另有构建元数据 PKG-INFO。Gitleaks 检查候选文件和静态导出均无告警。保留 Starlette 测试客户端弃用提醒。
+
+**结论与待办**　本地验收通过。尚未提交、推送、部署或发布。保留版本号仅作本地兼容测试。上线前需单独授权并复核目标提交的托管矩阵、独立 Pages 分支及匿名访问。先验双语回放再切换首页直链。正式发包需另定版本、从审核提交重建和核对摘要。未重测第三方模型，尚无独立新手样本。真人试用与推广另行授权。
+
+## 2026-12-20 · 开源体验与接入专项（本地候选）
+
+基于 `4e72c3f`，保留 [长期规约](PRODUCT_STRATEGY.md)、路线、Apache-2.0、第三方声明、DPS、宿主授权与执行器。已发布的 `v0.2.0a1` 仍为中文 Studio。英文切换和新客户端来自本轮源码。合成数据与本机模型的结果单列，未采集真人用时或接入客户环境。
+
+| 阶段 | 已完成与复验 |
+|---|---|
+| A · 发现 | [分享图](media/social.png)与[可编辑源](media/social.svg)，1280×640，检查 320px 缩略图。只读检查 [main 工作流](https://github.com/kufeng76/datumpact/actions/runs/50249645644)，三个 Ubuntu 任务通过。macOS 未获得 runner，步骤为空，日志 404，注释提示托管容量不足。保留原矩阵 |
+| B · 入口 | 双语首页和快速入门先讲订单复用，再对照空批次、缺清单和非零漏报。保留旧链接、安装入口、录屏、SQL 评估、审核与回滚。修正首屏 Studio 链接缺失。wheel 展示使用独立的绝对链接说明 |
+| C · 演示 | [双语回放](media/playground.html)可从本机直接打开。[导出与预览](../tools/tour/README.md#rebuild-the-interactive-replay)从临时工作区比对运行时、HTTP 和 stdio。缺清单故障仅在 D06 内置沙箱注入，恢复后重新查询。桌面 1280 和窄屏 375、中英文、键盘、深链和重置通过。普通 HTTP 服务不支持 Range 时章节跳转超时，改用支持字节范围的本地静态服务，八个章节与卡顿恢复通过 |
+| D · 安装与接入 | [中英文客户端](clients.zh-CN.md)用单独进程读公开协议。两个独立客户端均给出 D06 确认零、D04 待确认且合计未知、D03 对账失败、D01 为 2。修复 JOIN 只显示通用错误，补充 GROUP BY、SUM 和独立清单准备提示。英文 Studio 从收费站模板到 1.0.0 审核发布、双端 3 车次、版本对比和回滚通过。修复新增语言按钮引起的 390px 中文团队页标题溢出，复验五个会话 |
+| E · 试用 | [中文](10-First-Trial.md)和[英文](10-First-Trial.en.md)任务卡用同一套命令，答案另放[观察表](10-Trial-Review.md)。逐段复跑 REST 命令并清理，S002 与 S005 分别 HTTP 200 和 409。双协议检查相同，越权拒绝。反馈自愿，不增加遥测 |
+
+**本机验收**　macOS arm64，uv 0.11.18。首次 `uv sync --locked` 后执行 `uv run --locked python tools/ci.py` 与显式 `--m1`，另从干净 HEAD 导出复验 `--m2`，基线 172 项。以下结果按本轮本地差异记录。
+
+- 基础、M1、M2、M3 各 186 项通过。补充后端提示翻译检查后，独立源码副本执行 `uv run --offline --locked python tools/ci.py --m3`，Python 3.13.12 和 3.12.12 各 187 项通过，另在 Python 3.11.14 执行显式 `--m1`，187 项通过。3.12 与 3.13 均另跑英文 Studio 和双语静态回放。参考、正式各 24/24 和 6 套 Schema 校验，库存变体 3/3，REST 与 MCP 6/6。M1-01 至 M1-08 保留 CLI、错误包、先授权、失败无 data、超时回收、WAL 同快照与全新安装检查。`PYTHONPATH=src uv run --locked python -m unittest tests.test_modules` 通过 6 项。
+- `uv run --locked --no-dev python tools/tour/lifecycle.py` 订单三端 3 → 2 → 3。复用 `tools/tour/record_studio.py` 的快速演练函数，在临时工作区运行，不覆盖既有录像，入库单消费成员、REST、MCP 均为 1 → 2 → 1。两个案例均复用原请求。
+- `tools/tour/check.py`、`check_player.py`、`check_assess.py`、`check_replay.py`、`check_english.py` 通过。静态目录按白名单导出 18 项，含 .nojekyll。与只读核对的 Pages 来源 `codex/demo-site` 根目录 `23b8dc3` 比较，仅 index.html 更新，新增 playground.html、records.js。
+- 公开 wheel SHA-256 为 `bd5be48af9250a0986f6f3c1139e27e729f3c4b400fe4ae55ba64c2bb08bd334`，与发布清单一致。从空目录使用首页 `uvx --from` 地址，六场景及浏览器 0 → NOT_READY → 0 通过。`uv build --wheel --out-dir "$out"` 构建到全新临时目录，确认唯一 wheel 后执行 `uv run --locked python tools/check_distribution.py "$wheel"`，仓库外 9 项、双入口、资源、独立客户端和两种 stdio 配置通过。本地构建沿用包版本，仅供验收。
+- Codex CLI 0.177.3、OpenCode 2.5.1 分别使用本机 Ollama 与 qwen3.8:27b。Codex 首次非交互授权取消，隔离试用配置限定三项演示工具后通过。两者均检索一次、描述一次、查询两次。原始工具返回 D06 OK 0、D04 NOT_READY 无 data，最终回答均引用 1.0.0 并拒绝合计。Codex 追加站点测试，S009 为 FORBIDDEN，无 data，模型停止访问。模型回答和工具响应分开验收。
+
+**交付检查**　Gitleaks 8.30.1 分别扫描可审阅源码副本和静态导出，均无告警。检查改动文档本地链接与锚点、JS 语法、`git diff --check` 和未跟踪文件。长期规约、路线、许可和验收基线原文未变。
+
+**限制与下一步**　未更改远端、发布、外发或重跑 M4。未测 Claude Code、Cursor。保留既有 Starlette 测试客户端弃用提醒。静态站需先部署再切换默认分支入口。待单独授权后复验托管矩阵、设置展示信息和核查索引，按两条路线分别观察独立新手的完成率与卡点。十分钟首次接入和三十分钟 SQL 试跑仍为目标。
+
 ## 2026-12-18 · [v0.2.0a1 已预发布](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)
 
 [PR #1](https://github.com/kufeng76/datumpact/pull/1) 合并到 `401bcdd` 后独立导出、解包和构建。该提交与审核后的 `5b4ff20` 文件树一致。CPU 架构为 Apple Silicon，本机 Python 3.13.12。版本为可信本机 Alpha，未发布到 PyPI，未连接客户环境。

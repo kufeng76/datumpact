@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
 import tomllib
 from urllib.request import build_opener, ProxyHandler, Request
@@ -22,9 +23,26 @@ EXPECTED = [
 ]
 
 
+def verify_source(path, reviewed):
+    """Compare an sdist with the intended release tree without extracting it."""
+    with tarfile.open(path, "r:gz") as archive:
+        files = []
+        for entry in archive:
+            assert entry.isfile() or entry.isdir(), entry.name
+            if entry.isfile():
+                prefix, _, name = entry.name.partition("/")
+                assert prefix == path.name.removesuffix(".tar.gz"), entry.name
+                files.append(name)
+        expected = reviewed | {"PKG-INFO"}
+        assert len(files) == len(set(files)), "duplicate source entry"
+        assert set(files) == expected, sorted(set(files) ^ expected)
+
+
 def verify_archive(wheel):
     with ZipFile(wheel) as archive:
         names = archive.namelist()
+        metadata, = [n for n in names if n.endswith(".dist-info/METADATA")]
+        assert (ROOT / "docs/runtime.md").read_text().strip() in archive.read(metadata).decode()
         for item in ("entry_points.txt", "LICENSE", "THIRD_PARTY_NOTICES.md",
                      "ODPS-LICENSE", "ODCS-LICENSE"):
             assert any(name.endswith("/" + item) for name in names), item
@@ -46,7 +64,7 @@ def verify_console(command, cwd, env):
             url = config["url"]
             key = Path(config["key_file"])
             assert url.startswith("http://127.0.0.1:") and key.resolve().is_relative_to(cwd)
-            for asset in ("", "style.css", "app.js", "studio.js", "team.js",
+            for asset in ("", "style.css", "app.js", "i18n.js", "studio.js", "team.js",
                           "monitor.js", "review.js", "layers.svg"):
                 with client.open(url + "/" + asset, timeout=10) as response:
                     assert response.read() == (ROOT / "src/dpr/web" / (asset or "index.html")).read_bytes()
@@ -110,5 +128,9 @@ def check(wheel, cwd):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+        verify_source(Path(sys.argv[2]), set(tracked) - {""})
+        print("PASS source archive · matches tracked files")
     with TemporaryDirectory() as folder:
         check(Path(sys.argv[1]).resolve() if sys.argv[1:] else ROOT / "dist" / NAME, Path(folder).resolve())

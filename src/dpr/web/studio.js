@@ -36,7 +36,7 @@ function markChanged() {
   if($("#saved"))$("#saved").textContent="未保存";
 }
 function canLeave() {
-  return !dirty || confirm("离开将丢失未保存的编辑，继续离开？");
+  return !dirty || confirm(localize("离开将丢失未保存的编辑，继续离开？"));
 }
 window.addEventListener("beforeunload",event=>{
   if(dirty){event.preventDefault();event.returnValue=true;}
@@ -73,11 +73,11 @@ function entries() {
   $("#filters").innerHTML=states.map(k=>
     btn("filter-"+k,k,category===k?"chosen":"bare")).join("");
   const shown=items.filter(i=>(category==="全部"||category===i.state)&&
-    (i.label+" "+i.name+" "+i.version).toLowerCase().includes(query));
+    (i.label+" "+(i.builtin||(!i.description&&!i.purpose)?english[i.label]:"")+" "+i.name+" "+i.version).toLowerCase().includes(query));
   $("#entries").innerHTML=`<div class="flex directory-head"><h2>${icon("box")}${category}</h2><span class="spacer"></span><small>${shown.length} 条记录</small></div>`+
     (shown.map(i=>`<div class="entry">
       <div class="mark ${i.id?"draft":symbol(i)}">${icon(i.id?"code":symbol(i))}</div>
-      <div class="entry-title"><b>${esc(i.label)}</b>${code(i.name||"未设置标识")}</div>
+      <div class="entry-title"><b>${i.builtin||(!i.description&&!i.purpose)?esc(i.label):original(i.label)}</b>${i.name?code(i.name):"<small>未设置标识</small>"}</div>
       <div class="entry-meta">${tag(i.state,i.id?"blue":i.deployed?"green":"gray")} ${code("v"+i.version)}
         ${i.id?`<small>${esc(i.updated)} UTC</small>`:""}</div>
       <div class="flex">${i.id?`${btn("open-"+i.id,"继续编辑","","code")}${btn("discard-"+i.id,"删除草稿","bare danger")}`:

@@ -1,12 +1,20 @@
 # DatumPact · 数契
 
-**Your AI agent reports zero. Did nothing happen, or is the data late?**
+**One SQL metric for your app and your AI agent.**
 
-Share one reviewed SQL query across applications and AI agents. DatumPact checks permissions and reconciles the upstream batch on each request. REST and MCP return a verified count or a reason to withhold it.
+Publish a reviewed SQL count once. Your report uses REST and your AI agent uses MCP. DatumPact checks access and reconciles each batch against an independent upstream manifest. If rows are missing, both clients get a reason to withhold the count.
 
-**[Watch the 3-minute demo](https://kufeng76.github.io/datumpact/?lang=en)　[Try it locally](docs/quickstart.md)　[Find a contribution](docs/first-contributions.md)**
+**[Try the interactive demo](https://kufeng76.github.io/datumpact/playground.html?lang=en) · [Run locally](docs/quickstart.md) · [Connect an MCP client](docs/clients.md) · [简体中文](README.zh-CN.md)**
 
-[简体中文](README.zh-CN.md) · [Studio walkthrough](docs/studio-tour.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` local preview
+Open `docs/media/playground.html` from a checkout to replay offline, or [watch the three-minute tour](https://kufeng76.github.io/datumpact/?lang=en).
+
+Local Alpha · `v0.2.0a1` · The wizard supports single-table SQLite `COUNT(*)`, one day, one authorized scope and one nonnegative integer. [Read the example](#can-your-agent-safely-report-zero-overdue-projects) · [Contributing](CONTRIBUTING.md) · [Studio](docs/studio-tour.md)
+
+## When refunds stop counting, which clients need SQL edits?
+
+A report uses REST and an assistant uses MCP. Add the refund filter to one product. Both clients keep the same requests. Studio, REST and MCP show **3 → 2 → 3** across publication, upgrade and rollback. All four orders arrived at every step. Agree on the new meaning with consumers before release.
+
+The store and date stay fixed for both clients. [SQL · REST · MCP](docs/version-reuse.md)
 
 ## Can your agent safely report zero overdue projects?
 
@@ -18,7 +26,7 @@ At 8 AM the project snapshot is empty. Your SQL returns `COUNT(*) = 0`. Did the 
 
 Here is what the same query returns on synthetic snapshots. **D03** looks plausible at first. One project is overdue, but another row is missing. The report must wait.
 
-| Dept | Expected | Received | Raw SQL | Decision | Report |
+| Dept | Expected | Received | Raw SQL | Decision | Reportable `overdue_count` |
 |---|---:|---:|---:|---|---:|
 | D01 | 5 | 5 | 2 | OK | 2 |
 | D02 | 1 | 1 | 0 | OK | 0 |
@@ -39,13 +47,15 @@ uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datu
 
 [Download and checksums](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [Run from source](docs/quickstart.md) · [Trial feedback](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-Studio uses `var/console`. Read the six decisions in the terminal. Only `OK` includes `data`. In the Chinese-language console, select D06, run the query, simulate a missing manifest and restore it. Watch the zero disappear and return. Press Ctrl+C to stop.
+Studio uses `127.0.0.1:8787` and `var/console`. The source checkout adds an English switch. Its Integration commands use the active workspace, including a custom `--workspace`. Read the six decisions in the terminal. Only `OK` includes `data`. In the Chinese-language console, select D06, run the query, simulate a missing manifest and restore it. Watch the zero disappear and return. Press Ctrl+C to stop.
 
-[Wheel install and troubleshooting](docs/commands.md) · [Agent recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download demo](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+[Watch the 3-minute demo](https://kufeng76.github.io/datumpact/?lang=en) · [Wheel install and troubleshooting](docs/commands.md) · [Agent recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download demo](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+
+[REST](docs/clients.md#rest-decisions) · [MCP](docs/quickstart.md#clients) · [Bring your SQL](docs/sql-migration.md)
 
 ## When it fits
 
-The wizard accepts single-table SQLite `COUNT(*)` queries with one business day, one authorized scope and one nonnegative integer result. You need an independent upstream manifest. Joins, enterprise identity integration and public production hosting are outside this preview. [MySQL and Doris](docs/06-M4.md) are local experiments.
+Try it when several clients maintain the same count and upstream can supply independent evidence. Keep an existing service for a single stable report. Missing a manifest? Start with the SQL check and effort estimate below. Joins, enterprise identity integration and public production hosting are outside this preview. [MySQL and Doris](docs/06-M4.md) are local experiments.
 
 | Your task | Start here |
 |---|---|
@@ -61,9 +71,7 @@ The wizard accepts single-table SQLite `COUNT(*)` queries with one business day,
 
 [Watch a local agent use MCP](https://kufeng76.github.io/datumpact/?lang=en#agent). Qwen reported zero for D06 and withheld the total because D04 was pending. This recorded run used synthetic data. Clients must still check `status`.
 
-## When refunds stop counting, which clients need SQL edits?
-
-A report uses REST and an assistant uses MCP. Add the refund filter to one product. Both clients keep the same requests. All three interfaces show **3 → 2 → 3** across publication, upgrade and rollback. All four orders arrived at every step. Agree on the new meaning with consumers before release.
+## Reproduce the order upgrade and rollback
 
 [![Actual REST, MCP and console results on publication, upgrade and rollback](docs/media/versions.gif)](https://kufeng76.github.io/datumpact/?lang=en#versions)
 
@@ -94,3 +102,5 @@ Two receipts, one approved. A missing filter can pass all nine contract checks. 
 [Architecture](docs/09-Architecture.md) · [Strategy](docs/PRODUCT_STRATEGY.md) · [Team roles](docs/08-Team.md) · [Studio guide](docs/07-Studio.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 DatumPact Spec (DPS) describes a product. DatumPact Runtime (DPR) checks and queries it. DatumPact Studio supports authoring and review. The original `PYTHONPATH=src .venv/bin/python -m dpr demo` entry point still works.
+
+[Apache-2.0](LICENSE) · [Good first issues](docs/first-contributions.md) · [GitHub](https://github.com/kufeng76/datumpact)

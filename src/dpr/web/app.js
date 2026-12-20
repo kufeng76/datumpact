@@ -1,6 +1,9 @@
 "use strict";
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
+// User text and reviewed business definitions must survive language changes verbatim.
+const original = value => `<span translate="no">${esc(value)}</span>`;
+const displayTitle = p => p.builtin ? esc(title(p)) : original(title(p));
 const paths = {
   pulse:"M2 12h5l3-9 4 18 3-9h5",
   box:"m3 7 9-5 9 5v10l-9 5-9-5Z M3 7l9 5 9-5m-9 5v10M7 5l9 5",
@@ -59,10 +62,10 @@ function sidebar() {
   $("#monitor").classList.toggle("selected",!!monitoring);
   $("#studio").classList.toggle("selected",library);
   const query=$("#filter").value.trim().toLowerCase();
-  const items=catalog.products.filter(p=>(title(p)+p.name+p.description.purpose).toLowerCase().includes(query));
+  const items=catalog.products.filter(p=>(title(p)+" "+(p.builtin?english[title(p)]:"")+" "+p.name+" "+p.description.purpose).toLowerCase().includes(query));
   $("#count").textContent=items.length;
   $("#products").innerHTML=items.map(p=>`<button class="product ${!teamPage&&!monitoring&&!library&&!wizard&&p.name===product?.name?"selected":""}" data-product="${esc(p.name)}">
-    ${icon(symbol(p))}<span>${esc(title(p))}</span><i class="${p.deployed?"":"inactive"}"></i></button>`).join("")||'<p>没有匹配的产品</p>';
+    ${icon(symbol(p))}<span>${displayTitle(p)}</span><i class="${p.deployed?"":"inactive"}"></i></button>`).join("")||'<p>没有匹配的产品</p>';
 }
 async function refresh(name, retry=null) {
   catalog=await api("catalog");
@@ -109,17 +112,25 @@ async function query() {
     render();
     return toast("版本已变化，请刷新并重查。");
   }
+  // Reject a malformed success before showing it or adding it to session history.
+  const {data,status,trace_id,duration_ms}=answer;
+  if(status==="OK" && (answer.product!==product.name || answer.version!==product.version ||
+      !data || Object.keys(data).length!==1 || !Number.isSafeInteger(data[product.column]) ||
+      data[product.column]<(product.minimum??0))) {
+    result={status:"OUTPUT_INVALID",duration_ms};
+    return render();
+  }
   result=answer;
-  if(answer.trace_id) records.unshift({...answer,name:product.name,time:new Date().toLocaleTimeString("zh-CN"),scenario});
+  if(trace_id) records.unshift({status,trace_id,duration_ms,name:product.name,time:new Date().toLocaleTimeString("zh-CN"),scenario});
   records=records.slice(0,30);
   render();
 }
 function render() {
   if(wizard) return drawWizard();
   const p=product;
-  $("#crumb").innerHTML=`数据产品 <span>/</span> <b>${esc(title(p))}</b>`;
+  $("#crumb").innerHTML=`数据产品 <span>/</span> <b>${displayTitle(p)}</b>`;
   main.innerHTML=`<div class="producthead"><div class="mark ${symbol(p)}">${icon(symbol(p))}</div>
-  <div class="heading"><div class="flex"><h1>${esc(title(p))}</h1>${p.deployed?tag("已发布"):tag("已停用","gray")}<code id="product-version">v${esc(p.version)}</code></div>
+  <div class="heading"><div class="flex"><h1>${displayTitle(p)}</h1>${p.deployed?tag("已发布"):tag("已停用","gray")}<code id="product-version">v${esc(p.version)}</code></div>
   <div class="mono">${esc(p.name)}<button data-action="copyid" class="bare" aria-label="复制产品标识">${icon("copy")}</button></div></div></div>
   ${isRole("admin")?`<div class="tabs">${tabs.map((t,i)=>btn("tab"+i,t,tab===i?"active":"")).join("")}</div>`:"<br>"}
   ${tab===0&&result?.stale?`<section class="panel"><h2>产品版本已变化</h2>
@@ -170,7 +181,7 @@ function recent() {
   const rows=records.filter(r=>r.name===product.name).slice(0,5);
   return `<section class="panel history"><div class="flex"><h2>${icon("clock")}最近查询</h2><span class="spacer"></span><small>当前会话</small></div>
     <div class="scroll"><table><thead><tr><th>时间</th><th>场景</th><th>状态</th><th>耗时</th><th>追踪 ID</th></tr></thead><tbody>
-    ${rows.map(r=>`<tr><td>${esc(r.time)}</td><td>${scenes[r.scenario]}</td><td>${tag(r.status,r.status==="OK"?"green":"amber")}</td><td>${esc(r.duration_ms)} ms</td><td><button class="bare link" data-trace="${r.trace_id}">${code(r.trace_id.slice(0,14)+"…")}${icon("copy")}</button></td></tr>`).join("")}</tbody></table></div></section>`;
+    ${rows.map(r=>`<tr><td>${esc(r.time)}</td><td>${scenes[r.scenario]}</td><td>${tag(r.status,r.status==="OK"?"green":"amber")}</td><td>${esc(r.duration_ms)} ms</td><td><button class="bare link" data-trace="${esc(r.trace_id)}">${code(r.trace_id.slice(0,14)+"…")}${icon("copy")}</button></td></tr>`).join("")}</tbody></table></div></section>`;
 }
 function block(heading,text) {
   return `<section class="panel block"><div class="flex"><h2>${icon("code")}${esc(heading)}</h2><span class="spacer"></span>${btn("copy","复制","bare link","copy")}</div><pre>${esc(text)}</pre></section>`;
@@ -179,7 +190,7 @@ function contracts() {
   const p=product;
   return `<section class="panel"><h2>${icon("db")}数据血缘</h2>
     <div class="lineage"><div>输入契约 ${code(p.lineage.input_version)}<b>${p.tables.map(esc).join(" · ")}</b>${code(p.lineage.input)}</div>${icon("arrow")}<div>查询绑定<b>${esc(p.name)}</b>${code(p.role)}</div>${icon("arrow")}<div>输出契约 ${code(p.lineage.output_version)}<b>${esc(p.column)} · 整数 ≥ ${p.minimum}</b>${code(p.lineage.output)}</div></div>
-    <h3>业务口径</h3><p>${esc(p.description.purpose)} ${esc(p.description.limitations)}</p>
+    <h3>业务口径</h3><p>${p.builtin?esc(p.description.purpose):original(p.description.purpose)} ${esc(p.description.limitations)}</p>
     <h3>发布条件</h3><p>清单状态为 ${code(p.ready)}，依次通过 ${p.rules.map(code).join(" → ")}。</p></section>
     ${block("指标 SQL",p.sql)}${block("请求契约",JSON.stringify(p.schema,null,2))}`;
 }
@@ -210,13 +221,15 @@ function integration() {
     <h2>${icon("shield")}验证当前产品 · REST + MCP</h2><span class="spacer"></span>${btn("copy","复制验证命令","bare link","copy")}</div>
     <p>使用查询工作台的参数，只读核对当前产品、版本、输出字段和两个入口的结果。升级后请重新复制。可在 -- 前加 --expect 数字。</p>
     <pre>${esc(checkCommand)}</pre></section>`:"";
-  const auth=python ? `export DPR_TOKEN="$(cat ${shellArg(home+"/consumer.key")})"` : 'export DPR_TOKEN="$(cat var/console/consumer.key)"';
-  const mcp=python ? `${python} -m dpr --home ${shellArg(home)} mcp` : "PYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp";
+  const pathArg=path=>!python && home==="var/console" ? path : shellArg(path);
+  const auth=`export DPR_TOKEN="$(cat ${pathArg(home+"/consumer.key")})"`;
+  const mcp=`${python || "PYTHONPATH=src .venv/bin/python"} -m dpr --home ${pathArg(home)} mcp`;
   const curl=`${auth}
 printf 'Authorization: Bearer %s\\n' "$DPR_TOKEN" | curl --noproxy '*' -sS -H @- \\
   -H 'Content-Type: application/json' -d ${shellArg(body)} \\
   ${location.origin}/v1/products/${p.name}/query`;
-  return `<p>${python?"保持控制台运行，在启动控制台的目录执行。":"在仓库根目录执行。验证命令已选中当前工作区。下方单独接入示例使用默认目录，自定义目录请替换 var/console。"}请保管好消费令牌。</p>
+  return `<p>${python?"保持控制台运行，在启动控制台的目录执行。":"在仓库根目录执行。以下命令已选中当前工作区。"}请保管好消费令牌。</p>
+    ${scenario==="normal"?"":'<p class="notice warn">故障模拟仅在 Studio 生效。以下命令查询已发布的数据，不会重现模拟故障。</p>'}
     ${verifyBlock}
     ${block("REST · 查询指标",curl)}${block("MCP · 启动标准输入输出服务",auth+"\n"+mcp)}
     ${block("MCP · 调用工具",JSON.stringify({jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"query_product",arguments:{product_id:p.name,parameters:params}}},null,2))}`;
@@ -256,9 +269,9 @@ function stateHint(){
   const rows=mapping.states.filter(([,d,s])=>d===$("#day").value&&s===$("#scope").value);
   const mismatch=rows.length!==1||rows[0][3]!==ready;
   box.className=mismatch?"notice warn":"notice";
-  box.textContent=rows.length===0?"当前日期和范围未匹配到清单。请核对表头、日期和范围，再补充独立清单。":
+  box.innerHTML=rows.length===0?"当前日期和范围未匹配到清单。请核对表头、日期和范围，再补充独立清单。":
     rows.length>1?"同一日期和范围匹配到多条清单，请核对独立来源。":
-    `清单第 ${rows[0][0]} 行为「${rows[0][3]}」，契约要求「${ready}」。`+
+    `清单第 ${esc(rows[0][0])} 行为「${original(rows[0][3])}」，契约要求「${original(ready)}」。`+
       (mismatch?"状态不一致。请先核实上游约定，再检查上方就绪状态或返回导入样本。":"状态一致，试跑时还会核对行数。");
 }
 function drawWizard(){
@@ -275,15 +288,16 @@ function drawWizard(){
   } else if(step===1){
     content=`<div class="flex wrap"><h2>${icon("table")}确认字段映射</h2>${tag("SQL 与 DDL")}</div>
     <p id="preflight">预检通过 · 已识别单表计数、日期和范围。请确认唯一键、批次清单及授权。</p>
-    <p>产品 ${code(wizard.name)} · ${esc(wizard.purpose)}</p>
+    <p>产品 ${code(wizard.name)} · ${original(wizard.purpose)}</p>
     ${["custom","blank"].includes(startChoice)?`<div class="pair">${field("name","产品标识")}${field("purpose","指标名称与口径")}</div>`:""}
     <div class="lineage"><div>事实表<b>${esc(mapping.table)}</b>${code(mapping.columns.join(", "))}</div>${icon("arrow")}<div>请求参数<b>${esc(mapping.day.join(" → :"))}</b>${code(mapping.scope.join(" → :"))}</div>${icon("arrow")}<div>输出指标<b>${esc(mapping.column)}</b>非负整数</div></div>
     <p>请只使用合成或脱敏 CSV，列名和顺序需与上方映射一致。更改样本会清空清单，请最后提供独立清单。</p>
     <div class="pair">${field("csv","样本数据 CSV",true,true)}${field("manifest","独立批次清单 CSV",true,true)}</div>
     <p>清单表头为 ${code([mapping.day[0],mapping.scope[0],"state","expected_rows"].join(","))}。留空时返回未就绪，不从样本推算应到数量。</p>
+    <p>上游需按业务日与范围独立提供发布状态与应到行数。</p>
     ${mappingControls()}`;
   } else if(step===2){
-    content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${esc(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
+    content=`<h2>${icon("shield")}确认口径与检查依据</h2><p>${original(wizard.purpose)} · 每条符合过滤条件的记录计一次。按业务日与授权范围对账。</p>
     <div class="pair">${field("unique","唯一键")}${field("ready","清单就绪状态")}${field("day","试跑日期")}${field("scope","试跑范围")}</div>
     <p>${wizard.profile==="project"?"部门 D01–D08":"授权范围 S001–S007"} · 上海时间 2026-12-17 之前的业务日。范围由沙箱身份限定。</p>
     <div id="state-hint" role="status"></div>
@@ -305,7 +319,7 @@ function drawWizard(){
   main.innerHTML=`<div class="flex wrap editor-heading"><h1>${draftRef?"编辑草稿":"新建数据产品"}</h1><small id="saved">${dirty?"未保存":draftRef?"已保存 · r"+draftRef.revision:""}</small>
     <span class="spacer"></span><span id="duplicate" ${draftRef?"":"hidden"}>${btn("duplicate","另存为副本","bare link")}</span>
     ${btn("save","保存草稿","","folder")}${btn("cancel","退出向导","bare","no")}</div>
-    ${returnInfo?`<div class="notice warn"><b>退回修改 · ${esc(returnInfo)}</b>　仅恢复定义。请重新载入本地样本与独立清单，并重新核验业务预期。</div>`:""}
+    ${returnInfo?`<div class="notice warn"><b>退回修改 · ${esc(returnInfo.reason)} ${original(returnInfo.note)}</b>　仅恢复定义。请重新载入本地样本与独立清单，并重新核验业务预期。</div>`:""}
     <div class="steps">${steps.map((s,i)=>`<div class="${i<=step?"done":""}"><b>${i<step?icon("ok"):i+1}</b>${s}</div>`).join("")}</div>
     <section class="panel wizard">${content}<div hidden role="alert" id="preflight-error"></div><div class="actions">
     ${step?btn("back","上一步"):""}<span class="spacer"></span>
@@ -411,7 +425,7 @@ async function act(button) {
     wizard.version=parts.join(".");wizard.confirmed=false;step=0;sidebar();return render();
   }
   if(a==="disable"||a==="rollback"){
-    return modal(a==="disable"?"停用产品":"回滚版本",`<p>${esc(title(product))} · v${esc(product.version)}</p><p>${a==="disable"?"停用后，消费端将无法检索和查询该产品。":"恢复上一个已审核的部署版本。服务将重新检查绑定与兼容性。"}</p>`,"confirm-"+a,a==="disable"?"确认停用":"确认回滚");
+    return modal(a==="disable"?"停用产品":"回滚版本",`<p>${displayTitle(product)} · v${esc(product.version)}</p><p>${a==="disable"?"停用后，消费端将无法检索和查询该产品。":"恢复上一个已审核的部署版本。服务将重新检查绑定与兼容性。"}</p>`,"confirm-"+a,a==="disable"?"确认停用":"确认回滚");
   }
   if(a.startsWith("confirm-")){
     await api(a.slice(8),{name:product.name,version:product.deployed?product.version:null});
@@ -437,7 +451,7 @@ async function perform(task) {
 }
 document.addEventListener("click", e=>{
   const b=e.target.closest("button");
-  if(!b)return;
+  if(!b||b.classList.contains("language"))return;
   // Navigation is local. A pending query can redraw the selected tab without
   // changing it. Mutations still go through the single-operation guard.
   if(b.closest(".tabs")) {

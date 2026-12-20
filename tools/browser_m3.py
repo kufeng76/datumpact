@@ -69,10 +69,17 @@ def exercise(page, url, home, start, shots):
     page.get_by_role("button", name="复制", exact=True).nth(1).click()
     expect(page.locator("#toast")).to_contain_text("已复制")
     copied = page.evaluate("navigator.clipboard.readText()")
-    assert copied.splitlines() == [
-        'export DPR_TOKEN="$(cat var/console/consumer.key)"',
-        "PYTHONPATH=src .venv/bin/python -m dpr --home var/console mcp",
-    ], "MCP clipboard must contain two shell commands"
+    import shlex
+    # This server uses --workspace. Both snippets must target that exact host.
+    rest, mcp = page.locator(".block pre").all_text_contents()[1:3]
+    assert mcp == copied
+    auth, launch = copied.splitlines()
+    assert auth == rest.splitlines()[0]
+    prefix = 'export DPR_TOKEN="$(cat '
+    assert auth.startswith(prefix) and auth.endswith(')"')
+    assert shlex.split(auth[len(prefix):-2]) == [str(home / "consumer.key")]
+    assert shlex.split(launch) == ["PYTHONPATH=src", ".venv/bin/python", "-m", "dpr", "--home", str(home), "mcp"]
+    assert (home / "consumer.key").read_text().strip() not in copied
     expect(page.locator("main")).to_contain_text("query_product")
     expect(page.locator("main")).to_contain_text("/v1/products/traffic.station_daily_volume/query")
     page.get_by_placeholder("搜索数据产品").fill("")
@@ -257,7 +264,7 @@ def main():
     if args.with_model and not os.environ.get("DPR_OLLAMA_MODEL"):
         parser.error("--with-model requires DPR_OLLAMA_MODEL")
     with TemporaryDirectory() as work:
-        home = Path(work) / "console"
+        home = Path(work).resolve() / "trial's console"
         start = monotonic()
         cmd = [sys.executable, "-m", "dpr", "console", "--workspace", str(home), "--port", "0", "--no-open"]
         with subprocess.Popen(cmd, env=dict(os.environ, PYTHONPATH=str(ROOT / "src")), cwd=ROOT,

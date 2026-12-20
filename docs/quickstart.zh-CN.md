@@ -1,5 +1,7 @@
 # 5 分钟体验数契
 
+同一条 SQL 供 REST 报表和 MCP 助手复用。[免安装交互回放](https://kufeng76.github.io/datumpact/playground.html?lang=zh) · [直接接入](#clients)。v0.2.0a1 安装包的 Studio 界面为中文。离线可直接打开源码中的 `docs/media/playground.html`，选择「简体中文」。
+
 [首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](https://kufeng76.github.io/datumpact/?lang=zh) · [中文字幕](media/tour.zh-CN.srt)
 
 已有业务 SQL？[判断接入成本](sql-migration.zh-CN.md) · [让两个客户端复验升级和回滚](version-reuse.zh-CN.md) · [Studio 辅助修正与团队审核](studio-tour.zh-CN.md)
@@ -10,16 +12,20 @@
 
 前两步是五分钟体验的目标，安装下载另计。后面的 SQL 和客户端实验可任选。全程只用合成数据，无需模型、外部账号或 Docker。
 
-## 使用已下载的安装包
+<a id="使用已下载的安装包"></a>
 
-从 [v0.2.0a1 预发布页](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)下载 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+## 直接试用发布版
+
+从 [v0.2.0a1 预发布页](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)可下载 wheel 或直接执行以下命令。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
 
 ```sh
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
 ```
 
 浏览器选择 D06，运行查询后模拟清单缺失。按 Ctrl+C 退出。工作区默认在启动目录的 `var/console`，保留需要的草案再清理。安装版可从「接入示例」复制验证命令，在原启动目录执行。下方含 `tools/` 的命令只适用于完整源码。
+
+已经下载 wheel 时，见[本地文件安装](commands.zh-CN.md)。已完成安装版体验可跳过源码安装。源码版登录页和顶栏可切换英文。
 
 ## 1. 看两个真实返回
 
@@ -85,7 +91,16 @@ PYTHONPATH=src .venv/bin/python -m dpr console
 3. 检查唯一键、就绪状态、日期和站点。按本例独立预期填 `3`，确认口径后点「验证并试跑」。预期 3 车次。可以导出五文件草案。
 4. 想复现视频里的接入操作，在本机核对这个合成示例，点「审核发布」，勾选已审核后「确认发布」。此操作会在当前工作区保存该版本。已发布同名同版本时直接使用现有演示版本或换全新试用目录。
 
+<a id="clients"></a>
+
 ## 选做 B · 通过 REST 和 MCP 验证
+
+[独立 REST 与 MCP 客户端、Codex 和 OpenCode](clients.zh-CN.md)。同步后在源码根目录任选一条。
+
+```sh
+.venv/bin/python tools/client.py rest
+.venv/bin/python tools/client.py mcp
+```
 
 **无需制作产品的路线**。在仓库根目录另开终端运行。脚本使用独立临时宿主和两个真实客户端，退出时自动清理。
 
@@ -107,7 +122,7 @@ uv run --offline --locked --no-dev python tools/demo_m2.py
 
 默认脚本比较两个协议的业务结果和版本。按[向导](05-M3.md)升级到 1.1.0 并排除 E001 后，两边都将返回 2。需要独立断言业务预期时运行 `.venv/bin/python tools/tour/query.py --expect 2`。回滚到 1.0.0 后用 `--expect 3`。
 
-要接自己的应用，打开该产品的「接入示例」，复制 REST 命令。要接 Agent，让 stdio 客户端在仓库根目录启动 `.venv/bin/python -m dpr --home var/console mcp`，设置 `PYTHONPATH=src`，通过进程环境从 `var/console/consumer.key` 注入 `DPR_TOKEN`。初始化后用 `search_products` 检索、`describe_product` 看参数，再调用 `query_product`。不要把令牌、管理密钥或启动链接发给模型。
+要接自己的应用，打开该产品的「接入示例」，复制 REST 命令。源码版会填入当前工作区。接 Agent 时，以默认目录为例，让 stdio 客户端在仓库根目录启动 `.venv/bin/python -m dpr --home var/console mcp`，设置 `PYTHONPATH=src`，通过进程环境从 `var/console/consumer.key` 注入 `DPR_TOKEN`。初始化后用 `search_products` 检索、`describe_product` 看参数，再调用 `query_product`。不要把令牌、管理密钥或启动链接发给模型。
 
 ## 选做 C · 观察真实 Agent
 

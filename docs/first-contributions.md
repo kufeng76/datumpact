@@ -10,6 +10,10 @@ From the repository root run `uv sync --locked`. Use a new temporary workspace. 
 
 先在源码根目录执行 `uv sync --locked`。只用新的临时工作区，按题目运行检查并提供新增行为的验证证据。所有日期示例使用 `2026-12-16`。
 
+The [English card](10-First-Trial.en.md) and [client trial](clients.md) now overlap parts of #2, #3, #8 and #11. Check current scope with maintainers before duplicating work.
+
+[英文任务卡](10-First-Trial.en.md)和[客户端演练](clients.zh-CN.md)已覆盖 #2、#3、#8、#11 的部分范围。认领前请核对剩余工作。
+
 ## Good first issue · 入门
 
 ### [English first-trial card / 英文首次试用任务卡](https://github.com/kufeng76/datumpact/issues/2)

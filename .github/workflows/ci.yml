@@ -40,7 +40,12 @@ jobs:
         run: uv run --offline --locked playwright install chromium --only-shell
       - name: Require M3 console and wizard in a real browser
         run: uv run --offline --locked python tools/browser_m3.py
+      - name: Verify both replay languages and English Studio
+        run: |
+          uv run --offline --locked python tools/tour/check_replay.py "file://$PWD/docs/media"
+          uv run --offline --locked python tools/tour/check_english.py
       - name: Verify installed wheel outside the repository
         run: |
           uv build --wheel
-          uv run --offline --locked python tools/check_distribution.py
+          uv build --sdist
+          uv run --offline --locked python tools/check_distribution.py dist/*.whl dist/*.tar.gz

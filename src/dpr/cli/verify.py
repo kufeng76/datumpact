@@ -6,12 +6,31 @@ from pathlib import Path
 import re
 import sys
 from urllib.error import HTTPError
-from urllib.request import build_opener, ProxyHandler, Request
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from dpr.contracts.decoding import unique
 from dpr.contracts.resources import SOURCE_CHECKOUT
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise ValueError("Unexpected redirect from local host")
+
+
+def mcp_body(reply):
+    if reply.isError:
+        raise ValueError("MCP tool failed")
+    row = reply.structuredContent
+    if row is None:
+        if len(reply.content) != 1 or not isinstance(getattr(reply.content[0], "text", None), str):
+            raise ValueError("Expected one MCP JSON result")
+        row = json.loads(reply.content[0].text, object_pairs_hook=unique)
+    if type(row) is not dict:
+        raise ValueError("Invalid MCP result")
+    return row
 
 
 def verify(rest, mcp, expected=None, *, product=None, version=None, field="vehicle_count"):
@@ -40,13 +59,15 @@ def verify(rest, mcp, expected=None, *, product=None, version=None, field="vehic
 async def query(home, port, expected, product, params, version, field):
     token = (home / "consumer.key").read_text().strip()
     url = f"http://127.0.0.1:{port}/v1/products/{product}"
-    http = build_opener(ProxyHandler({}))
+    http = build_opener(ProxyHandler({}), NoRedirect())
 
     def request(path, data=None):
         req = Request(url + path, data=data, headers={"Authorization": f"Bearer {token}",
                                                      "Content-Type": "application/json"})
         with http.open(req, timeout=10) as reply:
-            return json.load(reply)
+            if reply.status != 200:
+                raise ValueError("Unexpected HTTP status")
+            return json.load(reply, object_pairs_hook=unique)
 
     spec = request("")
     if spec.get("product") != product or spec.get("status") != "OK" or len(spec["output"]) != 1:
@@ -70,7 +91,7 @@ async def query(home, port, expected, product, params, version, field):
     async with stdio_client(server) as streams, ClientSession(*streams) as session:
         await session.initialize()
         rpc = await session.call_tool("query_product", {"product_id": product, "parameters": params})
-        result = json.loads(rpc.content[0].text)
+        result = mcp_body(rpc)
     value = verify(rest, result, expected, product=product, version=spec["version"], field=field)
     print("REST", 200, rest["status"], rest["data"])
     print("MCP query_product", result["status"], result["data"])
@@ -78,11 +99,6 @@ async def query(home, port, expected, product, params, version, field):
 
 
 def parameters(text):
-    def unique(pairs):
-        if len(dict(pairs)) != len(pairs):
-            raise ValueError("Duplicate parameter")
-        return dict(pairs)
-
     value = json.loads(text, object_pairs_hook=unique)
     if type(value) is not dict or len(value) != 2 or any(type(v) is not str for v in value.values()):
         raise ValueError("Expected two named string parameters")

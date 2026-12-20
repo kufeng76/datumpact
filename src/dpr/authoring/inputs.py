@@ -45,10 +45,14 @@ def inspect_sql(sql, ddl):
     try:
         words = tokens(sql, preserve_case=True)
         lower = [w.lower() for w in words]
+        check("join" not in lower, "SQL", "暂不支持 JOIN，请上游先交付一张已核对关联关系的表。")
+        check(not any(pair == ("group", "by") for pair in zip(lower, lower[1:])),
+              "SQL", "暂不支持 GROUP BY，当前每次只返回指定日期与范围的一个计数。")
+        check(lower[:3] != ["select", "sum", "("], "SQL", "暂不支持 SUM，求和不能替换为 COUNT(*)。请保留原口径。")
         check(lower[:6] == ["select", "count", "(", "*", ")", "as"] and
               lower[7:10] == ["from", table, "where"] and re.fullmatch(IDENT, words[6]),
               "SQL", "仅支持 SQLite 的 SELECT COUNT(*) AS 指标 FROM 单表 WHERE 条件")
-        check("join" not in lower and "group" not in lower and lower.count("select") == 1,
+        check("group" not in lower and lower.count("select") == 1,
               "SQL", "暂不支持 JOIN、分组或子查询，请先评估上游预处理")
         keys = {}
         for term in split_top([w if w.startswith(":") else w.lower() for w in words[10:]], "and"):

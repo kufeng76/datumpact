@@ -1,12 +1,20 @@
 # 数契 · DatumPact
 
-**AI 查到 0，是真的没有，还是数据还没到？**
+**同一条 SQL，让报表和 AI 助手按同一个口径报数。**
 
-把团队审核过的 SQL 交给应用和 AI Agent 共用。数契在每次查询时核对权限和上游批次，通过 REST 与 MCP 返回可引用的数字，或说明为什么暂时不能报数。
+用数契把审核过的统计查询发布一次。报表通过 REST 调用，AI 助手通过 MCP 调用。每次查询先检查权限，再按上游独立清单对账。数据没到齐，调用方会拿到原因。
 
-**[看 3 分钟演示](https://kufeng76.github.io/datumpact/?lang=zh)　[本机试用](docs/quickstart.zh-CN.md)　[认领开发任务](docs/first-contributions.md)**
+**[在线体验](https://kufeng76.github.io/datumpact/playground.html?lang=zh) · [本机运行](docs/quickstart.zh-CN.md) · [接入 MCP](docs/clients.zh-CN.md) · [English](README.md)**
 
-[English](README.md) · [Studio 审核实操](docs/studio-tour.zh-CN.md) · [贡献指南](CONTRIBUTING.md) · [Apache-2.0](LICENSE) · `v0.2.0a1` 本机预览
+也可在源码目录直接打开 `docs/media/playground.html`，点「简体中文」离线体验，或[看三分钟录屏](https://kufeng76.github.io/datumpact/?lang=zh)。
+
+本机 Alpha · `v0.2.0a1` · 向导限单表 SQLite `COUNT(*)`、一个业务日、一个授权范围、一个非负整数。[离线看结果](#今天真的没有延期项目吗) · [贡献指南](CONTRIBUTING.md) · [Studio](docs/studio-tour.zh-CN.md)
+
+## 退款订单不再计入，几个客户端要改 SQL？
+
+日报走 REST，助手走 MCP。把排除退款的条件加在一个产品里，两个客户端保留原请求。发布、升级、回滚后，Studio、REST 与 MCP 的结果都是 **3 → 2 → 3**。四条订单始终全部到齐。发布前仍需和消费方确认新口径。
+
+报表和助手传入的门店与日期不变。 [SQL · REST · MCP](docs/version-reuse.zh-CN.md)
 
 ## 今天真的没有延期项目吗？
 
@@ -18,7 +26,7 @@
 
 下面是同一批合成数据上的实测结果。特别看 **D03**，SQL 返回了看似合理的 1，但还有一条记录没到，日报不能引用它。
 
-| 部门 | 应到 | 实到 | 原始 SQL | 数契核验 | 可报告 |
+| 部门 | 应到 | 实到 | 原始 SQL | 数契核验 | 可报告的 `overdue_count` |
 |---|---:|---:|---:|---|---:|
 | D01 | 5 | 5 | 2 | OK | 2 |
 | D02 | 1 | 1 | 0 | OK | 0 |
@@ -39,13 +47,15 @@ uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datu
 
 [下载安装包与校验和](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [从源码运行](docs/quickstart.zh-CN.md) · [试用反馈](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-工作区位于 `var/console`。看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
+默认监听 `127.0.0.1:8787`，源码版可切换英文，「接入示例」命令跟随当前工作区，包括自定义的 `--workspace`。工作区位于 `var/console`。看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
 
-[安装 wheel 或排错](docs/commands.zh-CN.md) · [看 Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载演示](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+[看 3 分钟演示](https://kufeng76.github.io/datumpact/?lang=zh) · [安装 wheel 或排错](docs/commands.zh-CN.md) · [看 Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载演示](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
+
+[REST](docs/clients.zh-CN.md#rest-判断) · [MCP](docs/quickstart.zh-CN.md#clients) · [接入已有 SQL](docs/sql-migration.zh-CN.md)
 
 ## 什么时候值得用
 
-**适用范围**　当前向导支持单表 SQLite `COUNT(*)`、一个业务日、一个授权范围和一个非负整数结果。上游须提供独立清单。复杂联表、企业身份集成和公网生产部署尚未验证。[MySQL 与 Doris](docs/06-M4.md) 仅供本机实验。
+多个客户端重复维护同一指标、上游能提供独立清单时，值得试用。单份稳定报表已有完整服务时，可以沿用现状。缺清单可先用下表预检 SQL 和评估接入成本。复杂联表、企业身份集成和公网生产部署尚未验证。[MySQL 与 Doris](docs/06-M4.md) 仅供本机实验。
 
 | 手头的工作 | 从这里开始 |
 |---|---|
@@ -61,9 +71,7 @@ uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datu
 
 本机 Qwen 经 MCP 实际查询两个部门后，确认 D06 延期项目为 0，D04 数据暂缺，无法合计。[查看工具调用](https://kufeng76.github.io/datumpact/?lang=zh#agent)。这是一次合成数据演练，调用方仍应检查 `status`。
 
-## 退款订单不再计入，几个客户端要改 SQL？
-
-日报走 REST，助手走 MCP。把排除退款的条件加在一个产品里，两个客户端保留原请求。发布、升级、回滚后，三个入口的结果都是 **3 → 2 → 3**。四条订单始终全部到齐。发布前仍需和消费方确认新口径。
+## 在本机复验订单升级与回滚
 
 [![发布、升级、回滚时 REST、MCP 和控制台的实际响应摘要](docs/media/versions.gif)](https://kufeng76.github.io/datumpact/?lang=zh#versions)
 
@@ -94,3 +102,5 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 [工程架构](docs/09-Architecture.md) · [产品战略](docs/PRODUCT_STRATEGY.md) · [团队权限](docs/08-Team.md) · [Studio 操作](docs/07-Studio.md) · [治理](GOVERNANCE.md)
 
 DatumPact Spec（DPS）定义产品包，DatumPact Runtime（DPR）执行检查与查询，DatumPact Studio 用于制作和审核。源码入口 `PYTHONPATH=src .venv/bin/python -m dpr demo` 继续可用。
+
+[Apache-2.0](LICENSE) · [Good first issues](docs/first-contributions.md) · [GitHub](https://github.com/kufeng76/datumpact)
