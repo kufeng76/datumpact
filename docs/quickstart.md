@@ -1,6 +1,6 @@
 # Five-minute quickstart
 
-Share one SQL metric with a REST report and an MCP agent. [Interactive replay](https://kufeng76.github.io/datumpact/playground.html?lang=en) · [Connect clients](#clients). The v0.2.0a1 wheel has a Chinese UI. For an offline replay, open `docs/media/playground.html` from the checkout.
+Share one SQL metric with a REST report and an MCP agent. [Interactive replay](https://kufeng76.github.io/datumpact/playground.html?lang=en) · [Connect clients](#clients). Studio v0.2.0a2 supports English and Chinese. The v0.2.0a1 download below has a Chinese UI. For an offline replay, open `docs/media/playground.html` from the checkout.
 
 [Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](https://kufeng76.github.io/datumpact/?lang=en) · [English captions](media/tour.en.srt)
 
@@ -25,7 +25,7 @@ uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datu
 
 Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **接入示例** in that same directory. Commands below that use `tools/` require the full source checkout.
 
-Already downloaded the wheel? Use the [local file instructions](commands.md). Skip the source setup if you only want the installed demo.
+Have the v0.2.0a2 wheel (`datumpact_runtime-0.2.0a2-py3-none-any.whl`)? Use the [local file instructions](commands.md). Skip the source setup if you only want the installed demo.
 
 ## 1. Read two responses
 
@@ -132,7 +132,7 @@ If Ollama is running locally with a tool-capable model installed, run `.venv/bin
 
 ## Troubleshooting and cleanup
 
-- Missing `dpr` import? Check your directory, the sync result and `PYTHONPATH=src`. This preview runs from source.
+- Missing `dpr` import? Check your directory, the sync result and `PYTHONPATH=src`. These development commands run from source.
 - Browser or port issue? Run `PYTHONPATH=src .venv/bin/python -m dpr console --no-open --port 0`. Open the printed local address and enter the contents of the file indicated by `key_file` locally.
 - Missing product? Check activation, directory and port. The automated walkthrough has a separate temporary host.
 - Stop the console with Ctrl+C. Close the tab and separate clients. Keep any drafts you need. Remove only disposable `var/console` and `.venv` directories created for this trial. The workspace contains credentials and published versions.

@@ -2,11 +2,16 @@
 
 ## Unreleased
 
+## 0.2.0a2 · Bilingual Studio and verified client examples
+
 - Keep copied commands on the active Studio workspace. Withhold malformed query results and reject MCP tool errors in the two-client verifier.
 - Limit source package inputs and compare the archive with the tracked tree in CI.
 - Replay synthetic batch decisions in English and Chinese. Compare SQL, delivery evidence and the report a client can write.
 - Choose English in Studio without losing the draft. Get specific preflight guidance for JOIN, GROUP BY and SUM. No new SQL shapes or authorization modes.
 - Try [standalone REST and MCP clients](docs/clients.md), local Agent settings and the [English trial](docs/10-First-Trial.en.md). Use absolute links in the wheel description.
+
+- **Upgrade and rollback.** Stop running processes and back up the entire workspace, including keys and databases. Start with a fresh directory. To revert, use the 0.2.0a1 wheel with its untouched backup.
+- **Scope.** Local Alpha for macOS and Linux with Python 3.11+. DPS stays at `dps/v0.1`. SQL authoring still needs an independent manifest and supports a single-table SQLite count. GitHub prerelease only.
 
 ## 0.2.0a1 · Studio and installable Runtime preview
 

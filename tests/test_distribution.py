@@ -16,7 +16,7 @@ class Distribution(unittest.TestCase):
         self.assertEqual(PROJECT.get("scripts", {}).get("datumpact-runtime"), "dpr.cli.main:main")
 
     def test_preview_version(self):
-        self.assertEqual(PROJECT["version"], "0.2.0a1")
+        self.assertEqual(PROJECT["version"], "0.2.0a2")
         self.assertIn(f'v{PROJECT["version"]}</code>', (ROOT / "src/dpr/web/index.html").read_text())
 
     def test_modified_standard_is_rejected_before_validation(self):

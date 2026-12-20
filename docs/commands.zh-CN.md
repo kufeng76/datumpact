@@ -4,11 +4,11 @@
 
 ## 使用已下载的安装包
 
-从 [v0.2.0a1 预发布页](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1)下载 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+从 [GitHub Releases](https://github.com/kufeng76/datumpact/releases) 获取 v0.2.0a2 安装包，或在干净源码目录运行 `uv build --wheel` 后从 `dist/` 复制 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
 
 ```sh
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime console
 ```
 
 浏览器选择 D06，运行查询后模拟清单缺失。按 Ctrl+C 退出。工作区默认在启动目录的 `var/console`，保留需要的草案再清理。安装版可从「接入示例」复制验证命令，在原启动目录执行。下方含 `tools/` 的命令只适用于完整源码。
@@ -17,7 +17,7 @@ uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime consol
 
 ```sh
 uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a1-py3-none-any.whl
+uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a2-py3-none-any.whl
 .venv/bin/datumpact-runtime demo
 ```
 
@@ -30,7 +30,7 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
-浏览器会打开 127.0.0.1:8787。选择部门延期项目或收费站日通行量，模拟批次迟到或清单缺失，查看实际执行的检查，再恢复正常。点击**新建数据产品**，按四步向导录入限定日期与范围的 SQLite COUNT 查询、表结构、样本 CSV 和独立批次清单。可导出 ZIP 草案，也可在试跑成功后审核并发布到本机。缺少清单不能发布。
+浏览器会打开 127.0.0.1:8787。可在登录页或顶栏切换中英文。选择部门延期项目或收费站日通行量，模拟批次迟到或清单缺失，查看实际执行的检查，再恢复正常。点击**新建数据产品**，按四步向导录入限定日期与范围的 SQLite COUNT 查询、表结构、样本 CSV 和独立批次清单。可导出 ZIP 草案，也可在试跑成功后审核并发布到本机。缺少清单不能发布。
 
 ![工作台与检查证据](images/console.png)
 

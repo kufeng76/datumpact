@@ -11,7 +11,7 @@
 
 ## 版本与发布
 
-区分运行引擎版本、DPS 规范版本、业务产品版本和契约版本。当前本机预览为 `v0.2.0a1`，DPS 仍为 `dps/v0.1`。在形成兼容承诺前，每次破坏性更改都记录受影响的产品、迁移步骤与回滚方式。
+区分运行引擎版本、DPS 规范版本、业务产品版本和契约版本。当前本机预览为 `v0.2.0a2`，DPS 仍为 `dps/v0.1`。在形成兼容承诺前，每次破坏性更改都记录受影响的产品、迁移步骤与回滚方式。
 
 1. 从干净副本运行 `uv sync --locked`、`uv run --locked python tools/ci.py --m1`，按 M1-01 至 M1-08 检查证据。M2 还须执行 `uv run --locked python tools/ci.py --m2`。M3 安装 Chromium 后用 `uv run --offline --locked python tools/ci.py --m3` 复验完整浏览器操作，见 [M3 指南](05-M3.md)。M4 在本机 Docker 中运行 `uv run --offline --locked --extra lab python tools/ci.py --m4`，并在候选归档中复验，见 [M4 指南](06-M4.md)。审阅实际托管 CI 和目标平台记录。
 2. 为准备发布的版本单开 PR。同步版本、锁文件和 CHANGELOG。生成变更摘要、已知限制、升级与退回步骤。核实默认分支与授权人。
@@ -27,9 +27,9 @@
 set -e
 out="$(mktemp -d)"
 git rev-parse HEAD
-git archive --format=tar.gz --prefix=datumpact-runtime-0.2.0a1/ HEAD > "$out/datumpact-runtime-0.2.0a1.tar.gz"
-tar -xzf "$out/datumpact-runtime-0.2.0a1.tar.gz" -C "$out"
-cd "$out/datumpact-runtime-0.2.0a1"
+git archive --format=tar.gz --prefix=datumpact-runtime-0.2.0a2/ HEAD > "$out/datumpact-runtime-0.2.0a2.tar.gz"
+tar -xzf "$out/datumpact-runtime-0.2.0a2.tar.gz" -C "$out"
+cd "$out/datumpact-runtime-0.2.0a2"
 uv sync --locked
 uv build --wheel
 uv run --locked python tools/check_distribution.py

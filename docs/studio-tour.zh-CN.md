@@ -1,6 +1,6 @@
 # 从已有 SQL 到团队审核，亲手修正一次错误统计
 
-源码版可在登录页和顶栏切换 English，偏好按浏览器来源保存。原 SQL、业务口径、审核意见保持原文。离线辅助仍按下方中文句式解析。v0.2.0a1 发布包和录屏保持中文界面。
+Studio v0.2.0a2 可在登录页和顶栏切换 English，偏好按浏览器来源保存。原 SQL、业务口径、审核意见保持原文。离线辅助仍按下方中文句式解析。录屏使用中文界面。
 
 [首页](../README.zh-CN.md) · [English](studio-tour.md) · [90 秒实录](https://kufeng76.github.io/datumpact/?lang=zh#studio) · [MP4](media/studio.mp4) · [中文字幕](media/studio.zh-CN.srt)
 
