@@ -4,20 +4,20 @@
 
 ## Run a downloaded wheel
 
-Download the wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1). Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
+Use the v0.2.0a2 wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases) or build it with `uv build --wheel` in a clean checkout and copy it from `dist/`. Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
 
 ```sh
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from ./datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo
+uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime console
 ```
 
-Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **接入示例** in that same directory. Commands below that use `tools/` require the full source checkout.
+Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **Integration** in that same directory. Commands below that use `tools/` require the full source checkout.
 
 For a reusable environment install the file locally. Wheel dependencies follow version ranges. Use the source checkout and `uv.lock` for locked versions. This preview has no PyPI release.
 
 ```sh
 uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a1-py3-none-any.whl
+uv pip install --python .venv/bin/python ./datumpact_runtime-0.2.0a2-py3-none-any.whl
 .venv/bin/datumpact-runtime demo
 ```
 
@@ -30,7 +30,7 @@ uv sync --locked --no-dev
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
-The Chinese-language console opens on 127.0.0.1:8787. Choose a synthetic project or toll-station product. Simulate a late batch or missing manifest, inspect the checks, then restore the original result. Select **新建数据产品** to try the four-step wizard. It accepts a scoped SQLite COUNT query, a table definition, sample CSV and a separate batch manifest. Export a draft ZIP or review and activate it locally. A missing manifest blocks publication.
+Studio opens on 127.0.0.1:8787. Select **English** on the sign-in page or in the header. Choose a synthetic project or toll-station product. Simulate a late batch or missing manifest, inspect the checks, then restore the original result. Select **New product** to try the four-step wizard. It accepts a scoped SQLite COUNT query, a table definition, sample CSV and a separate batch manifest. Export a draft ZIP or review and activate it locally. A missing manifest blocks publication.
 
 ![Local query and checks](images/console.png)
 

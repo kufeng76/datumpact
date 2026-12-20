@@ -1,6 +1,6 @@
 # Take an existing SQL query through Studio and team review
 
-The source build offers **English** on the sign-in page and header. It remembers the choice for this browser origin. Follow **Studio → Create from SQL → Parse SQL → Confirm mapping → Validate and run → Review release → Publish locally**. Use **Versions → Compare versions** or **Roll back**, and **Integration** for both clients. The v0.2.0a1 download and recordings retain Chinese controls. Original SQL, definitions and reviewer notes stay in their source language. Offline assistance still expects the Chinese pattern shown below.
+Studio v0.2.0a2 offers **English** on the sign-in page and header. It remembers the choice for this browser origin. Follow **Studio → Create from SQL → Parse SQL → Confirm mapping → Validate and run → Review release → Publish locally**. Use **Versions → Compare versions** or **Roll back**, and **Integration** for both clients. The recordings show the Chinese interface. Original SQL, definitions and reviewer notes stay in their source language. Offline assistance still expects the Chinese pattern shown below.
 
 [Home](../README.md) · [简体中文](studio-tour.zh-CN.md) · [90-second recording](https://kufeng76.github.io/datumpact/?lang=en#studio) · [MP4](media/studio.mp4) · [English captions](media/studio.en.srt)
 

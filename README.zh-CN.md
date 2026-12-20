@@ -8,7 +8,7 @@
 
 也可在源码目录直接打开 `docs/media/playground.html`，点「简体中文」离线体验，或[看三分钟录屏](https://kufeng76.github.io/datumpact/?lang=zh)。
 
-本机 Alpha · `v0.2.0a1` · 向导限单表 SQLite `COUNT(*)`、一个业务日、一个授权范围、一个非负整数。[离线看结果](#今天真的没有延期项目吗) · [贡献指南](CONTRIBUTING.md) · [Studio](docs/studio-tour.zh-CN.md)
+本机 Alpha · 源码 `v0.2.0a2` · 向导限单表 SQLite `COUNT(*)`、一个业务日、一个授权范围、一个非负整数。[离线看结果](#今天真的没有延期项目吗) · [贡献指南](CONTRIBUTING.md) · [Studio](docs/studio-tour.zh-CN.md)
 
 ## 退款订单不再计入，几个客户端要改 SQL？
 
@@ -37,6 +37,8 @@
 [查看原始 SQL](examples/project-overdue/query.sql) · [核对模拟清单](examples/project-overdue/tests/fixture.sql) · [复现实验](#亲自核验一次)
 
 ## 亲自核验一次
+
+以下命令使用已验证的 v0.2.0a1 安装包。
 
 准备 macOS 或 Linux、Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。在新的可写目录运行第一条命令查看六个结果，第二条打开 Studio。首次需下载依赖。演示只用合成数据，无需模型、API Key 或 Docker。
 

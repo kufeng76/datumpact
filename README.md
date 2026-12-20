@@ -8,7 +8,7 @@ Publish a reviewed SQL count once. Your report uses REST and your AI agent uses 
 
 Open `docs/media/playground.html` from a checkout to replay offline, or [watch the three-minute tour](https://kufeng76.github.io/datumpact/?lang=en).
 
-Local Alpha · `v0.2.0a1` · The wizard supports single-table SQLite `COUNT(*)`, one day, one authorized scope and one nonnegative integer. [Read the example](#can-your-agent-safely-report-zero-overdue-projects) · [Contributing](CONTRIBUTING.md) · [Studio](docs/studio-tour.md)
+Local Alpha · source `v0.2.0a2` · The wizard supports single-table SQLite `COUNT(*)`, one day, one authorized scope and one nonnegative integer. [Read the example](#can-your-agent-safely-report-zero-overdue-projects) · [Contributing](CONTRIBUTING.md) · [Studio](docs/studio-tour.md)
 
 ## When refunds stop counting, which clients need SQL edits?
 
@@ -38,7 +38,7 @@ Here is what the same query returns on synthetic snapshots. **D03** looks plausi
 
 ## Try a real query
 
-On macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/), run the first command in a fresh writable directory. The second opens Studio. First use downloads dependencies. The demo uses synthetic data and needs no model, API key or Docker.
+The commands below use the verified v0.2.0a1 wheel. On macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/), run the first command in a fresh writable directory. The second opens Studio. First use downloads dependencies. The demo uses synthetic data and needs no model, API key or Docker.
 
 ```sh
 uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo

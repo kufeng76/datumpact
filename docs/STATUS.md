@@ -1,5 +1,11 @@
 # DatumPact · 交付记录
 
+## 2026-12-20 · v0.2.0a2 Alpha 发布候选
+
+运行引擎、锁文件、Studio 版本和更新记录已同步到 `0.2.0a2`，依赖版本、DPS、授权范围和业务契约不变。首批试用固定使用 `475c3af`。按[发布手册](releasing.md)在干净副本和合并提交的归档上复验。公开下载通过摘要和安装验证前，首页直链继续指向上一次已验证的 wheel。
+
+基线 `uv run --locked python tools/ci.py` 通过 195 项测试。先更新版本断言，确认旧元数据被拒绝，再同步版本并运行 `uv run --offline --locked python -m unittest discover -s tests -p 'test_distribution.py'`，5 项通过。仅准备 GitHub 预发布，适用范围仍为 macOS 和 Linux 本机合成演示。
+
 ## 2026-12-20 · 首轮独立开发者试用准备（本地）
 
 基于已合并的 `475c3af`，按[中英文任务卡](10-First-Trial.md)和[观察者规程](10-Trial-Review.md)准备 3–5 位独立开发者的私邀草稿、分路线材料、空白记录表及 30 天复盘日历。这些材料保留在 Git 排除目录。没有改动运行时、数据契约或公开命令。

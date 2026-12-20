@@ -1,6 +1,6 @@
 # 5 分钟体验数契
 
-同一条 SQL 供 REST 报表和 MCP 助手复用。[免安装交互回放](https://kufeng76.github.io/datumpact/playground.html?lang=zh) · [直接接入](#clients)。v0.2.0a1 安装包的 Studio 界面为中文。离线可直接打开源码中的 `docs/media/playground.html`，选择「简体中文」。
+同一条 SQL 供 REST 报表和 MCP 助手复用。[免安装交互回放](https://kufeng76.github.io/datumpact/playground.html?lang=zh) · [直接接入](#clients)。Studio v0.2.0a2 支持中英文切换。下方 v0.2.0a1 安装包的界面为中文。离线可直接打开源码中的 `docs/media/playground.html`，选择「简体中文」。
 
 [首页](../README.zh-CN.md) · [English](quickstart.md) · [完整录屏](https://kufeng76.github.io/datumpact/?lang=zh) · [中文字幕](media/tour.zh-CN.srt)
 
@@ -25,7 +25,7 @@ uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datu
 
 浏览器选择 D06，运行查询后模拟清单缺失。按 Ctrl+C 退出。工作区默认在启动目录的 `var/console`，保留需要的草案再清理。安装版可从「接入示例」复制验证命令，在原启动目录执行。下方含 `tools/` 的命令只适用于完整源码。
 
-已经下载 wheel 时，见[本地文件安装](commands.zh-CN.md)。已完成安装版体验可跳过源码安装。源码版登录页和顶栏可切换英文。
+已有 `datumpact_runtime-0.2.0a2-py3-none-any.whl` 时，见[本地文件安装](commands.zh-CN.md)。已完成安装版体验可跳过源码安装。源码版登录页和顶栏可切换英文。
 
 ## 1. 看两个真实返回
 

@@ -1,6 +1,6 @@
 [project]
 name = "datumpact-runtime"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "DatumPact Runtime | Execution engine for the DatumPact data product platform"
 readme = "docs/runtime.md"
 license = "Apache-2.0"
