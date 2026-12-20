@@ -1,5 +1,16 @@
 # DatumPact · 交付记录
 
+## 2026-12-20 · v0.2.0a2 Alpha 已预发布
+
+[发布 PR #14](https://github.com/kufeng76/datumpact/pull/14) 合并到 `d7127c4`。[PR 检查](https://github.com/kufeng76/datumpact/actions/runs/50563560669)和[合并后检查](https://github.com/kufeng76/datumpact/actions/runs/50563926624)各 4 项通过，覆盖 Ubuntu 的 Python 3.11–3.13 和 macOS 的 Python 3.12。[GitHub 预发布](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2)提供完整源码、wheel 和 [SHA256SUMS](https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/SHA256SUMS)。
+
+- 从合并提交执行 `git archive`，清单与 290 个跟踪文件一致。解包后运行 `uv sync --locked`、`uv build --wheel` 和 `uv run --offline --locked python tools/check_distribution.py dist/*.whl`。安装包 9 项测试通过。
+- 分别用 `uv run --offline --locked python tools/ci.py` 加 `--m1`、`--m2`、`--m3` 复验，另用 `uv run --offline --locked --extra lab python tools/ci.py --m4`。各轮同一组 195 项通过，双协议结果 6/6。隔离容器内 MySQL 8.0.45 和 Doris 2.1.9-rc02 各 20 次查询，均无意外失败。中英文回放通过 375 和 1280 像素宽度检查。
+- 在空目录匿名下载三份文件，与上传前的文件逐字节一致。`shasum -a 256 -c SHA256SUMS` 通过，源码重建的 wheel 与下载件一致。用空缓存运行发布页的 `uvx` 演示，通过 6 个判定。中文桌面和英文窄屏 Studio 均验证 D06 从 0 到 `NOT_READY` 时清空旧值，恢复后重查为 0。独立环境中的 `python client.py rest` 和 `python client.py mcp` 均将 D06 与 D04 的合计留为待确认。
+- 公开验证通过后再更新主分支中英文首页与快速入门。标签内的首页保留当时已核验的上一版下载入口。链接回归测试先检出旧入口，再核对新版发布页及两条命令的完整地址。
+
+本轮仅为可信本机环境的 Alpha，未上传 PyPI，未在客户环境验收。首批真人试用继续使用 `475c3af`，后续按原计划收集经同意的匿名反馈。上述自动化结果不计入真人试用样本。
+
 ## 2026-12-20 · v0.2.0a2 Alpha 发布候选
 
 运行引擎、锁文件、Studio 版本和更新记录已同步到 `0.2.0a2`，依赖版本、DPS、授权范围和业务契约不变。首批试用固定使用 `475c3af`。按[发布手册](releasing.md)在干净副本和合并提交的归档上复验。公开下载通过摘要和安装验证前，首页直链继续指向上一次已验证的 wheel。

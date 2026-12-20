@@ -15,7 +15,10 @@ class Discovery(unittest.TestCase):
             self.assertIn(label, svg)
 
     def test_bilingual_path(self):
-        import re
+        # Keep this pinned until the next public wheel has passed anonymous installation.
+        version = "0.2.0a2"
+        release = "https://github.com/kufeng76/datumpact/releases"
+        wheel = f"{release}/download/v{version}/datumpact_runtime-{version}-py3-none-any.whl"
         for suffix, lang in [('', 'en'), ('.zh-CN', 'zh')]:
             home = (ROOT / f'README{suffix}.md').read_text()
             self.assertLess(home.index('3 → 2 → 3'), home.index('D03'))
@@ -23,7 +26,12 @@ class Discovery(unittest.TestCase):
             for page in (home, (ROOT / f'docs/quickstart{suffix}.md').read_text()):
                 self.assertIn(f'playground.html?lang={lang}', page)
                 self.assertIn(f'quickstart{suffix}.md#clients' if page == home else 'id="clients"', page)
-                self.assertEqual(len(re.findall(r'uvx --from https://github.com/kufeng76/datumpact/releases/download/v0\.2\.0a1/datumpact_runtime-0\.2\.0a1-py3-none-any\.whl datumpact-runtime (?:demo|console)', page)), 2)
+                self.assertIn(f"{release}/tag/v{version}", page)
+                commands = [line for line in page.splitlines() if line.startswith("uvx --from https:")]
+                self.assertEqual(commands, [
+                    f"uvx --from {wheel} datumpact-runtime demo",
+                    f"uvx --from {wheel} datumpact-runtime console",
+                ])
 
     def test_offline_fallback_and_english_steps(self):
         for suffix in ("", ".zh-CN"):
