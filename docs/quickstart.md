@@ -1,6 +1,6 @@
 # Five-minute quickstart
 
-Share one SQL metric with a REST report and an MCP agent. [Interactive replay](https://kufeng76.github.io/datumpact/playground.html?lang=en) · [Connect clients](#clients). Studio v0.2.0a2 supports English and Chinese. The v0.2.0a1 download below has a Chinese UI. For an offline replay, open `docs/media/playground.html` from the checkout.
+Share one SQL metric with a REST report and an MCP agent. [Interactive replay](https://kufeng76.github.io/datumpact/playground.html?lang=en) · [Connect clients](#clients). Studio v0.2.0a2 supports English and Chinese. For an offline replay, open `docs/media/playground.html` from the checkout.
 
 [Home](../README.md) · [简体中文](quickstart.zh-CN.md) · [Video tour](https://kufeng76.github.io/datumpact/?lang=en) · [English captions](media/tour.en.srt)
 
@@ -16,16 +16,16 @@ Aim to finish steps 1 and 2 in five minutes after setup. The SQL and client exer
 
 ## Try the release wheel
 
-The commands fetch the wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1). Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
+The commands fetch the wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2). Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
 
 ```sh
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime console
 ```
 
-Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **接入示例** in that same directory. Commands below that use `tools/` require the full source checkout.
+Query D06 in the console and simulate a missing manifest. Press Ctrl+C to exit. The workspace lives in `var/console` under the launch directory. Save your drafts before removing it. Run the verification command from **Integration** in that same directory. Commands below that use `tools/` require the full source checkout.
 
-Have the v0.2.0a2 wheel (`datumpact_runtime-0.2.0a2-py3-none-any.whl`)? Use the [local file instructions](commands.md). Skip the source setup if you only want the installed demo.
+Already downloaded the wheel? Use the [local file instructions](commands.md). Skip the source setup if you only want the installed demo.
 
 ## 1. Read two responses
 
@@ -72,7 +72,7 @@ The comparison uses only built-in fixtures. D03 counts one, but only one of two 
 PYTHONPATH=src .venv/bin/python -m dpr console
 ```
 
-Use a fresh checkout for the trial. Leave this terminal running. Select **English** on the source build. The console opens at `127.0.0.1:8787` by default.
+Use a fresh checkout for the trial. Leave this terminal running. Select **English** at sign-in or in the header. The console opens at `127.0.0.1:8787` by default.
 
 ![Query parameters, simulation controls, decision and checks](images/console.png)
 
@@ -122,7 +122,7 @@ The [client example](../src/dpr/cli/verify.py) reads the workspace consumer toke
 
 The script compares both business responses, including versions. After upgrading to 1.1.0 and excluding E001 as in the [wizard guide](05-M3.md), both should return 2. Run `.venv/bin/python tools/tour/query.py --expect 2` for an additional business assertion. After rollback to 1.0.0, use `--expect 3`.
 
-For your app, copy the REST command from **接入示例** (Integration). The source examples use the active workspace. For the default workspace, configure a stdio client to launch `.venv/bin/python -m dpr --home var/console mcp` in the repository root with `PYTHONPATH=src`. Supply `DPR_TOKEN` from `var/console/consumer.key` through the process environment. After initialization, use `search_products`, inspect parameters with `describe_product`, then call `query_product`. Keep tokens, admin keys and launch links out of prompts.
+For your app, copy the REST command from **Integration**. Studio uses the active workspace. For the default workspace, configure a stdio client to launch `.venv/bin/python -m dpr --home var/console mcp` in the repository root with `PYTHONPATH=src`. Supply `DPR_TOKEN` from `var/console/consumer.key` through the process environment. After initialization, use `search_products`, inspect parameters with `describe_product`, then call `query_product`. Keep tokens, admin keys and launch links out of prompts.
 
 ## Optional C · Watch a real agent
 

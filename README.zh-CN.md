@@ -8,7 +8,7 @@
 
 也可在源码目录直接打开 `docs/media/playground.html`，点「简体中文」离线体验，或[看三分钟录屏](https://kufeng76.github.io/datumpact/?lang=zh)。
 
-本机 Alpha · 源码 `v0.2.0a2` · 向导限单表 SQLite `COUNT(*)`、一个业务日、一个授权范围、一个非负整数。[离线看结果](#今天真的没有延期项目吗) · [贡献指南](CONTRIBUTING.md) · [Studio](docs/studio-tour.zh-CN.md)
+本机 Alpha · `v0.2.0a2` · 向导限单表 SQLite `COUNT(*)`、一个业务日、一个授权范围、一个非负整数。[离线看结果](#今天真的没有延期项目吗) · [贡献指南](CONTRIBUTING.md) · [Studio](docs/studio-tour.zh-CN.md)
 
 ## 退款订单不再计入，几个客户端要改 SQL？
 
@@ -38,18 +38,16 @@
 
 ## 亲自核验一次
 
-以下命令使用已验证的 v0.2.0a1 安装包。
-
 准备 macOS 或 Linux、Python 3.11+ 和 [uv](https://docs.astral.sh/uv/)。在新的可写目录运行第一条命令查看六个结果，第二条打开 Studio。首次需下载依赖。演示只用合成数据，无需模型、API Key 或 Docker。
 
 ```sh
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime console
 ```
 
-[下载安装包与校验和](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [从源码运行](docs/quickstart.zh-CN.md) · [试用反馈](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
+[下载安装包与校验和](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2) · [从源码运行](docs/quickstart.zh-CN.md) · [试用反馈](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-默认监听 `127.0.0.1:8787`，源码版可切换英文，「接入示例」命令跟随当前工作区，包括自定义的 `--workspace`。工作区位于 `var/console`。看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
+默认监听 `127.0.0.1:8787`，可在登录页或顶栏切换英文，「接入示例」命令跟随当前工作区，包括自定义的 `--workspace`。工作区位于 `var/console`。看终端的六行结果。只有 `OK` 含 `data`。在浏览器中选择 D06，运行查询，再模拟「清单缺失」，看看 0 怎样变成暂缺。点击「恢复正常」后重查，按 Ctrl+C 停止服务。
 
 [看 3 分钟演示](https://kufeng76.github.io/datumpact/?lang=zh) · [安装 wheel 或排错](docs/commands.zh-CN.md) · [看 Agent 实录](https://kufeng76.github.io/datumpact/?lang=zh#agent) · [下载演示](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
 

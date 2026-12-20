@@ -4,7 +4,7 @@
 
 ## Run a downloaded wheel
 
-Use the v0.2.0a2 wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases) or build it with `uv build --wheel` in a clean checkout and copy it from `dist/`. Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
+Use the v0.2.0a2 wheel from [GitHub Releases](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2) or build it with `uv build --wheel` in a clean checkout and copy it from `dist/`. Start in a fresh writable folder on macOS or Linux with Python 3.11+ and uv. Dependencies download on first use.
 
 ```sh
 uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo

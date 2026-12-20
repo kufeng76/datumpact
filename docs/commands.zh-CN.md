@@ -4,7 +4,7 @@
 
 ## 使用已下载的安装包
 
-从 [GitHub Releases](https://github.com/kufeng76/datumpact/releases) 获取 v0.2.0a2 安装包，或在干净源码目录运行 `uv build --wheel` 后从 `dist/` 复制 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
+从 [GitHub Releases](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2) 获取 v0.2.0a2 安装包，或在干净源码目录运行 `uv build --wheel` 后从 `dist/` 复制 wheel。在新的可写目录中执行，首次需下载依赖。使用 macOS 或 Linux、Python 3.11+ 和 uv。
 
 ```sh
 uvx --from ./datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo

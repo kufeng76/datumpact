@@ -8,7 +8,7 @@ Publish a reviewed SQL count once. Your report uses REST and your AI agent uses 
 
 Open `docs/media/playground.html` from a checkout to replay offline, or [watch the three-minute tour](https://kufeng76.github.io/datumpact/?lang=en).
 
-Local Alpha · source `v0.2.0a2` · The wizard supports single-table SQLite `COUNT(*)`, one day, one authorized scope and one nonnegative integer. [Read the example](#can-your-agent-safely-report-zero-overdue-projects) · [Contributing](CONTRIBUTING.md) · [Studio](docs/studio-tour.md)
+Local Alpha · `v0.2.0a2` · The wizard supports single-table SQLite `COUNT(*)`, one day, one authorized scope and one nonnegative integer. [Read the example](#can-your-agent-safely-report-zero-overdue-projects) · [Contributing](CONTRIBUTING.md) · [Studio](docs/studio-tour.md)
 
 ## When refunds stop counting, which clients need SQL edits?
 
@@ -38,16 +38,16 @@ Here is what the same query returns on synthetic snapshots. **D03** looks plausi
 
 ## Try a real query
 
-The commands below use the verified v0.2.0a1 wheel. On macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/), run the first command in a fresh writable directory. The second opens Studio. First use downloads dependencies. The demo uses synthetic data and needs no model, API key or Docker.
+On macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/), run the first command in a fresh writable directory. The second opens Studio. First use downloads dependencies. The demo uses synthetic data and needs no model, API key or Docker.
 
 ```sh
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime demo
-uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a1/datumpact_runtime-0.2.0a1-py3-none-any.whl datumpact-runtime console
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime demo
+uvx --from https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/datumpact_runtime-0.2.0a2-py3-none-any.whl datumpact-runtime console
 ```
 
-[Download and checksums](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a1) · [Run from source](docs/quickstart.md) · [Trial feedback](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
+[Download and checksums](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2) · [Run from source](docs/quickstart.md) · [Trial feedback](https://github.com/kufeng76/datumpact/issues/new?template=first_run.md)
 
-Studio uses `127.0.0.1:8787` and `var/console`. The source checkout adds an English switch. Its Integration commands use the active workspace, including a custom `--workspace`. Read the six decisions in the terminal. Only `OK` includes `data`. In the Chinese-language console, select D06, run the query, simulate a missing manifest and restore it. Watch the zero disappear and return. Press Ctrl+C to stop.
+Studio uses `127.0.0.1:8787` and `var/console`. Select **English** at sign-in or in the header. **Integration** commands use the active workspace, including a custom `--workspace`. Read the six decisions in the terminal. Only `OK` includes `data`. Select D06, click **Run query**, choose **Missing manifest**, run again, then click **Restore**. Watch the zero disappear and return. Press Ctrl+C to stop.
 
 [Watch the 3-minute demo](https://kufeng76.github.io/datumpact/?lang=en) · [Wheel install and troubleshooting](docs/commands.md) · [Agent recording](https://kufeng76.github.io/datumpact/?lang=en#agent) · [Download demo](https://github.com/kufeng76/datumpact/raw/refs/heads/main/docs/media/tour.mp4)
 
