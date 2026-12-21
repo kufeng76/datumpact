@@ -1,5 +1,11 @@
 # DatumPact · 交付记录
 
+## 2026-12-21 · 社区任务发布与认领规则生效
+
+复核 #2–#11 均无指派、认领留言、关联分支或关联 PR，现有 5 个 PR 均已合并。按维护者授权推送[贡献文档](https://github.com/kufeng76/datumpact/commit/124bbe3e04edc313bc9706d30bd96ff7ef27a586)，关闭 [#2](https://github.com/kufeng76/datumpact/issues/2) 与 [#11](https://github.com/kufeng76/datumpact/issues/11)，保留后者原始 macOS 版本未记录的限制。更新 #3–#10 原帖，发布 [#16](https://github.com/kufeng76/datumpact/issues/16)、[#17](https://github.com/kufeng76/datumpact/issues/17)、[#18](https://github.com/kufeng76/datumpact/issues/18)、[#19](https://github.com/kufeng76/datumpact/issues/19)，同步[首次贡献索引](first-contributions.md)。未实现社区任务。
+
+本地 `uv sync --locked`、`uv run --locked python tools/ci.py` 通过 195 项测试、参考与正式各 24/24、库存变体 3/3。首个提交的 [GitHub Actions](https://github.com/kufeng76/datumpact/actions/runs/50713281725) 四项通过。回读 14 个 Issue 的状态、正文与标签，12 个开放任务均有 community 标签，P1、P2 各 6 项。5 项 good first issue，4 项 help wanted（含保留的 #7）。发布时无认领，未计为外部参与。下一步按[两周安排](community/maintenance.md)跟进留言和评审，独立新手试用另记。
+
 ## 2026-12-21 · 社区贡献体验核查（仅本地文档）
 
 基于 `899bd1d` 只读核查 GitHub 全部 10 个开放 Issue、5 个已合并 PR 和本地代码。[清理报告](community/triage.md)逐项列出依据与英文留言，附 5 个 good first issue 和 3 个 help wanted 草稿，建议新建 4 项、更新 4 项。调整双语首页入口、[贡献指南](../CONTRIBUTING.md)、[首次贡献索引](first-contributions.md)与 [Codex 约定](../AGENTS.md)，记录[任务保护及两周运营方案](community/maintenance.md)和[本地 PR 草稿](community/pr.md)。

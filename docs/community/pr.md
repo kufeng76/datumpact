@@ -1,5 +1,7 @@
 # Make first contributions easier to claim and verify
 
+> Historical draft. The [published issue index](../first-contributions.md) reflects the completed rollout.
+
 ## Purpose
 
 Help new contributors find unfinished work after the onboarding changes in #13. The review covers issues #2 through #11. This PR does not close or publish issues.
