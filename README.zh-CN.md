@@ -97,7 +97,7 @@ uv run --locked --no-dev python tools/tour/lifecycle.py
 
 [验收记录](docs/STATUS.md) · [参与贡献](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [版本记录](CHANGELOG.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-**参与开发**　[挑选第一项任务](CONTRIBUTING.md)或[反馈试用卡点](https://github.com/kufeng76/datumpact/issues/new/choose)。只提交合成样例，不附密钥或业务数据。
+**参与开发**　[挑选第一项任务](docs/first-contributions.md)或[反馈试用卡点](https://github.com/kufeng76/datumpact/issues/new/choose)。只提交合成样例，不附密钥或业务数据。
 
 [工程架构](docs/09-Architecture.md) · [产品战略](docs/PRODUCT_STRATEGY.md) · [团队权限](docs/08-Team.md) · [Studio 操作](docs/07-Studio.md) · [治理](GOVERNANCE.md)
 

@@ -97,7 +97,7 @@ Two receipts, one approved. A missing filter can pass all nine contract checks. 
 
 [Verification history](docs/STATUS.md) · [Contribute](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**Get involved**　[Choose a first task](CONTRIBUTING.md) or [report where you got stuck](https://github.com/kufeng76/datumpact/issues/new/choose). Use synthetic examples and keep credentials and business data private.
+**Get involved**　[Choose a first task](docs/first-contributions.md) or [report where you got stuck](https://github.com/kufeng76/datumpact/issues/new/choose). Use synthetic examples and keep credentials and business data private.
 
 [Architecture](docs/09-Architecture.md) · [Strategy](docs/PRODUCT_STRATEGY.md) · [Team roles](docs/08-Team.md) · [Studio guide](docs/07-Studio.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 

@@ -1,5 +1,15 @@
 # DatumPact · 交付记录
 
+## 2026-12-21 · 社区贡献体验核查（仅本地文档）
+
+基于 `899bd1d` 只读核查 GitHub 全部 10 个开放 Issue、5 个已合并 PR 和本地代码。[清理报告](community/triage.md)逐项列出依据与英文留言，附 5 个 good first issue 和 3 个 help wanted 草稿，建议新建 4 项、更新 4 项。调整双语首页入口、[贡献指南](../CONTRIBUTING.md)、[首次贡献索引](first-contributions.md)与 [Codex 约定](../AGENTS.md)，记录[任务保护及两周运营方案](community/maintenance.md)和[本地 PR 草稿](community/pr.md)。
+
+[实测记录](community/evidence.md)包括英文卡 REST 路线、非法端口初始化工作区、相同的端口与锁错误、搜索参数边界及 11 组 REST/MCP 检索对照。五个仅在标签中的词均无结果。现有语义限定名称和用途，标签检索先讨论可见性。本轮未改运行时、契约、测试或示例，未实现任何待认领功能。
+
+macOS arm64、Python 3.12.12。先运行 `uv sync --locked`、`uv run --locked python tools/ci.py`，再复验 `uv run --locked python tools/ci.py --m2` 与 `uv run --locked python tools/ci.py --m1`。各轮 195 项通过，参考和正式各 24/24，变体 3/3，M2 双协议 6/6。`uv run --locked python -m unittest tests.test_cli` 通过 4 项，`uv run --locked python tools/tour/check_english.py` 通过。临时脚本核对草稿六项字段与相对链接，`git diff --check` 通过。
+
+仅本机合成数据。未重跑第三方模型、真人试用、托管 CI 或客户环境，未修改远端、提交、推送或发布。下一步获授权后先复查认领，处理 #2、#11 的结项及旧帖范围与等待语，再分批开放新任务。#11 的历史系统版本仍待核对。
+
 ## 2026-12-20 · v0.2.0a2 Alpha 已预发布
 
 [发布 PR #14](https://github.com/kufeng76/datumpact/pull/14) 合并到 `d7127c4`。[PR 检查](https://github.com/kufeng76/datumpact/actions/runs/50563560669)和[合并后检查](https://github.com/kufeng76/datumpact/actions/runs/50563926624)各 4 项通过，覆盖 Ubuntu 的 Python 3.11–3.13 和 macOS 的 Python 3.12。[GitHub 预发布](https://github.com/kufeng76/datumpact/releases/tag/v0.2.0a2)提供完整源码、wheel 和 [SHA256SUMS](https://github.com/kufeng76/datumpact/releases/download/v0.2.0a2/SHA256SUMS)。
