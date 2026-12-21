@@ -45,6 +45,28 @@ class Discovery(unittest.TestCase):
         for control in ("Run query", "Review release", "Copy check command"):
             self.assertIn(control, quick)
 
+    def test_orders_walkthrough_uses_english_control_labels(self):
+        import json
+        source = (ROOT / "src/dpr/web/i18n.js").read_text(encoding="utf-8")
+        english, _ = json.JSONDecoder().raw_decode(source.split("const english = ", 1)[1])
+        guide = (ROOT / "docs/sql-migration.md").read_text(encoding="utf-8")
+        walkthrough = guide.split("**Choose a route.**", 1)[1].split("**Try a failure.**", 1)[0]
+
+        for controls in (
+            ("新建数据产品", "订单统计示例"),
+            ("新建数据产品", "从已有 SQL 开始"),
+            ("解析 SQL",),
+            ("确认字段映射",),
+            ("验证并试跑",),
+            ("审核发布",),
+            ("已审核当前版本",),
+            ("确认发布",),
+            ("接入示例",),
+        ):
+            with self.subTest(controls=controls):
+                label = " → ".join(english[control] for control in controls)
+                self.assertIn(f"**{label}**", walkthrough)
+
 
 class Studio(unittest.TestCase):
     def test_translation_inventory(self):
