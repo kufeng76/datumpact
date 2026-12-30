@@ -73,6 +73,12 @@ class Rest(Transport):
                          self.request(BASE + "/missing", code=404))
         self.assertEqual(self.request(BASE + "?q=traffic")["products"][0]["product"], NAME)
         self.assertEqual(self.request(BASE + "?q=absent")["products"], [])
+        for query in ("?q=traffic&q=project", "?q=traffic&extra=1"):
+            rejected = self.request(BASE + query, code=400)
+            self.assertEqual(rejected["status"], "INVALID_ARGUMENT")
+            self.assertNotIn("products", rejected)
+            self.assertNotIn("data", rejected)
+        self.assertEqual(self.request(BASE)["products"][0]["product"], NAME)
         detail = self.request(PRODUCT)
         self.assertIn("input", detail["lineage"])
         self.assertIn("limitations", detail["description"])
